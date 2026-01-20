@@ -7,7 +7,7 @@ MAKEFLAGS += --no-print-directory
 MAIN     ?= main
 OUTDIR   ?= output
 BIB_FILE ?= final-bib.bib
-LATEX    ?= pdflatex
+LATEX    ?= xelatex
 BIBTEX   ?= bibtex
 LATEXMK  ?= latexmk
 LATEX_OPTS ?= -interaction=nonstopmode -halt-on-error -file-line-error -synctex=1
