@@ -1,0 +1,39 @@
+name-template: 'v$NEXT_PATCH_VERSION 🚀'
+tag-template: 'v$NEXT_PATCH_VERSION'
+
+categories:
+  - title: '📝 Conteúdo e Escrita'
+    labels:
+      - writing
+      - editing
+      - proofreading
+      - structure
+
+  - title: '🎨 Formatação e Visual'
+    labels:
+      - formatting
+      - figures
+
+  - title: '📚 Referências e Bibliografia'
+    labels:
+      - references
+
+  - title: '🐞 Correções e Limpeza'
+    labels:
+      - typos
+      - cleanup
+
+  - title: '💬 Feedback e Revisões'
+    labels:
+      - feedback
+
+change-template: |
+  - **$TITLE** #$NUMBER (@$AUTHOR)
+    $BODY
+
+no-changes-template: '- Nenhuma mudança significativa incluída nesta versão.'
+
+template: |
+  ## O que mudou
+
+  $CHANGES

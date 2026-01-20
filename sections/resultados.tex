@@ -1,0 +1,238 @@
+\section{Resultados}
+\label{sec:resultados}
+
+Para responder às perguntas de pesquisa discutidas na seção anterior, realizamos os experimentos descritos anteriormente e apresentamos os resultados a seguir. A seção está estruturada em torno das perguntas de pesquisa, começando com uma análise quantitativa da geração de testes, seguida pela detecção de conflitos semânticos e comparação com outras ferramentas, e finalizando com uma análise do impacto do \textit{dataset} e do tempo de execução.
+
+\subsection{Análise Quantitativa da Geração de Testes}
+
+\begin{table*}[h!]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{%
+Resultados da geração de testes com a ferramenta baseada no Code Llama 70B para diferentes configurações (1S = \emph{1-shot}, ZS = \emph{zero-shot}). Valores são médias de duas execuções independentes (seeds 42 e 123). {*} indica conflito não identificado previamente por ferramentas do SMAT.
+}
+\label{tab:resultados_code_llama}
+\begin{tabular}{@{}lccccc@{}}\toprule
+\textbf{Métrica} & \multicolumn{2}{c}{\textbf{Temperatura 0}} & \phantom{ab} & \multicolumn{2}{c}{\textbf{Temperatura 0.7}} \\
+\cmidrule{2-3} \cmidrule{5-6}
+& \textbf{1S} & \textbf{ZS} & & \textbf{1S} & \textbf{ZS} \\
+\midrule
+Média de testes gerados & 10404 & 8592 & & 1383 & 2358 \\
+Média de testes que compilaram & 1253 & 586 & & 124 & 121 \\
+Média de testes gerados por método & 131.70 & 108.76 & & 17.50 & 29.85 \\
+Média de testes que compilaram por método & 15.86 & 7.42 & & 1.57 & 1.53 \\
+Taxa de compilação média & 12.04\% & 6.82\% & & 8.97\% & 5.13\% \\
+Conflitos detectados & 1* & 3* & & 3* & 1* \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+A Tabela~\ref{tab:resultados_code_llama} apresenta os resultados da geração de testes e detecção de conflitos utilizando a ferramenta baseada no Code Llama 70B.
+Para a construção da tabela, foram realizadas duas execuções para cada formato e temperatura, cada uma com 8 \textit{prompts}, e então os resultados foram agregados para obter as médias apresentadas.
+A quantidade de conflitos detectados foi considerada como a união dos conflitos identificados em ambas as execuções.
+Podemos observar que a temperatura 0.0 resultou em uma geração significativamente maior de testes, com uma média de 10404 testes na configuração \textit{1-shot} (1S) e 8592 na configuração \textit{zero-shot} (ZS).
+Em contraste, a temperatura 0.7 gerou uma quantidade consideravelmente menor de testes, com médias de 1383 e 2358 testes para as configurações 1S e ZS, respectivamente.
+
+A taxa de compilação também foi superior com a temperatura 0.0, atingindo o pico de 12.04\% na configuração 1S. Embora a configuração ZS tenha gerado um grande volume de testes, sua taxa de compilação foi menor (6.82\%), indicando que a presença de um exemplo (1-shot) favorece a geração de código sintaticamente mais correto.
+
+Com temperatura 0.7, as taxas de compilação foram de 8.97\% (1S) e 5.13\% (ZS).
+Todas as quatro configurações experimentais foram capazes de detectar conflitos semânticos, com cada uma identificando, pelo menos, o conflito previamente não detectado por outras ferramentas do SMAT.
+Em especial, a configuração \textit{zero-shot} com temperatura 0.0 identificou três conflitos numa única execução, enquanto cada \textit{seed} da configuração \textit{1-shot} com temperatura 0.7 detectou dois, sendo um deles comum às duas \textit{seeds}.
+Portanto, a configuração \textit{zero-shot} com temperatura 0.0 se destacou por detectar o maior número de conflitos semânticos em uma única execução.
+
+\subsection{RQ1: Alguma configuração permite gerar testes mais eficazes para identificar conflitos semânticos?}
+
+\begin{table*}[!htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\caption{%
+Conflitos semânticos detectados por configuração (1S = \emph{1-shot}, ZS = \emph{zero-shot}). Valores entre parênteses: (temperatura, \textit{seed}). \cmark indica conflito detectado. Em negrito: conflito não identificado previamente por ferramentas do SMAT.
+}
+\label{tab:conflitos_matriz_completa}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Conflito (Projeto::Classe::Elemento)} &
+\rotatebox{60}{ZS (0, 42)} &
+\rotatebox{60}{ZS (0, 123)} &
+\rotatebox{60}{ZS (0.7, 42)} &
+\rotatebox{60}{ZS (0.7, 123)} &
+\rotatebox{60}{1S (0, 42)} &
+\rotatebox{60}{1S (0, 123)} &
+\rotatebox{60}{1S (0.7, 42)} &
+\rotatebox{60}{1S (0.7, 123)} \\
+\midrule
+\texttt{antlr4::Python2Target::python2Keywords}            & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+\texttt{antlr4::Python3Target::python3Keywords}            & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+\textbf{\texttt{cloud-slang::SlangImpl::getAllEventTypes()}} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\texttt{spring-boot::AtomikosProperties::asProperties()}   & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark & \xmark \\
+\texttt{spring-boot::AtomikosPropertiesTest::testProperties()} & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+A Tabela~\ref{tab:conflitos_matriz_completa} oferece uma visão detalhada da capacidade de detecção de conflitos, evidenciando a \textbf{complementaridade entre as configurações experimentais}. Nenhuma configuração isoladamente foi capaz de detectar todos os conflitos.
+
+O conflito \texttt{getAllEventTypes()} foi o único identificado em todas as oito execuções experimentais, além de ser o único não previamente detectado por outras ferramentas do SMAT.
+Nesse cenário, tanto a \textit{branch} Left quanto a \textit{branch} Right adicionaram elementos distintos à mesma lista, resultando em tamanhos diferentes (23 vs 21 elementos).
+O modelo conseguiu identificar essa inconsistência gerando testes que verificam o tamanho da lista retornada.
+A Listagem~\ref{lst:exemplo_getAllEventTypes} apresenta um exemplo representativo dos testes gerados que conseguiram detectar este conflito.
+O teste assume a expectativa da \textit{branch} Left (23 elementos) e, por essa razão, falha quando executado no contexto da \textit{branch} Right, revelando assim o conflito semântico.
+
+\begin{lstlisting}[language=java, caption={Exemplo de teste gerado pelo modelo Code Llama 70B para detectar o conflito \texttt{getAllEventTypes()}.}, label={lst:exemplo_getAllEventTypes}]
+@Test
+public void test00() {
+    SlangImpl slang = new SlangImpl();
+    Set<String> eventTypes = slang.getAllEventTypes();
+    assertEquals(23, eventTypes.size());
+}
+\end{lstlisting}
+
+Os dois conflitos relacionados ao projeto \texttt{antlr4} foram observados apenas nas execuções \textit{zero-shot} com temperatura 0.0.
+Já o conflito \texttt{asProperties()} ocorreu exclusivamente na configuração \textit{1-shot} com temperatura 0.7 e \textit{seed} 42, enquanto \texttt{testProperties()} foi detectado apenas com temperatura 0.7 e \textit{seed} 123.
+
+Observamos uma clara especialização. As execuções em \textbf{\textit{zero-shot} com temperatura 0.0} foram as únicas capazes de identificar os dois conflitos no projeto \texttt{antlr4}.
+Por outro lado, os conflitos no projeto \texttt{spring-boot} foram detectados exclusivamente pelas execuções em \textbf{\textit{1-shot} com temperatura 0.7}.
+
+Este resultado sugere que a variação na temperatura e na estratégia de \textit{prompt} permite explorar diferentes tipos de falhas, indicando que uma abordagem combinando múltiplas configurações é mais eficaz para maximizar a detecção de conflitos.
+No entanto, é importante destacar que essa estratégia é computacionalmente mais custosa.
+Por exemplo, os tempos de geração de testes para cada configuração variaram de cerca de 6 horas (\textit{1-shot}, temperatura 0.7) até quase 28 horas (\textit{1-shot}, temperatura 0) para o \textit{mergedataset} inteiro.
+Sendo assim, usar mais de uma configuração para detectar conflitos pode ser inviável em cenários onde o tempo é um fator crítico.
+Uma descrição detalhada dos tempos de execução pode ser consultada na Seção~\ref{sec:tempo_execucao}.
+
+\begin{table*}[!htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{%
+Conflitos semânticos detectados por contexto de \textit{prompt}. {*} indica conflito não identificado previamente por ferramentas do SMAT.
+}
+\label{tab:conflitos_por_prompt}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Prompt} & \textbf{Contexto} & \textbf{Conflitos Detectados} \\
+\midrule
+\texttt{prompt1} & Target method body & 1* \\
+\texttt{prompt2} & Left and Right changes summary, target method body & 2* \\
+\texttt{prompt3} & Class fields, target method body & 1* \\
+\texttt{prompt4} & Constructors, target method body & 1* \\
+\texttt{prompt5} & Left and Right changes summary, class fields, target method body & 2 \\
+\texttt{prompt6} & Left and Right changes summary, constructors, target method body & 1* \\
+\texttt{prompt7} & Class fields, constructors, target method body & 1 \\
+\texttt{prompt8} & Left and Right changes summary, class fields, constructors, target method body & 1* \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+A Tabela~\ref{tab:conflitos_por_prompt} explora como diferentes contextos de \textit{prompt} influenciam a detecção. Todos os \textit{prompts} foram capazes de identificar ao menos um conflito. Destacam-se os \textit{prompts} \texttt{prompt2} e \texttt{prompt5}, que detectaram dois conflitos semânticos cada. Ambos têm como contexto o resumo das mudanças (\textit{Left and Right changes summary}); no entanto, esse fato não implica necessariamente uma relação causal entre o contexto do \textit{prompt} e a quantidade de conflitos detectados.
+
+Essas informações nos levam a responder a primeira pergunta de pesquisa:
+
+\begin{tcolorbox}[colback=rq1bg, colframe=green!40!black, title=RQ1]
+Os resultados indicam que diferentes combinações de \textit{prompt} e parâmetros do modelo levaram à detecção de conflitos distintos. Entre as configurações avaliadas, a versão \textit{zero-shot} com temperatura 0.0 foi a mais eficaz em detectar conflitos semânticos, identificando até três conflitos em uma única execução.
+\end{tcolorbox}
+
+\begin{table}[!htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{%
+Conflitos detectados por ferramenta. (*) indica conflitos detectados exclusivamente pela ferramenta. [1] representa falsos positivos. Dados extraídos de~\citet{DASILVA2024112070}.
+}
+\label{tab:conflitos_detectados}
+\begin{tabular}{@{}p{5.5cm}l@{}}
+\toprule
+\textbf{Ferramenta de Geração de Testes} & \textbf{Conflitos Detectados} \\
+\midrule
+Differential EvoSuite & 6 \\
+EvoSuite & 5 [1] \\
+\textbf{Code Llama 70B (união de todas as configurações experimentais)} & 5 (1*) \\
+\textbf{Code Llama 70B (\textit{zero-shot}, temperatura 0.0)} & 3 (1*) \\
+Randoop & 2 \\
+Randoop Clean & 2 [1] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ2: A ferramenta baseada no Code Llama 70B é útil para a detecção automática de conflitos semânticos em cenários de merge?}
+
+A Tabela~\ref{tab:conflitos_detectados} posiciona a ferramenta proposta em relação a outras ferramentas de geração de testes. A união de todas as execuções do Code Llama detectou um total de \textbf{5 conflitos}, um desempenho comparável ao da EvoSuite e superior ao da Randoop.
+O destaque principal é a detecção de um \textbf{conflito inédito (*)}, que não foi identificado por nenhuma outra ferramenta, nem mesmo pela Differential EvoSuite, que detectou o maior número de conflitos --- 6, sendo 4 deles comuns aos detectados pela nossa abordagem.
+Essa complementaridade sugere que as diferentes estratégias de geração de testes exploram aspectos distintos do código, indicando que uma abordagem híbrida combinando as ferramentas poderia maximizar a detecção de conflitos semânticos.
+Além disso, a melhor configuração individual (\textit{zero-shot}, temperatura 0.0) foi capaz de encontrar 3 conflitos, superando ferramentas estabelecidas como a Randoop e a Randoop Clean, que detectaram apenas 2 conflitos cada.
+Os tempos aproximados para a execução dessas configurações foram de cerca de 1 dia para a configuração \textit{zero-shot} com temperatura 0.0 e mais de 5 dias para a união de todas as configurações experimentais.
+Um ponto negativo, portanto, é que a ferramenta proposta é substancialmente mais lenta do que as demais.
+É importante notar que, ao contrário de ferramentas como EvoSuite e Randoop Clean, não foram registrados falsos positivos nos resultados da integração da ferramenta baseada no Code Llama 70B.
+A detecção de conflitos não depende apenas de testes que falham ou passam, mas sim das heurísticas específicas do SMAT que analisam padrões de comportamento divergente entre as versões Base, Left, Right e Merge, mitigando o risco de falsos positivos devido a testes triviais.
+Com isso, podemos responder à segunda pergunta de pesquisa:
+
+\begin{tcolorbox}[colback=rq2bg, colframe=purple!40!black, title=RQ2]
+A ferramenta baseada no modelo Code Llama 70B demonstrou ser eficaz para a detecção automática de conflitos semânticos em cenários de \textit{merge}, superando ferramentas tradicionais como Randoop e EvoSuite em termos de conflitos detectados. Além disso, foi capaz de identificar um conflito inédito não detectado por outras ferramentas do SMAT, embora sua execução tenha sido significativamente mais lenta.
+\end{tcolorbox}
+
+\subsection{RQ3: Como a complexidade do código em análise impacta os resultados do LLM?}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{images/compilados_comparacao.png}
+    \caption{Comparação da taxa de compilação entre \textit{datasets} para diferentes prompts.}
+    \Description{Gráfico de barras mostrando taxas de compilação da ferramenta baseada no Code Llama 70B em dois datasets distintos.}
+    \label{fig:compilados_comparacao}
+\end{figure}
+
+
+Para avaliar o impacto da complexidade do \textit{dataset} nos resultados, comparamos a taxa de compilação dos testes gerados usando o \textit{mergedataset} e o \textit{ASTER dataset}, conforme mostrado no gráfico da Figura~\ref{fig:compilados_comparacao}. Os \textit{prompts} 1 a 5 selecionados contém as seguintes partes do contexto:
+
+\begin{itemize}
+    \item \texttt{prompt1}: (1-shot) atributos da classe, construtores e corpo do método-alvo.
+    \item \texttt{prompt2}: (zero-shot) corpo do método-alvo.
+    \item \texttt{prompt3}: (zero-shot) atributos da classe e corpo do método-alvo.
+    \item \texttt{prompt4}: (zero-shot) construtores e corpo do método-alvo.
+    \item \texttt{prompt5}: (zero-shot) atributos da classe, construtores e corpo do método-alvo.
+\end{itemize}
+
+Os resultados mostram um aumento drástico e consistente na taxa de compilação ao usar o \textit{ASTER}: o ganho relativo variou de +228.9\% a +688.9\%. 
+É importante notar que este estudo focou na capacidade de compilação dos testes gerados, sem avaliar métricas de qualidade como cobertura de código ou consistência de qualidade entre múltiplas execuções dos \textit{prompts}, aspectos que poderiam complementar a análise da eficácia da ferramenta.
+Esses dados ajudam a esclarecer a terceira pergunta de pesquisa:
+
+\begin{tcolorbox}[colback=rq3bg, colframe=brown!40!black, title=RQ3]
+Observamos que a taxa de compilação foi bem maior no \textit{ASTER dataset} em comparação com o \textit{mergedataset}. Isso sugere que a complexidade do código do \textit{dataset} influencia diretamente a capacidade do modelo de gerar testes compiláveis.
+\end{tcolorbox}
+
+\subsection{Tempo de Execução}
+\label{sec:tempo_execucao}
+
+\begin{table}[!htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{
+Tempos de geração para o \textit{mergedataset} por ferramenta, considerando um \textit{timeout} de 300 segundos. Para a ferramenta baseada no Code Llama 70B: tempos médios de duas execuções com \textit{seeds} diferentes, 8 \textit{prompts} cada.
+}
+\label{tab:tempo_execucao}
+\begin{tabular}{@{}p{5.5cm}l@{}}
+\toprule
+\textbf{Abordagem} & \textbf{Tempo de Execução} \\
+\midrule
+EvoSuite & 6h 7min \\
+Differential EvoSuite & 1h 57min \\
+\textbf{Code Llama 70B (\textit{1-shot}, temperatura 0.0)} & 27h 45min \\
+\textbf{Code Llama 70B (\textit{zero-shot}, temperatura 0.0)} & 22h 58min \\
+\textbf{Code Llama 70B (\textit{1-shot}, temperatura 0.7)} & 6h 5min \\
+\textbf{Code Llama 70B (\textit{zero-shot}, temperatura 0.7)} & 9h 28min \\
+\textbf{Code Llama 70B (união de todas as configurações experimentais)} & 132h 32min \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A Tabela~\ref{tab:tempo_execucao} mostra os tempos médios de geração dos testes para cada configuração da ferramenta baseada no Code Llama 70B, além dos tempos estimados para EvoSuite e Differential EvoSuite.
+A configuração mais rápida (\textit{1-shot}, temperatura 0.7) levou em média cerca de 6 horas, tempo comparável ao EvoSuite, enquanto a mais lenta (\textit{1-shot}, temperatura 0.0) ultrapassou 27 horas.
+
+O Differential EvoSuite se destaca pela maior eficiência, detectando 6 conflitos em cerca de 1h 57min, resultando na melhor taxa de conflitos por hora (3.06 conflitos/hora).
+O EvoSuite apresenta uma eficiência intermediária com 0.82 conflitos/hora, enquanto a melhor configuração individual do Code Llama 70B (\textit{zero-shot}, temperatura 0.0) alcança 0.13 conflitos/hora ao detectar 3 conflitos em 22h 58min.
+
+A união de todas as oito configurações do Code Llama 70B resulta em um tempo total de 132h 32min.
+Apesar de detectar o mesmo número de conflitos que o EvoSuite (5 conflitos), essa abordagem tem uma eficiência de apenas 0.038 conflitos/hora, sendo aproximadamente 21 vezes menos eficiente que o EvoSuite, e 80 vezes menos que o Differential EvoSuite.
+Esses dados indicam que a ferramenta baseada no Code Llama 70B ainda apresenta desafios significativos em termos de eficiência e custo computacional.

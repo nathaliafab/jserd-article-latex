@@ -1,0 +1,19 @@
+\section{Introdução}
+
+Durante o desenvolvimento colaborativo de software, conflitos podem surgir durante a integração (\textit{merge}) das alterações~\cite{zhang2022using}, especialmente quando múltiplos desenvolvedores modificam a mesma linha ou linhas consecutivas concorrentemente~\cite{10.1145/3478019}.
+Esses são os chamados conflitos textuais, que exigem intervenção manual para serem resolvidos.
+
+Embora eficazes em detectar conflitos textuais, as ferramentas de integração atuais não identificam conflitos semânticos, que ocorrem quando alterações paralelas afetam o comportamento do sistema de forma não intencional, resultando em falhas de testes ou falhas em tempo de execução mesmo após compilação bem-sucedida.
+Esses \textit{conflitos semânticos comportamentais}~\cite{DASILVA2024112070} diferem de conflitos de \textit{build}~\cite{DASILVA2024112070, crystal2011, palantir2012} e podem permanecer ocultos por várias versões, tornando sua detecção um desafio.
+
+Para detectar conflitos semânticos, o SMAT~\cite{leuson2020} utiliza geração automatizada de testes de unidade e aplica heurísticas sobre os resultados para sinalizar possíveis conflitos. No entanto, apesar de sua eficácia, o SMAT apresenta limitações, especialmente uma alta taxa de falsos negativos~\cite{DASILVA2024112070}, relacionada às capacidades limitadas de ferramentas como Randoop~\cite{pacheco2007randoop} e EvoSuite~\cite{fraser2011evosuite}, que frequentemente não cobrem todos os cenários relevantes.
+
+Diante dos avanços em modelos de linguagem de grande porte (LLMs), surge a hipótese de que essas limitações podem ser superadas. Modelos como o Code Llama 70B~\cite{meta2023codellama} têm mostrado potencial na geração de código e testes automatizados~\cite{testpilot,aster,citywalk}. Este trabalho propõe e integra ao SMAT uma nova ferramenta de geração de testes baseada no Code Llama 70B, explorando diferentes estratégias de \textit{prompt engineering} e configurações do modelo para detectar conflitos semânticos.
+
+Realizamos um estudo empírico com um dataset de cenários de \textit{merge}, alguns deles contendo conflitos semânticos, avaliando diferentes estratégias de \textit{prompt} (\textit{zero-shot} e \textit{1-shot}), variações de temperatura, \textit{seed} e contexto fornecido ao modelo.
+Os resultados mostram que a configuração \textit{zero-shot} com temperatura 0.0 apresentou melhor desempenho no \textit{dataset} avaliado, identificando o maior número de conflitos em uma única execução, incluindo um conflito inédito não detectado em trabalhos prévios~\cite{DASILVA2024112070, leuson2020}.
+Avaliamos também o impacto da complexidade dos \textit{datasets} utilizando um segundo \textit{dataset} com sistemas mais simples selecionado do trabalho de~\citet{aster}, constatando que a taxa de compilação dos testes varia significativamente conforme a complexidade do código.
+
+Assim, as principais contribuições deste trabalho são: a análise do efeito de diferentes \textit{prompts}, variações de configuração e contextos fornecidos a um modelo de linguagem para geração de casos de teste visando detectar conflitos semânticos; a evidência de que LLMs podem gerar testes capazes de detectar conflitos semânticos em cenários de \textit{merge}, contribuindo para ampliar o potencial do SMAT em detectar conflitos; e a integração estrutural de um modelo de linguagem à arquitetura do SMAT, facilitando a adição de outros modelos.
+
+O restante deste artigo está organizado da seguinte forma: a Seção~\ref{sec:motivacao} apresenta a motivação e o funcionamento do SMAT; a Seção~\ref{sec:metodologia} detalha a metodologia e integração da ferramenta baseada no Code Llama 70B; a Seção~\ref{sec:resultados} avalia o desempenho e discute os resultados; a Seção~\ref{sec:ameacas-a-validade} discute as ameaças à validade; a Seção~\ref{sec:trabalhos-relacionados} aborda trabalhos relacionados; e a Seção~\ref{sec:conclusao} apresenta conclusões e direções futuras.

@@ -1,0 +1,67 @@
+name: Build and Release LaTeX PDF
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      pdf-path: ${{ steps.upload.outputs.artifact-path }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Set up LaTeX and build PDF
+        uses: dante-ev/latex-action@latest
+        with:
+          root_file: main.tex
+
+      - name: Upload PDF artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: artigo-pdf
+          path: main.pdf
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Download PDF artifact from build job
+        uses: actions/download-artifact@v4
+        with:
+          name: artigo-pdf
+          path: ./pdf
+
+      - name: Rename PDF with tag name
+        run: |
+          TAG_NAME=${GITHUB_REF##*/}
+          mv pdf/main.pdf artigo-${TAG_NAME}.pdf
+
+      - name: Publish GitHub Draft Release
+        uses: release-drafter/release-drafter@v6
+        with:
+          publish: true
+          tag: ${{ github.ref_name }}
+          config-name: release-drafter.yml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload PDF to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artigo-${{ github.ref_name }}.pdf
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

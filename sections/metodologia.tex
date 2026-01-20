@@ -1,0 +1,163 @@
+\section{Metodologia}
+\label{sec:metodologia}
+
+Para investigar se LLMs podem ser úteis para geração de testes de unidade com o objetivo de detectar conflitos semânticos, conduzimos uma série de experimentos utilizando duas amostras distintas, cada uma com motivações e características específicas.
+O primeiro \textit{dataset} contém cenários reais de \textit{merge} com conflitos semânticos, permitindo avaliar a capacidade do modelo em detectar esse tipo de problema.
+Já o segundo \textit{dataset} não contém cenários de \emph{merge} nem conflitos semânticos, e é composto por versões finais de projetos mais simples, sendo utilizado para avaliar a capacidade de geração e compilação de testes pelo modelo.
+Para viabilizar esses experimentos, desenvolvemos e integramos ao SMAT um novo módulo de geração de testes automatizados, cujo funcionamento é baseado no modelo Code Llama 70B.
+A seguir, o processo de integração do módulo ao SMAT é apresentado, bem como os \textit{datasets} selecionados para o estudo e informações adicionais sobre os procedimentos adotados durante os experimentos.
+
+\subsection{Integração do Módulo Code Llama 70B}
+
+Como mencionado na Seção~\ref{sec:motivacao}, a arquitetura do SMAT é modular, permitindo a adição de novas ferramentas e funcionalidades conforme necessário.
+Neste contexto, desenvolvemos um módulo completo de geração de testes automatizados, que utiliza o modelo Code Llama 70B como parte central, mas incorpora diversas etapas adicionais de processamento, integração e validação. O novo módulo expande o \emph{Test Generation} já existente, agregando um pipeline que realiza desde a extração e preparação das informações do código-fonte, passando pela construção e envio de prompts ao modelo, até o tratamento, validação e integração dos testes gerados ao fluxo do SMAT.
+
+\paragraph{Visão Geral da Integração}
+
+\begin{figure*}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/smat-architecture.png}
+    \caption{Arquitetura da ferramenta baseada no Code Llama 70B integrada ao SMAT.}
+    \Description{Diagrama mostrando a integração entre a ferramenta proposta e o SMAT, incluindo etapas como extração de informações, construção de \textit{prompts} e invocação do modelo.}
+    \label{fig:smat-architecture}
+\end{figure*}
+
+A integração da nova ferramenta ao SMAT é implementada através de um \textit{pipeline} que utiliza informações do código em análise para gerar testes de unidade executáveis.
+O fluxo inicia com extração de elementos relevantes do código-fonte, que são então formatados em \textit{prompts} estruturados para serem enviados ao LLM.
+A resposta do modelo contendo o código dos testes passa por um processo de limpeza e validação antes de ser compilado e executado pelos demais componentes do SMAT.
+Este processo é organizado em etapas sequenciais, conforme detalhado a seguir:
+
+Além dos elementos citados na Seção~\ref{subsec:revisao_smat}, a entrada do SMAT foi alterada para receber, junto a cada elemento alterado simultaneamente por Left e Right na classe-alvo, um resumo textual das mudanças realizadas por cada parente. Essa mudança foi incluída para avaliar se essa informação ajudaria ou não o LLM a gerar testes que detectam conflitos.
+Conforme ilustrado na Figura~\ref{fig:smat-architecture}, o passo (1) mostra as informações de entrada que são inicialmente usadas para a geração dos \textit{prompts}: as classes-alvo (\texttt{Class Text}) e os seus respectivos métodos-alvo, que são os elementos alterados por Left e Right os quais serão testados (\texttt{cleanText()}).
+Como destacado no passo (2), para cada um dos métodos-alvo informados na entrada, utilizamos a biblioteca de parsing \emph{Tree-sitter}~\cite{treesitter} para construir a AST (\textit{Abstract Syntax Tree}) do código-fonte, o que permite estruturar o código de forma a coletar informações para a geração dos \textit{prompts}.
+A partir dessa AST, extraímos atributos da classe, construtores e o corpo do método, além das declarações de \texttt{import}, que são anexadas aos testes no fim da iteração para garantir sua compilação.
+Com poucas modificações, essa biblioteca pode ser utilizada para gerar ASTs de qualquer linguagem de programação, o que torna a ferramenta proposta adaptável a outros contextos além do Java.
+
+\paragraph{Construção dos prompts}
+
+As informações extraídas são organizadas em diferentes formatos de \textit{prompts}, compostos por mensagens dos tipos \texttt{system}, \texttt{user} e \texttt{assistant}, cada uma com uma função específica na interação com o modelo de linguagem.
+Segundo~\citet{white2023promptpatterncatalogenhance}, os \textit{prompts} podem ser estruturados por meio de \textit{prompt patterns}, que funcionam como padrões reutilizáveis para resolver problemas recorrentes no uso de LLMs. 
+A mensagem do tipo \texttt{system} corresponde ao padrão \textit{Persona}, atribuindo ao modelo uma identidade ou papel específico, com o objetivo de orientar seu comportamento ao longo da conversa. Essa mensagem estabelece o contexto geral da interação e define diretrizes para o estilo e o conteúdo das respostas geradas. Abaixo está a mensagem do tipo \texttt{system} utilizada neste estudo:
+
+\begin{tcolorbox}[colback=systemblue, colframe=blue!30!black, title=SYSTEM, breakable]
+You are a senior Java developer with expertise in JUnit testing.\\
+Your task is to provide JUnit tests for the given method in the class under test, considering the changes introduced in the left and right branches.\\
+You have to answer with the test code only, inside code blocks (\verb|```|).\\
+The tests should start with \verb|@Test|.
+\end{tcolorbox}
+
+As mensagens do tipo \texttt{user} fornecem a entrada principal ao modelo, podendo ser relacionadas aos padrões \textit{Recipe} e \textit{Context Manager}. Nessas mensagens estão descritas informações do código, o método-alvo a ser testado e instruções para o modelo, delimitando o escopo da tarefa e os requisitos desejados. A seguir, um exemplo de mensagem do tipo \texttt{user} que nosso módulo usa para gerar testes para o método \texttt{cleanText} da classe \texttt{Text}:
+%
+\begin{tcolorbox}[colback=usergray, colframe=gray!50!black, title=USER, breakable]
+Here is the context of the method under test in the class \texttt{Text} on the \texttt{left} branch:
+
+\medskip
+
+\textbf{Class fields:}
+\begin{quote}\ttfamily
+public String text;
+\end{quote}
+
+\textbf{Constructors:}
+\begin{quote}\ttfamily
+public Text(String text) \{\\
+\ \ this.text = text;\\
+\}
+\end{quote}
+
+\textbf{Target Method Under Test:}
+\begin{quote}\ttfamily
+public void cleanText() \{\\
+\ \ Text inst = new Text(text);\\
+\ \ inst.normalizeWhiteSpace();\\
+\ \ inst.removeComments();\\
+\ \ this.text = inst.text;\\
+\}
+\end{quote}
+
+\medskip
+
+Now generate JUnit tests for the method under test, considering the given context. Remember to create meaningful assertions.\\
+Write all tests inside code blocks (\verb|```|), and start each test with \verb|@Test|.
+\end{tcolorbox}
+
+Nessa mensagem, que compõe um \textit{prompt} do tipo \textit{zero-shot}, o contexto do método-alvo é fornecido, incluindo os atributos da classe, construtores e o corpo do método. Então, o modelo é instruído a gerar testes JUnit para esse método, considerando as informações fornecidas.
+
+Já as mensagens do tipo \texttt{assistant} são utilizadas aqui apenas na configuração \textit{1-shot}. Esse uso está alinhado ao padrão \textit{Template}, cujo objetivo é fornecer um exemplo que sirva de modelo para a geração de saídas consistentes e adequadas à tarefa proposta.
+
+Os \textit{prompts} utilizados foram construídos a partir de conjuntos de mensagens com diferentes partes do contexto dos cenários: (i) resumo das mudanças introduzidas por Left e Right, (ii) atributos da classe, (iii) construtores e (iv) corpo do método-alvo.
+Para cada formato (\textit{zero-shot} e \textit{1-shot}), conforme está listado na Tabela~\ref{tab:conflitos_por_prompt}, existem 8 variações de \textit{prompt}, cada uma combinando diferentes subconjuntos dessas partes.
+Isso foi feito para explorar quais informações são mais relevantes para a geração de testes eficazes, trazendo mais variedade nas interações com o modelo e, assim, aumentando a diversidade dos testes gerados.
+
+\begin{itemize}
+    \item \textbf{Zero-shot:} O prompt é composto por uma mensagem de sistema (\texttt{system}), seguida pelas mensagens do usuário (\texttt{user}) que fornecem o contexto do método-alvo a ser testado.
+
+    \item \textbf{1-shot:} Neste formato, o prompt primeiro apresenta um exemplo completo de interação antes da solicitação real. A estrutura contém: a mensagem de sistema (\texttt{system}), seguida por um par de mensagens de exemplo (uma do \texttt{user} com um método fictício e uma resposta correspondente do \texttt{assistant} com o teste gerado). Somente após esse exemplo, é apresentada a mensagem do \texttt{user} com o método-alvo real.
+\end{itemize}
+
+Todos os prompts usados nos experimentos estão disponíveis no apêndice online deste trabalho~\cite{online-appendix}.
+
+\paragraph{Invocação do modelo}
+
+Esses \textit{prompts} são enviados, por meio da API REST do \emph{Ollama}~\cite{ollama} --- plataforma \textit{open-source} para execução local de LLMs ---, ao modelo Code Llama 70B, que retorna múltiplas respostas (em quantidade configurável) para cada método testado.
+Para os experimentos realizados, apenas uma resposta foi solicitada para cada \textit{prompt}, por método-alvo em cada \textit{branch} (Left e Right).
+
+\paragraph{Processamento da saída}
+
+\begin{figure*}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/smat-architecture2.png}
+    \caption{Processamento da saída da ferramenta baseada no Code Llama 70B.}
+    \Description{Diagrama ilustrando as etapas de processamento da saída gerada pela ferramenta proposta.}
+    \label{fig:smat-architecture2}
+\end{figure*}
+
+A Figura~\ref{fig:smat-architecture2} ilustra o processamento da saída da ferramenta baseada no Code Llama 70B, que ocorre após a invocação do modelo.
+Conforme mostrado no passo (3), as respostas do LLM são consideradas aqui como potenciais suítes de testes.
+Cada uma delas passa por uma etapa de limpeza utilizando expressões regulares, com o objetivo de remover trechos que não correspondem a código Java válido.
+Isso inclui linguagem natural, comentários irrelevantes, artefatos de formatação e caracteres que não pertencem ao léxico da linguagem, os quais poderiam comprometer a compilação e execução dos testes.
+
+Após essa limpeza, utilizamos novamente o \emph{Tree-sitter}, destacado no passo (4), para analisar a saída resultante e extrair os métodos de teste por meio da identificação de métodos anotados com a anotação \texttt{@Test}.
+Isso é um primeiro passo para garantir que os testes gerados sejam válidos, pois essa anotação é essencial para que o JUnit reconheça os métodos como testes a serem executados.
+
+Então, cada teste é armazenado em um arquivo único, identificado por um nome que concatena a classe-alvo, a \textit{branch}, o \textit{prompt}, o índice do método e um número sequencial, como em \texttt{TextTest\_left\_prompt1\_0\_0.java}.
+O objetivo disso é maximizar o aproveitamento dos testes gerados: caso um ou mais testes apresentem problemas de compilação, os demais ainda poderão ser executados sem prejuízo ao processo de avaliação.
+Essa abordagem também facilita a organização dos experimentos e a análise posterior dos resultados, permitindo isolar falhas e identificar padrões nos erros gerados.
+
+\subsection{Datasets Utilizados}
+
+A priori, utilizamos como base o \textit{mergedataset}, conforme descrito por~\citet{DASILVA2024112070}, que originalmente contém 85 cenários. Contudo, nosso conjunto de dados final foi reduzido para 79 cenários, pois 6 deles foram descartados por falta de arquivos no repositório (dois do projeto \textit{libgdx}, três do \textit{elasticsearch} e um do \textit{ReactiveX}).
+Esse subconjunto do \textit{mergedataset} é composto por 29 projetos Java de código aberto, abrangendo diversas áreas de software, e inclui 29 cenários com conflitos semânticos e 50 sem conflitos.
+
+Para complementar a análise, foram selecionados dois projetos adicionais, considerados ``toy'', que são mais simples e foram extraídos do \textit{dataset} utilizado no trabalho de~\citet{aster}. Por se tratar de um trabalho com foco apenas na geração de testes, esses projetos não contêm cenários de \textit{merge} e, portanto, não apresentam conflitos semânticos: o \textbf{Eclipse Cargo Tracker}, uma aplicação open-source de rastreamento de cargas construída com Jakarta EE e estruturada com base nos princípios de Domain-Driven Design, que simula fluxos comuns de sistemas corporativos, como monitoramento logístico, roteamento e controle de eventos~\cite{cargotracker}; e o \textbf{DayTrader 8}, um benchmark de sistema de negociação de ações desenvolvido com Java EE 8, que implementa funcionalidades típicas de sistemas financeiros, como login de usuários, consulta de contas e execução de ordens de compra e venda, sendo amplamente utilizado como referência para testes funcionais e de desempenho em servidores de aplicação Java EE~\cite{daytrader}.
+
+Esses dois foram selecionados por simularem sistemas com comportamento próximo ao de aplicações reais, ainda que com menor complexidade estrutural e de código em comparação ao \textit{mergedataset}. Essa escolha permite avaliar a capacidade do modelo em gerar testes de unidade tanto em contextos mais controlados e didáticos quanto em cenários extraídos de sistemas reais.
+
+\subsection{Procedimentos Experimentais}
+
+Neste estudo, conduzimos dois experimentos distintos para responder às seguintes questões de pesquisa:
+
+\begin{itemize}
+    \item \textbf{RQ1:} Entre as configurações de \textit{prompt} e parâmetros avaliadas, alguma delas permite ao modelo gerar testes mais eficazes para identificar conflitos semânticos?
+    \item \textbf{RQ2:} A ferramenta baseada no Code Llama 70B é útil para a detecção automática de conflitos semânticos em cenários de \textit{merge}?
+    \item \textbf{RQ3:} Como a complexidade do código em análise impacta os resultados do LLM?
+\end{itemize}
+
+\paragraph{Configuração dos Parâmetros}
+
+Os parâmetros do modelo explorados foram: (i) \textbf{temperatura} (0.0 para respostas determinísticas e 0.7 para maior diversidade), (ii) \textbf{\textit{seed}} (42 e 123 para avaliar estabilidade dos resultados), e (iii) \textbf{formato do \textit{prompt}} (\textit{zero-shot} e \textit{1-shot}).
+
+\paragraph{Experimento 1: Detecção de Conflitos Semânticos}
+
+Utilizando o \textit{mergedataset} (79 cenários), avaliamos a eficácia na detecção de conflitos semânticos (RQ1 e RQ2). Executamos 8 configurações distintas, combinando temperaturas, \textit{seeds} e formatos de \textit{prompt}, totalizando 1264 chamadas do modelo a cada execução.
+Cada configuração aplica 8 \textit{prompts} distintos para cada método-alvo em cada \textit{branch}.
+
+\paragraph{Experimento 2: Capacidade de Geração e Compilação}
+
+Para avaliar o impacto da complexidade do código (RQ3), comparamos a geração e compilação de testes nos dois \textit{datasets}, fixando temperatura em 0.0 e aplicando 5 \textit{prompts} distintos (4 \textit{zero-shot} e 1 \textit{1-shot}). O \textit{ASTER dataset} não inclui resumos de mudanças por não conter cenários de \textit{merge}.
+
+\paragraph{Análise dos Resultados}
+
+As análises foram realizadas a partir dos relatórios do SMAT, incluindo métricas de tempo de execução, quantidade de testes gerados, compilados e executados, além dos conflitos detectados. Adicionalmente, verificamos manualmente os testes que identificaram conflitos semânticos para validar os resultados e evitar falsos positivos.
+
+Todos os \textit{prompts} utilizados estão disponíveis no apêndice online deste trabalho~\cite{online-appendix}. Os experimentos foram conduzidos em uma máquina \textit{x86\_64} rodando Ubuntu, equipada com 251\,GB de RAM, processador Intel Xeon Silver 4316 (40 núcleos) e duas GPUs NVIDIA A100 80GB PCIe.

@@ -1,0 +1,127 @@
+\documentclass[sigconf]{acmart}
+\setcopyright{none}
+\settopmatter{printacmref=false} % Removes citation information below abstract
+\renewcommand\footnotetextcopyrightpermission[1]{} % removes footnote with conference information in first column
+\acmConference[SAST'25]{X Brazilian Symposium on Systematic and Automated Software Testing}{September 22–26, 2025}{Recife, PE}
+\usepackage{booktabs}
+\usepackage[brazil]{babel}
+\usepackage[utf8]{inputenc}
+
+% Configurações para português brasileiro
+\addto\captionsbrazil{%
+  \renewcommand{\abstractname}{RESUMO}%
+  \renewcommand{\refname}{REFERÊNCIAS}%
+  \renewcommand{\keywordsname}{PALAVRAS-CHAVE}%
+}
+%\usepackage{caption}
+%\usepackage{array}
+\usepackage{pifont} % para o símbolo ✔
+\newcommand{\cmark}{\ding{51}} % ✔
+\newcommand{\xmark}{\textemdash} % —
+%\usepackage{multirow}
+%\usepackage{threeparttable}
+%\usepackage{hyperref}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\lstlistingname}{Listagem}
+
+\definecolor{systemblue}{RGB}{230,240,255}
+\definecolor{usergray}{RGB}{245,245,245}
+\definecolor{bgblue}{RGB}{220,235,255}   % azul clarinho
+\definecolor{bgyellow}{RGB}{255,250,200} % amarelo suave
+\definecolor{rq1bg}{RGB}{230,250,230}  % verde claro
+\definecolor{rq2bg}{RGB}{240,222,255}  % lilás suave
+\definecolor{rq3bg}{RGB}{255,245,210}  % amarelo claro
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=8pt,
+  backgroundcolor=\color{white},
+  frame=none,
+  breaklines=true,
+  showstringspaces=false,
+  escapeinside={(*@}{@*)},
+  captionpos=b
+}
+
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+\bibliographystyle{ACM-Reference-Format} % estilo padrão ACM para bibtex
+\newcommand{\pb}[1]{{\color{red}{(#1)}}}
+
+\begin{document}
+
+\title{Detecção de Conflitos Semânticos com Testes Gerados por LLM}
+
+
+\author{Nathalia Barbosa}
+\affiliation{%
+  \institution{Centro de Informática, Universidade Federal de Pernambuco}
+  \city{Recife}
+  \country{Brasil}
+}
+\email{nfab@cin.ufpe.br}
+
+\author{Paulo Borba}
+\affiliation{%
+  \institution{Centro de Informática, Universidade Federal de Pernambuco}
+  \city{Recife}
+  \country{Brasil}
+}
+\email{phmb@cin.ufpe.br}
+
+\author{Léuson Da Silva}
+\affiliation{%
+  \institution{Polytechnique Montreal}
+  \city{Montreal}
+  \country{Canadá}
+}
+\email{leuson-mario-pedro.da-silva@polymtl.ca}
+
+\begin{abstract}
+Conflitos semânticos ocorrem quando um desenvolvedor introduz mudanças em uma base de código que afetam, de maneira não intencional, o comportamento de mudanças integradas em paralelo por outros desenvolvedores.
+Como as ferramentas de \emph{merge} usadas na prática não conseguem detectar esse tipo de conflito, foram propostas ferramentas complementares, como SMAT, que é baseada na geração e execução de testes de unidade na linguagem Java.
+Apesar de apresentar boa capacidade de detecção de conflitos, SMAT apresenta alta taxa de falsos negativos (conflitos existentes mas não sinalizados pela mesma). 
+Parte desse problema, deve-se às limitações naturais de ferramentas de geração de testes de unidade, no caso, Randoop e EvoSuite. 
+Para entender se essas limitações podem ser superadas por modelos de linguagem de grande porte (LLMs), este trabalho propõe, e integra ao SMAT, uma nova ferramenta de geração de testes baseada no Code Llama 70B. 
+Exploramos então a capacidade desse modelo de gerar testes, com diferentes estratégias de interação, \emph{prompts} com diferentes conteúdos, e diferentes configurações de parâmetros do modelo. 
+Avaliamos os resultados com duas amostras distintas, um \emph{benchmark} com sistemas mais simples, usados em trabalhos relacionados, e uma amostra mais significativa baseada em sistemas complexos e utilizados na prática. 
+Por fim, avaliamos a eficácia da nova extensão do SMAT na detecção de conflitos. 
+Os resultados indicam que, embora a geração de testes por LLM em cenários complexos ainda represente um desafio e seja computacionalmente custosa, há potencial promissor na identificação de conflitos semânticos.
+\end{abstract}
+
+
+\keywords{Conflitos semânticos de código, Geração de testes de unidade, LLMs.}
+
+\renewcommand{\shortauthors}{Barbosa et al.}
+
+\maketitle
+
+\input{sections/introducao.tex}
+\input{sections/motivacao.tex}
+\input{sections/metodologia.tex}
+\input{sections/resultados.tex}
+\input{sections/ameacas-a-validade.tex}
+\input{sections/trabalhos-relacionados.tex}
+\input{sections/conclusao.tex}
+\input{sections/disponibilidade-artefatos.tex}
+
+\section*{AGRADECIMENTOS}
+Agradecemos aos integrantes do Software Productivity Group, ao INES (Instituto Nacional de Engenharia de Software) pelo apoio disponibilizando os servidores necessários para a execução dos experimentos, e ao CNPq (projeto 465614/2014-0) pelo financiamento deste trabalho.
+
+\bibliography{final-bib} % refere ao arquivo final-bib.bib na mesma pasta
+
+\clearpage
+
+\appendix
+
+\end{document}
