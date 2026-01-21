@@ -1,0 +1,22 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+This work demonstrated that a tool based on language models, such as Code Llama 70B, represents a promising alternative for the detection of semantic conflicts in code.
+The results obtained surpass or match traditional automated tools, detecting five distinct conflicts among the 29 present in the \textit{dataset}, including a novel conflict, without introducing false positives.
+
+The experiments revealed three findings regarding the use of LLMs for semantic conflict detection.
+First, no isolated \textit{prompt} was able to identify all observed conflicts: the combination of different executions proved to be more effective, evidencing that different configurations detect different types of conflicts.
+Among the tested configurations, the \textit{zero-shot prompts} with temperature 0.0 presented better performance on the \textit{mergedataset}, identifying up to three conflicts in a single execution.
+Second, the model temperature significantly influences the results.
+In executions with temperature 0.7, the \textit{1-shot prompts} outperformed the \textit{zero-shot} ones, reinforcing the importance of exploring different configuration strategies to optimize detection.
+And, thirdly, there is no evident correlation between the number of compiled tests and the quantity of identified conflicts.
+However, even so, the lower compilation rate in the \textit{mergedataset} may be related to the complexity of the scenarios, as suggested by the experiments on the \textit{ASTER dataset}.
+
+The results present direct implications for the development of LLM-based tools for semantic conflict detection.
+The need to combine multiple configurations suggests that future works should focus on strategies for the intelligent combination of different \textit{prompt} and parameter configurations.
+The sensitivity of the models to temperature configurations and \textit{prompt} type highlights the importance of developing adaptive methods that automatically adjust these parameters according to the context of the analyzed code.
+The significant computational cost observed (10 times higher than EvoSuite) points to the need for research on efficiency optimization, while maintaining detection effectiveness.
+Future works must investigate methods to reduce this cost, such as the use of smaller and more specialized models.
+
+\textbf{As future directions}, we intend to investigate methods to improve the compilation rate of generated tests, develop parameter adjustment strategies, and explore the adaptive combination of \textit{prompts}.
+Furthermore, we plan to investigate the use of RAG techniques, agents, and other language models to create more efficient and effective tools for detecting semantic conflicts.

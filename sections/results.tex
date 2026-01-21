@@ -1,0 +1,388 @@
+\section{Results}
+\label{sec:results}
+
+To answer the research questions discussed in the previous section, we conducted the experiments described previously and present the results below.
+The section is structured around the research questions, starting with a quantitative analysis of test generation, followed by semantic conflict detection and comparison with other tools, and ending with an analysis of the dataset impact and execution time.
+
+\subsection{Quantitative Analysis of Test Generation}
+
+\begin{table*}[h!]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{%
+Test generation results with the tool based on Code Llama 70B for different configurations (1S = 1-shot, ZS = zero-shot).
+Values are averages of two independent runs (seeds 42 and 123).
+{*} indicates conflict not previously identified by SMAT tools.
+}
+\label{tab:resultados_code_llama}
+\begin{tabular}{@{}lccccc@{}}\toprule
+\textbf{Metric} & \multicolumn{2}{c}{\textbf{Temperature 0}} & \phantom{ab} & \multicolumn{2}{c}{\textbf{Temperature 0.7}} \\
+\cmidrule{2-3} \cmidrule{5-6}
+& \textbf{1S} & \textbf{ZS} & & \textbf{1S} & \textbf{ZS} \\
+\midrule
+Average generated tests & 10404 & 8592 & & 1383 & 2358 \\
+Average compiled tests & 1253 & 586 & & 124 & 121 \\
+Average generated tests per method & 131.70 & 108.76 & & 17.50 & 29.85 \\
+Average compiled tests per method & 15.86 & 7.42 & & 1.57 & 1.53 \\
+Average compilation rate & 12.04\% & 6.82\% & & 8.97\% & 5.13\% \\
+Detected conflicts & 1* & 3* & & 3* & 1* \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:resultados_code_llama} presents the results of test generation and conflict detection using the tool based on Code Llama 70B, considering the different temperature and prompt format configurations.
+To construct the table, two independent runs were performed for each format and temperature, each with 8 prompts.
+Each run was performed with a different \textit{seed}, and then the results were aggregated to obtain the presented averages, while the quantity of detected conflicts was considered as the union of conflicts identified in both runs.
+We can observe that temperature 0.0 resulted in significantly higher test generation, with an average of 10404 tests in the 1-shot (1S) configuration and 8592 in the zero-shot (ZS) configuration.
+In contrast, temperature 0.7 generated a considerably smaller amount of tests, with averages of 1383 and 2358 tests for the 1S and ZS configurations, respectively.
+A hypothesis for this behavior is that lower temperatures make the model more deterministic, favoring pattern repetition and, consequently, increasing the volume of generated tests.
+On the other hand, higher temperatures stimulate greater diversity in responses but tend to reduce the total amount of produced examples, since the model explores less predictable and, often, shorter paths.
+This effect highlights how the choice of temperature can directly impact both the volume and variety of tests obtained in each configuration.
+
+The compilation rate was also higher with temperature 0.0, peaking at 12.04\% in the 1S configuration.
+As the lower temperature favors pattern repetition, it is possible that the generated tests are more consistent and, therefore, more prone to compiling successfully.
+Although the ZS configuration generated a large volume of tests, its compilation rate was lower (6.82\%), indicating that the absence of examples in the \textit{prompt} may have hindered the generation of syntactically correct tests.
+
+With temperature 0.7, the compilation rates were 8.97\% (1S) and 5.13\% (ZS).
+Notably, all four experimental configurations were able to detect semantic conflicts, with each identifying at least the conflict previously not detected by other SMAT tools.
+In particular, the \textit{zero-shot} configuration with temperature 0.0 identified three conflicts in a single run, while each \textit{seed} of the \textit{1-shot} configuration with temperature 0.7 detected two, one of them being common to both \textit{seeds}.
+Therefore, the \textit{zero-shot} configuration with temperature 0.0 stood out for detecting the highest number of semantic conflicts in a single run.
+
+These results indicate that the choice of temperature directly impacts both the quantity and quality of the generated tests.
+Lower temperatures favor higher volume and superior compilation rates, while higher temperatures tend to reduce both indicators.
+Furthermore, the \textit{prompt} strategy also influences the syntactic quality of tests, with the provision of an example (\textit{1-shot}) leading to more compilable and, therefore, syntactically more correct codes.
+
+\subsection{RQ1: Does any configuration allow generating more effective tests to identify semantic conflicts?}
+
+\begin{table*}[!htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\caption{%
+Semantic conflicts detected by configuration (1S = 1-shot, ZS = zero-shot).
+Values in parentheses: (temperature, \textit{seed}). \cmark indicates detected conflict. In bold: conflict not previously identified by SMAT tools.
+}
+\label{tab:conflitos_matriz_completa}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Conflict (Project::Class::Element)} &
+\rotatebox{60}{ZS (0, 42)} &
+\rotatebox{60}{ZS (0, 123)} &
+\rotatebox{60}{ZS (0.7, 42)} &
+\rotatebox{60}{ZS (0.7, 123)} &
+\rotatebox{60}{1S (0, 42)} &
+\rotatebox{60}{1S (0, 123)} &
+\rotatebox{60}{1S (0.7, 42)} &
+\rotatebox{60}{1S (0.7, 123)} \\
+\midrule
+\texttt{antlr4::Python2Target::python2Keywords}            & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+\texttt{antlr4::Python3Target::python3Keywords}            & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+\textbf{\texttt{cloud-slang::SlangImpl::getAllEventTypes()}} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\texttt{spring-boot::AtomikosProperties::asProperties()}   & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark & \xmark \\
+\texttt{spring-boot::AtomikosPropertiesTest::testProperties()} & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:conflitos_matriz_completa} offers a detailed view of the conflict detection capability, highlighting the \textbf{complementarity between experimental configurations}.
+No configuration in isolation was able to detect all conflicts.
+
+The \texttt{getAllEventTypes()} conflict was the only one identified in all eight experimental runs, in addition to being the only one not previously detected by any of the other tools integrated into SMAT.
+In this \textit{merge} scenario, both the Left \textit{branch} and the Right \textit{branch} added distinct elements to the same list, resulting in different final sizes for the collection: the Left \textit{branch} produces a list with 23 elements, while the Right \textit{branch} generates only 21.
+
+A possible explanation for the fact that tools like EvoSuite did not detect this conflict involves limitations imposed by the experimental parameters adopted in previous works, such as the \textit{seeds} used, the execution time limit (\textit{timeout} of 300 seconds per scenario), and the fitness function employed to guide test generation.
+These factors may restrict the exploration of the search space or hinder the generation of specific assertions for this type of divergence.
+
+The Code Llama 70B model, on the other hand, managed to identify this inconsistency by generating tests that explicitly verify the size of the list returned by the method.
+Next, we present the implementations of the \texttt{getAllEventTypes()} method in the four versions: Base, Left, Right, and Merge.
+The differences between these versions highlight the analyzed semantic conflict:
+
+\begin{lstlisting}[language=java, caption={Implementation of the method getAllEventTypes() in the Base version.}, label={lst:getAllEventTypes_base}]
+private Set<String> getAllEventTypes() {
+Set<String> eventTypes = new HashSet<>();
+eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
+eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
+eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
+eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
+eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
+eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
+eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
+eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
+eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
+eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
+eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
+eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
+eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
+eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
+eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_START);
+eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_END);
+eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_START);
+eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_END);
+eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+return eventTypes;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Implementation of the method getAllEventTypes() in the Left version.}, label={lst:getAllEventTypes_left}]
+private Set<String> getAllEventTypes() {
+Set<String> eventTypes = new HashSet<>();
+eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
+eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
+eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
+eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
+eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
+eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
+eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
+eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
+eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
+eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
+eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+eventTypes.add(ScoreLangConstants.EVENT_TASK_START);
+eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
+eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
+eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
+eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
+eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_START);
+eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_END);
+eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_START);
+eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_END);
+eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+return eventTypes;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Implementation of the method getAllEventTypes() in the Right version.}, label={lst:getAllEventTypes_right}]
+private Set<String> getAllEventTypes() {
+Set<String> eventTypes = new HashSet<>();
+eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
+eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
+eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
+eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
+eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
+eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
+eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
+eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
+eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
+eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
+eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
+eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
+eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
+eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
+eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+eventTypes.add(ScoreLangConstants.EVENT_SPLIT_BRANCHES);
+eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_START);
+eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_END);
+eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+return eventTypes;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Implementation of the method getAllEventTypes() in the Merge version.}, label={lst:getAllEventTypes_merge}]
+private Set<String> getAllEventTypes() {
+Set<String> eventTypes = new HashSet<>();
+eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
+eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
+eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
+eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
+eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
+eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
+eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
+eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
+eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
+eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
+eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+eventTypes.add(ScoreLangConstants.EVENT_TASK_START);
+eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
+eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
+eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
+eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
+eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+eventTypes.add(ScoreLangConstants.EVENT_SPLIT_BRANCHES);
+eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_START);
+eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_END);
+eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+return eventTypes;
+}
+\end{lstlisting}
+Listing~\ref{lst:exemplo_getAllEventTypes} presents a representative example of the generated tests that managed to detect this conflict.
+The test assumes the expectation of the Left \textit{branch} (23 elements) and, for this reason, fails when executed in the context of the Right \textit{branch}, thus revealing the semantic conflict.
+
+\begin{lstlisting}[language=java, caption={Example of test generated by the Code Llama 70B model to detect the \texttt{getAllEventTypes()} conflict.}, label={lst:exemplo_getAllEventTypes}]
+@Test
+public void test00() {
+SlangImpl slang = new SlangImpl();
+Set<String> eventTypes = slang.getAllEventTypes();
+assertEquals(23, eventTypes.size());
+}
+\end{lstlisting}
+
+The two conflicts related to the \texttt{antlr4} project were observed only in the \textit{zero-shot} runs with temperature 0.0.
+The \texttt{asProperties()} conflict occurred exclusively in the \textit{1-shot} configuration with temperature 0.7 and \textit{seed} 42, while \texttt{testProperties()} was detected only with temperature 0.7 and \textit{seed} 123.
+
+We observed a clear specialization.
+The runs in \textbf{\textit{zero-shot} with temperature 0.0} were the only ones capable of identifying the two conflicts in the \texttt{antlr4} project.
+On the other hand, the conflicts in the \texttt{spring-boot} project were detected exclusively by the runs in \textbf{\textit{1-shot} with temperature 0.7}.
+
+This result suggests that the variation in temperature and \textit{prompt} strategy allows exploring different types of faults, indicating that an approach combining multiple configurations is more effective to maximize conflict detection.
+
+However, it is important to highlight that this strategy is computationally more expensive.
+For example, test generation times for each configuration varied from about 6 hours (\textit{1-shot}, temperature 0.7) to almost 28 hours (\textit{1-shot}, temperature 0) for the entire \textit{mergedataset}.
+Thus, using more than one configuration to detect conflicts may be unfeasible in scenarios where time is a critical factor.
+A detailed description of execution times can be consulted in Section~\ref{sec:tempo_execucao}.
+
+\begin{table*}[!htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{%
+Semantic conflicts detected by prompt context.
+{*} indicates conflict not previously identified by SMAT tools.
+}
+\label{tab:conflitos_por_prompt}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Prompt} & \textbf{Context} & \textbf{Detected Conflicts} \\
+\midrule
+\texttt{prompt1} & Target method body & 1* \\
+\texttt{prompt2} & Left and Right changes summary, target method body & 2* \\
+\texttt{prompt3} & Class fields, target method body & 1* \\
+\texttt{prompt4} & Constructors, target method body & 1* \\
+\texttt{prompt5} & Left and Right changes summary, class fields, target method body & 2 \\
+\texttt{prompt6} & Left and Right changes summary, constructors, target method body & 1* \\
+\texttt{prompt7} & Class fields, constructors, target method body & 1 \\
+\texttt{prompt8} & Left and Right changes summary, class fields, constructors, target method body & 1* \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:conflitos_por_prompt} explores how different \textit{prompt} contexts influence detection.
+All \textit{prompts} were able to identify at least one conflict.
+Prompts \texttt{prompt2} and \texttt{prompt5} stand out, detecting two semantic conflicts each.
+In both cases, the context provided to the model includes a summary of changes performed in the Left and Right branches (\textit{Left and Right changes summary}), that is, a concise description of the alterations made by each developer.
+However, this fact does not necessarily imply a causal relationship between the presence of this context in the \textit{prompt} and the quantity of detected conflicts.
+These pieces of information lead us to answer the first research question:
+
+
+\begin{tcolorbox}[colback=rq1bg, colframe=green!40!black, title=RQ1]
+The results indicate that different combinations of \textit{prompt} and model parameters led to the detection of distinct conflicts.
+Among the evaluated configurations, the \textit{zero-shot} version with temperature 0.0 was the most effective in detecting semantic conflicts, identifying up to three conflicts in a single run.
+\end{tcolorbox}
+
+\begin{table}[!htbp]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\caption{%
+Conflicts detected by tool. (*) indicates conflicts detected exclusively by the tool. [1] represents false positives. Data extracted from~\citet{DASILVA2024112070}.
+}
+\label{tab:conflitos_detectados}
+\begin{tabular}{@{}p{5.5cm}l@{}}
+\toprule
+\textbf{Test Generation Tool} & \textbf{Detected Conflicts} \\
+\midrule
+Differential EvoSuite & 6 \\
+EvoSuite & 5 [1] \\
+\textbf{Code Llama 70B (union of all experimental configurations)} & 5 (1*) \\
+\textbf{Code Llama 70B (\textit{zero-shot}, temperature 0.0)} & 3 (1*) \\
+Randoop & 2 \\
+Randoop Clean & 2 [1] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ2: Is the tool based on Code Llama 70B useful for the automatic detection of semantic conflicts in merge scenarios?}
+
+Table~\ref{tab:conflitos_detectados} positions Code Llama 70B in relation to other test generation tools.
+The union of all experimental runs of Code Llama 70B detected a total of \textbf{5 conflicts}, a performance comparable to EvoSuite and superior to Randoop.
+The main highlight is the detection of a \textbf{novel conflict (*)}, which was not identified by any other tool, not even by Differential EvoSuite, which detected the highest number of conflicts --- 6, with 4 of them common to those detected by our approach.
+This complementarity suggests that the different test generation strategies explore distinct aspects of the code, indicating that a hybrid approach combining the tools could maximize semantic conflict detection.
+Furthermore, the best individual configuration (\textit{zero-shot}, temperature 0.0) was able to find 3 conflicts, surpassing established tools like Randoop and Randoop Clean, which detected only 2 conflicts each.
+The approximate times for the execution of these configurations were about 1 day for the \textit{zero-shot} configuration with temperature 0.0 (approximately 23 hours for each of the two \textit{seeds}) and more than 5 days for the union of all experimental configurations (about 132 hours).
+A negative point, therefore, is that the proposed tool is substantially slower than the others.
+It is important to note that, unlike tools like EvoSuite and Randoop Clean, no false positives were recorded in the results of the integration of the tool based on Code Llama 70B.
+Conflict detection does not depend only on tests that fail or pass, but rather on specific SMAT heuristics that analyze divergent behavior patterns between Base, Left, Right, and Merge versions, mitigating the risk of false positives due to trivial tests.
+Thus, we can answer the second research question:
+
+
+\begin{tcolorbox}[colback=rq2bg, colframe=purple!40!black, title=RQ2]
+The tool based on the Code Llama 70B model proved to be effective for the automatic detection of semantic conflicts in \textit{merge} scenarios, surpassing traditional tools like Randoop and EvoSuite in terms of detected conflicts.
+Furthermore, it was able to identify a novel conflict not detected by other SMAT tools, although its execution was significantly slower.
+\end{tcolorbox}
+
+\subsection{RQ3: How does the complexity of the code under analysis impact the LLM results?}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{images/compilados_comparacao.png}
+\caption{Comparison of the compilation rate between the \textit{mergedataset} and \textit{ASTER} datasets for different \textit{prompts}.}
+\label{fig:compilados_comparacao}
+\end{figure}
+
+To evaluate the impact of \textit{dataset} complexity on results, we compared the compilation rate of tests generated using the \textit{mergedataset} and the \textit{ASTER dataset}, as shown in the graph of Figure~\ref{fig:compilados_comparacao}.
+The selected \textit{prompts} 1 to 5 contain the following context parts:
+
+\begin{itemize}
+\item \texttt{prompt1}: (1-shot) class fields, constructors, and target method body.
+\item \texttt{prompt2}: (zero-shot) target method body.
+\item \texttt{prompt3}: (zero-shot) class fields and target method body.
+\item \texttt{prompt4}: (zero-shot) constructors and target method body.
+\item \texttt{prompt5}: (zero-shot) class fields, constructors, and target method body.
+\end{itemize}
+
+The selection of these specific \textit{prompts} was motivated by the need to adapt the evaluation to the context of the \textit{ASTER dataset}, which does not possess semantic conflict scenarios.
+We kept four \textit{zero-shot} variations that include different combinations of context elements (class attributes, constructors, and target method body), but excluded the summary of changes from Left and Right \textit{branches}, since this information is not relevant in the context.
+Additionally, we included a \textit{1-shot} \textit{prompt} with all context information to evaluate the impact of providing an example in test generation, even in a dataset without \textit{merge} scenarios.
+
+The results show a drastic and consistent increase in the compilation rate when using \textit{ASTER}: the relative gain varied from +228.9\% to +688.9\%.
+It is important to note that this study focused on the compilation capability of the generated tests, without evaluating quality metrics such as code coverage or quality consistency across multiple executions of the \textit{prompts}, aspects that could complement the analysis of the tool's effectiveness.
+These data help to clarify the third research question:
+
+\begin{tcolorbox}[colback=rq3bg, colframe=brown!40!black, title=RQ3]
+We observed that the compilation rate was much higher in the \textit{ASTER dataset} compared to the \textit{mergedataset}.
+This suggests that the complexity of the code in the \textit{dataset} directly influences the model's capability to generate compilable tests.
+\end{tcolorbox}
+
+\subsection{Execution Time}
+\label{sec:tempo_execucao}
+
+\begin{table}[!htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{
+Generation times for the \textit{mergedataset} by tool, considering a \textit{timeout} of 300 seconds. For the tool based on Code Llama 70B: average times of two runs with different \textit{seeds}, 8 \textit{prompts} each.
+}
+\label{tab:tempo_execucao}
+\begin{tabular}{@{}p{5.5cm}l@{}}
+\toprule
+\textbf{Approach} & \textbf{Execution Time} \\
+\midrule
+EvoSuite & 6h 7min \\
+Differential EvoSuite & 1h 57min \\
+\textbf{Code Llama 70B (\textit{1-shot}, temperature 0.0)} & 27h 45min \\
+\textbf{Code Llama 70B (\textit{zero-shot}, temperature 0.0)} & 22h 58min \\
+\textbf{Code Llama 70B (\textit{1-shot}, temperature 0.7)} & 6h 5min \\
+\textbf{Code Llama 70B (\textit{zero-shot}, temperature 0.7)} & 9h 28min \\
+\textbf{Code Llama 70B (union of all experimental configurations)} & 132h 32min \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:tempo_execucao} shows the average test generation times for each configuration of the tool based on Code Llama 70B, in addition to the estimated times for EvoSuite and Differential EvoSuite.
+The fastest configuration (\textit{1-shot}, temperature 0.7) took on average about 6 hours, a time comparable to EvoSuite, while the slowest (\textit{1-shot}, temperature 0.0) exceeded 27 hours.
+
+Differential EvoSuite stands out for the highest efficiency, detecting 6 conflicts in about 1h 57min, resulting in the best conflict rate per hour (3.06 conflicts/hour).
+EvoSuite presents an intermediate efficiency with 0.82 conflicts/hour, while the best individual configuration of Code Llama 70B (\textit{zero-shot}, temperature 0.0) reaches 0.13 conflicts/hour by detecting 3 conflicts in 22h 58min.
+
+The union of all eight Code Llama 70B configurations results in a total time of 132h 32min.
+Despite detecting the same number of conflicts as EvoSuite (5 conflicts), this approach has an efficiency of only 0.038 conflicts/hour, being approximately 21 times less efficient than EvoSuite, and 80 times less than Differential EvoSuite.
+These data indicate that the tool based on Code Llama 70B still presents significant challenges in terms of efficiency and computational cost.

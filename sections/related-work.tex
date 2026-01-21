@@ -1,0 +1,102 @@
+\section{Related Work}
+\label{sec:related-work}
+
+This section presents a detailed analysis of related work, organized into tools for semantic conflict detection and resolution in merges, and approaches for automated test generation using LLMs.
+For each category, we discuss the methodologies employed, the results obtained, and the main differences regarding our proposal.
+
+\paragraph{Semantic Conflict Detection and Resolution}
+
+The problem of semantic conflicts in merges has been addressed from different perspectives in the literature.
+SafeMerge~\cite{safemerge}, used as a baseline in the work by~\cite{leuson2020}, applies compositional verification to detect semantic conflicts in merges.
+Its approach is grounded on the construction of a parameterized program, in which changes introduced by different code versions (Left and Right) are encapsulated as edits in a common structure derived from the Base version.
+This parameterized program is then submitted to a relational verification that seeks to prove, by formal means, that the behavior of the code resulting from the merger is compatible with the expected behaviors of both modified versions.
+This technique allows capturing semantic conflicts not observable from simple textual analysis, promoting a deeper level of verification.
+Despite its formal rigor, SafeMerge presents practical limitations.
+The computational complexity of relational verification, especially the construction of product programs and the need to generate invariants for behavioral equivalence validation, may compromise the tool's scalability in real-world scenarios and larger codebases.
+Furthermore, when using the same heuristic criteria adopted by SMAT for conflict characterization, it is observed that SafeMerge's approach generates more false positives.
+Specifically, SafeMerge presents an imprecision rate of 3.8\%, while our LLM-based approach reached a rate of 0\% false positives, demonstrating greater precision in semantic conflict detection.
+For comparison, SMAT itself presents a rate of 3\%, which reinforces the advantage of our proposal in this aspect.
+
+The work by~\cite{zhang2022using} proposes the tool \emph{GMERGE}, which suggests automatic solutions for merge conflicts, including both textual and semantic conflicts.
+Like our approach, \emph{GMERGE} uses pre-trained LLMs and explores k-shot strategies in prompt creation.
+However, there are important differences: \emph{GMERGE} focuses on conflicts in a single project (Microsoft Edge) and its evaluation is centered on the observation of compiler messages.
+The perception of conflict for the authors is defined when there are no textual merge conflicts, but the merge still results in a broken build, failing tests, or unintentional runtime behavior.
+Conflict detection, for them, depends on the occurrence of compilation errors, as the tool uses Clang messages to identify relevant commits that cause conflicts.
+This can be a problem if the compiler provides poorly targeted messages.
+In contrast, our perception of semantic conflict occurs when parallel changes result in test failures or runtime errors, even if the code is merged and compiled successfully, which differs from build conflicts, the focus of the work by~\cite{zhang2022using}.
+Furthermore, while \emph{GMERGE} mainly explores the feasibility of repairing conflicts, our focus is on detection.
+The complementarity between \emph{GMERGE} and our approach is particularly interesting: while \emph{GMERGE} acts as a repair tool focused on conflicts that have already manifested through compilation errors, our proposal works as a `preventive detector'' that identifies semantic conflicts.
+This difference in scope suggests a hybrid approach as future work, where our methodology would be applied first to detect latent conflicts, followed by a modified version of \emph{GMERGE} to resolve them.
+
+Another relevant approach is presented by~\cite{toni2024}. It is another extension of the SMAT tool.
+Their approach aims to overcome the limitation of existing tools that are restricted to simpler scenarios, where conflicting contributions occur within the same method.
+To this end, they adapt and evaluate SMAT to detect conflicts considering the interference caused by changes made in different methods and classes.
+The tool explores test creation using test generation tools already incorporated into SMAT --- EvoSuite, Randoop, and Randoop Clean ---, in addition to a customized version of EvoSuite called Focused EvoSuite.
+Focused EvoSuite was proposed to optimize test generation, focusing exclusively on altered methods, unlike the standard version of EvoSuite which considers criteria applicable to the entire class.
+It is important to note that the dataset used by~\cite{toni2024} is different from ours (\textit{mergedataset}).
+They used a sample of 613 synthetic merge scenarios created from the Defects4J benchmark~\cite{Defects4J}, representing a sample six times larger than previous studies.
+All 613 scenarios in their sample presented at least one semantic conflict identified by the execution of the project's own tests.
+The results revealed the detection of 230 distinct semantic conflicts, which represents 37.5\% of the total sample.
+In comparison, our work used 79 scenarios, with 29 scenarios containing semantic conflicts, and the union of all Code Llama 70B runs detected a total of 5 conflicts, including a novel conflict.
+Both approaches seek to improve SMAT's capability to detect semantic conflicts, but through distinct strategies: they improve the granularity of test generation with existing tools, while we explore the potential of LLMs to generate more effective tests.
+The results of~\cite{toni2024} and ours reinforce the potential of tools in conflict identification, and both studies emphasize the importance of adopting multiple automated test strategies and tools to detect this type of conflict.
+
+Regarding an approach with dynamic analysis, we highlight the work by~\cite{sblpamanda}, which proposes a methodology for detecting semantic conflicts in JavaScript.
+They employ dynamic analysis to specifically detect ``overriding assignments'' (OAs) in JavaScript code.
+The approach does not need asserts in the code under analysis, requiring only that the final version of the merged code be executed, unlike our test-based approach.
+To validate their proposal, the authors transpiled more than 60 test cases from a related work and performed an empirical study with 159 merge scenarios from 50 open-source JavaScript projects.
+In that study, they correctly detected one semantic conflict scenario of overriding assignment, with zero false positives, just like our approach.
+Their approach also differs by being specific to JavaScript, while our work, a priori, is aimed at Java, but could be adapted to other languages with some modifications in the test generation and execution pipeline.
+The work demonstrates the potential of dynamic analysis for semantic conflict detection and can be seen as complementary to our approach, which relies on tests and LLMs.
+
+Finally, we present a work focusing on static analysis for semantic conflict detection.
+In their work,~\cite{galileu} propose a technique that executes static analysis algorithms on the merged version of the code, which is annotated with metadata to indicate instructions modified by each developer.
+This technique was implemented for the Java language using the Soot framework and includes four main analyses: Interprocedural Data Flow (DF), Interprocedural Confluence (CF), Interprocedural Override Assignment (OA), and Program Dependence Graph (PDG).
+The technique was evaluated with a dataset of 99 experimental units extracted from merge scenarios of 39 projects, with 33 units with interference and 66 without.
+The results showed a significant capability for interference detection, with an F1 Score of 0.50 and an Accuracy of 0.60.
+Compared to previous works, the approach by~\cite{galileu} presented a better F1 Score and recall, but with significantly lower precision, generating 26 false positives.
+Despite this, the computational performance was notably better, with a median execution time of 17.8 seconds for the four analyses.
+In contrast to our approach, the work by~\cite{galileu} uses exclusively static analysis, while our methodology combines LLM-based test generation with dynamic analysis through the execution of these tests.
+This fundamental difference results in distinct trade-offs: while the static analysis by~\cite{galileu} offers significantly lower execution times (17.8 seconds versus our times ranging from 6 to 28 hours per configuration), our approach achieves superior precision, recording no false positives compared to the 26 false positives reported by them.
+
+\paragraph{Test Generation with LLMs}
+
+In the context of test generation with LLMs, we highlight four recent approaches: \emph{TESTPILOT}~\cite{testpilot}, \emph{ASTER}~\cite{aster}, \emph{CITYWALK}~\cite{citywalk}, and \emph{HITS}~\cite{hits}.
+\emph{TESTPILOT} is a test generation tool aimed at JavaScript, which contrasts with our approach, which focuses on Java;
+its pipeline includes extracting documentation comments to enrich the context provided to the model, while our pipeline relies only on structural code information (attributes, constructors, and method body), without resorting to textual documentation.
+Paradoxically, this limitation can become an advantage in the context of semantic conflict detection, as it forces the LLM to rely exclusively on the structure and semantics of the code, reducing the possibility of being `misled'' by inconsistent documentation.
+Furthermore, \emph{TESTPILOT} prioritizes generating tests that do not fail, seeking to maximize coverage, while our focus is on detecting semantic conflicts in merge scenarios.
+We observed in our study that using different contexts in prompts led to the detection of distinct conflicts, suggesting that different combinations of prompt and model parameters allow exploring different types of faults and maximizing detection.
+While \emph{TESTPILOT} demonstrates that including documentation and usage examples improves effectiveness in test generation, our results indicate that, even without textual documentation, structural code information is sufficient to detect semantic conflicts in Java.
+
+\emph{ASTER}, in turn, is a tool for test generation in Java and Python, which explores different contexts and mocking techniques to increase the coverage of generated tests.
+Unlike our approach, which executes test generation in a single step for each scenario, \emph{ASTER} adopts an iterative process, refining tests until a desired coverage is reached.
+Additionally, \emph{ASTER} emphasizes the utility and understandability of generated tests, aspects also considered in our analysis, but with an emphasis on conflict detection capability.
+In terms of context for prompt generation, \emph{ASTER} uses a pre-processing phase that performs extensive static analysis of the program.
+This includes extracting detailed information such as the test scope (target methods), relevant constructors, auxiliary methods (getters/setters), call chains for private methods, and data to facilitate mocking (identifying attributes, types, and methods to be mocked).
+This context-rich approach contrasts with ours, which relies on a simpler analysis, focusing only on attributes, target class constructors, and the target method body.
+Moreover, the nature of the dataset we used does not require identifying private methods or attributes that are not directly accessible, which simplifies the test generation process.
+As for post-processing, \emph{ASTER} employs a phase dedicated to repairing generated tests, correcting compilation and runtime errors.
+This involves sanitizing the LLM output, correcting assertion failures, and, notably, a coverage augmentation process, where additional prompts are created to instruct the LLM to generate test cases that exercise lines of code initially uncovered.
+In our work, the focus of post-processing is on validating tests to identify semantic conflicts; although the generated tests are executed to determine their behavior, there is no explicit test repair phase or iterative coverage increase with the LLM in the same way as in \emph{ASTER}.
+Our tests are evaluated primarily by their ability to break in conflict scenarios, and not by their total coverage.
+
+\emph{CITYWALK} proposes a pipeline for test generation in C++ that incorporates Retrieval-Augmented Generation (RAG) techniques.
+Its main focus is to generate executable and high-coverage unit tests capable of finding bugs, overcoming specific C++ challenges such as pointers and virtual functions.
+In terms of contexts used, \emph{CITYWALK} employs extensive static analysis to extract configuration dependencies (use of third-party libraries and build environment requirements) and cross-file data dependencies (data flow analysis in ASTs to capture interactions between files).
+Furthermore, it retrieves code snippets and documentation as intent contexts, using a hybrid retrieval strategy (semantic for documentation and exact match for code).
+In contrast, our approach, focused on Java, uses information local to the class.
+Although our approach does not use RAG, we recognize the potential of this technique for future works, especially because contextual knowledge external to the class source code can be crucial for detecting semantic conflicts that may emerge from complex interactions between different system parts that are not obvious from the local context.
+Another differentiation point of the work is the use of diverse models in its analysis, including GPT-4o, CodeGeeX4, and DeepSeek-V2.5, while our proposal focuses exclusively on Code Llama 70B.
+It is worth noting that the module incorporated into SMAT in this work can be easily adapted to use other models, if necessary.
+\emph{CITYWALK}'s results show that the tool generates fewer compilation errors and achieves higher coverage with fewer tests when compared to solutions that use models directly, reinforcing the potential of LLMs in test generation, when well associated with other processes.
+In particular, \emph{CITYWALK} outperformed GPT-4o by 42.05\% in compilation success rate and by 26.41\% in line coverage, with a significantly smaller quantity of generated tests.
+In comparison, our proposal has a much lower compilation rate (8.24\% on average in the \textit{mergedataset} and 31.46\% in the \textit{ASTER dataset}), while \emph{CITYWALK} reached an average compilation rate of 70.18\% on a C++ dataset.
+This can be attributed to the nature of the datasets used, but also to the difference between the approaches.
+
+Finally,~\citet{hits} propose an approach for high-coverage test generation in complex Java methods.
+HITS solves the problem of LLMs performing poorly on complex methods by decomposing them into code ``slices'' and generating tests for each one through Chain-of-Thought (CoT) prompting, differing from our simpler prompting strategy.
+``Slicing'' simplifies the LLM analysis scope, increasing the coverage of generated tests.
+HITS outperforms other LLM-based approaches and EvoSuite in terms of line and branch coverage.
+This approach is relevant to our proposal, as both investigate test generation with LLMs in complex methods and use EvoSuite as a reference, although with different focuses.
+Other distinctions lie in the model choice (gpt-turbo-3.5-0125 vs Code Llama 70B), in the analyzed parameters (HITS evaluates top-p and temperature; our approach, seed and temperature), and in the inclusion, by HITS, of a step for retrieving non-executable tests, absent in our methodology.

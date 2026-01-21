@@ -1,0 +1,15 @@
+\section{Threats to Validity}
+\label{sec:threats-to-validity}
+
+This study presents relevant limitations that may impact the generalization of the results.
+The exclusive focus on the Code Llama 70B model may introduce specific bias, in addition to the risk of training data contamination, since some projects of the \textit{mergedataset} may have been used during the model's training.
+This issue, however, is valid for any language model, especially those for code.
+Despite the exploration of different temperature configurations, \textit{prompt} formats, and \textit{seeds}, the set of tested configurations represents only a small portion of the possibilities, not covering other \textit{prompt engineering} techniques, nor other parameters that could influence the results.
+Conducting the experiments on a single \textit{hardware} configuration may compromise the reproducibility of results in other computational environments.
+Furthermore, the used \textit{datasets}, although composed of real Java projects, may not reflect the full diversity of existing projects, as they are restricted to open-source projects.
+The focus on Java also limits the extrapolation of results to other programming languages, which present distinct syntactic and semantic characteristics.
+
+Another important point is the reduced sample size (only 79 \textit{merge} scenarios), which limits the statistical significance of the conclusions and indicates the need for larger samples for more robust analyses.
+The adopted evaluation metrics focus mainly on the compilation rate and conflict detection, without considering aspects such as code coverage or the quality of generated tests.
+The qualitative evaluation of the tests was also restricted, not addressing criteria such as readability and practical utility for developers.
+Finally, the non-deterministic nature of LLMs may introduce variability in the results that was not completely characterized, even with the use of fixed \textit{seeds}.
