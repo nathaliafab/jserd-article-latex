@@ -1,15 +1,15 @@
 \section{Threats to Validity}
 \label{sec:threats-to-validity}
 
-Este estudo apresenta limitações relevantes que podem impactar a generalização dos resultados.
-O foco exclusivo no modelo Code Llama 70B pode introduzir viés específico, além do risco de contaminação dos dados de treinamento, já que alguns projetos do \textit{mergedataset} podem ter sido utilizados durante o treinamento do modelo.
-Essa questão, no entanto, é válida para qualquer modelo de linguagem, especialmente os de código.
-Apesar da exploração de diferentes configurações de temperatura, formatos de \textit{prompt} e \textit{seeds}, o conjunto de configurações testadas representa apenas uma pequena parcela das possibilidades, não abrangendo outras técnicas de \textit{prompt engineering}, nem outros parâmetros que poderiam influenciar os resultados.
-A realização dos experimentos em uma única configuração de \textit{hardware} pode comprometer a reprodutibilidade dos resultados em outros ambientes computacionais.
-Além disso, os \textit{datasets} utilizados, embora compostos por projetos Java reais, podem não refletir toda a diversidade de projetos existentes, já que se restringem a projetos de código aberto.
-O foco em Java também limita a extrapolação dos resultados para outras linguagens de programação, que apresentam características sintáticas e semânticas distintas.
+This study presents relevant limitations that may impact the generalization of the results.
+The exclusive focus on the Code Llama 70B model may introduce specific bias, in addition to the risk of training data contamination, since some projects of the \textit{mergedataset} may have been used during the model's training.
+This issue, however, is valid for any language model, especially those for code.
+Despite the exploration of different temperature configurations, \textit{prompt} formats, and \textit{seeds}, the set of tested configurations represents only a small portion of the possibilities, not covering other \textit{prompt engineering} techniques, nor other parameters that could influence the results.
+Conducting the experiments on a single \textit{hardware} configuration may compromise the reproducibility of results in other computational environments.
+Furthermore, the used \textit{datasets}, although composed of real Java projects, may not reflect the full diversity of existing projects, as they are restricted to open-source projects.
+The focus on Java also limits the extrapolation of results to other programming languages, which present distinct syntactic and semantic characteristics.
 
-Outro ponto importante é o tamanho amostral reduzido (apenas 79 cenários de \textit{merge}), o que limita a significância estatística das conclusões e indica a necessidade de amostras maiores para análises mais robustas.
-As métricas de avaliação adotadas concentram-se principalmente na taxa de compilação e detecção de conflitos, sem considerar aspectos como cobertura de código ou qualidade dos testes gerados.
-A avaliação qualitativa dos testes também foi restrita, não abordando critérios como legibilidade e utilidade prática para desenvolvedores.
-Por fim, a natureza não determinística dos LLMs pode introduzir variabilidade nos resultados que não foi completamente caracterizada, mesmo com o uso de \textit{seeds} fixas.
+Another important point is the reduced sample size (only 79 \textit{merge} scenarios), which limits the statistical significance of the conclusions and indicates the need for larger samples for more robust analyses.
+The adopted evaluation metrics focus mainly on the compilation rate and conflict detection, without considering aspects such as code coverage or the quality of generated tests.
+The qualitative evaluation of the tests was also restricted, not addressing criteria such as readability and practical utility for developers.
+Finally, the non-deterministic nature of LLMs may introduce variability in the results that was not completely characterized, even with the use of fixed \textit{seeds}.

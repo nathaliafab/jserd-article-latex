@@ -1,22 +1,22 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Este trabalho demonstrou que uma ferramenta baseada em modelos de linguagem, como o Code Llama 70B, representa uma alternativa promissora para a detecção de conflitos semânticos em código.
-Os resultados obtidos superam ou se igualam a ferramentas automatizadas tradicionais, detectando cinco conflitos distintos dentre os 29 presentes no \textit{dataset}, incluindo um conflito inédito, sem introduzir falsos positivos.
+This work demonstrated that a tool based on language models, such as Code Llama 70B, represents a promising alternative for the detection of semantic conflicts in code.
+The results obtained surpass or match traditional automated tools, detecting five distinct conflicts among the 29 present in the \textit{dataset}, including a novel conflict, without introducing false positives.
 
-Os experimentos revelaram três descobertas sobre o uso de LLMs para detecção de conflitos semânticos.
-Primeiro, nenhum \textit{prompt} isolado foi capaz de identificar todos os conflitos observados: a combinação de diferentes execuções mostrou-se mais eficaz, evidenciando que diferentes configurações detectam diferentes tipos de conflitos.
-Entre as configurações testadas, os \textit{prompts zero-shot} com temperatura 0.0 apresentaram melhor desempenho no \textit{mergedataset}, identificando até três conflitos em uma única execução.
-Segundo, a temperatura do modelo influencia significativamente os resultados.
-Nas execuções com temperatura 0.7, os \textit{prompts 1-shot} superaram os \textit{zero-shot}, reforçando a importância de explorar diferentes estratégias de configuração para otimizar a detecção.
-E, em terceiro, não existe correlação evidente entre o número de testes compilados e a quantidade de conflitos identificados.
-Mas, ainda assim, a taxa de compilação mais baixa no \textit{mergedataset} pode estar relacionada à complexidade dos cenários, conforme sugerido pelos experimentos no \textit{ASTER dataset}.
+The experiments revealed three findings regarding the use of LLMs for semantic conflict detection.
+First, no isolated \textit{prompt} was able to identify all observed conflicts: the combination of different executions proved to be more effective, evidencing that different configurations detect different types of conflicts.
+Among the tested configurations, the \textit{zero-shot prompts} with temperature 0.0 presented better performance on the \textit{mergedataset}, identifying up to three conflicts in a single execution.
+Second, the model temperature significantly influences the results.
+In executions with temperature 0.7, the \textit{1-shot prompts} outperformed the \textit{zero-shot} ones, reinforcing the importance of exploring different configuration strategies to optimize detection.
+And, thirdly, there is no evident correlation between the number of compiled tests and the quantity of identified conflicts.
+However, even so, the lower compilation rate in the \textit{mergedataset} may be related to the complexity of the scenarios, as suggested by the experiments on the \textit{ASTER dataset}.
 
-Os resultados apresentam implicações diretas para o desenvolvimento de ferramentas baseadas em LLMs para detecção de conflitos semânticos.
-A necessidade de combinar múltiplas configurações sugere que trabalhos futuros devem focar em estratégias de combinação inteligente de diferentes configurações de \textit{prompts} e parâmetros.
-A sensibilidade dos modelos às configurações de temperatura e tipo de \textit{prompt} evidencia a importância de desenvolver métodos adaptativos que ajustem automaticamente esses parâmetros conforme o contexto do código analisado.
-O custo computacional significativo observado (10 vezes maior que o EvoSuite) aponta para a necessidade de pesquisas em otimização de eficiência, mantendo a eficácia na detecção.
-Trabalhos futuros devem investigar métodos para reduzir esse custo, como o uso de modelos menores e mais especializados.
+The results present direct implications for the development of LLM-based tools for semantic conflict detection.
+The need to combine multiple configurations suggests that future works should focus on strategies for the intelligent combination of different \textit{prompt} and parameter configurations.
+The sensitivity of the models to temperature configurations and \textit{prompt} type highlights the importance of developing adaptive methods that automatically adjust these parameters according to the context of the analyzed code.
+The significant computational cost observed (10 times higher than EvoSuite) points to the need for research on efficiency optimization, while maintaining detection effectiveness.
+Future works must investigate methods to reduce this cost, such as the use of smaller and more specialized models.
 
-\textbf{Como direções futuras}, pretendemos investigar métodos para melhorar a taxa de compilação dos testes gerados, desenvolver estratégias de ajuste de parâmetros e explorar a combinação adaptativa de \textit{prompts}.
-Além disso, planejamos investigar o uso de técnicas de RAG, agentes e outros modelos de linguagem para criar ferramentas mais eficientes e eficazes na detecção de conflitos semânticos.
+\textbf{As future directions}, we intend to investigate methods to improve the compilation rate of generated tests, develop parameter adjustment strategies, and explore the adaptive combination of \textit{prompts}.
+Furthermore, we plan to investigate the use of RAG techniques, agents, and other language models to create more efficient and effective tools for detecting semantic conflicts.

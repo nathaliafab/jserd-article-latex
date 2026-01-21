@@ -1,57 +1,70 @@
 \section{Motivation}
 \label{sec:motivation}
 
-Conflitos semânticos geralmente passam despercebidos por ferramentas tradicionais de controle de versão, que focam apenas em diferenças textuais e ignoram interações comportamentais entre as mudanças integradas.
-Para exemplificar o que são conflitos semânticos, considere o seguinte exemplo, baseado na motivação do trabalho de~\cite{leuson2020}: dois desenvolvedores, Nivan e Renato, trabalham simultaneamente em um projeto, cada um fazendo alterações em um mesmo método de uma classe, conforme mostrado na Listagem~\ref{lst:cleantext}.
+Semantic conflicts often go unnoticed by traditional version control tools, which focus only on textual differences and ignore behavioral interactions between integrated changes.
+To exemplify what semantic conflicts are, consider the following example, based on the motivation of the work of~\cite{leuson2020}: two developers, Nivan and Renato, work simultaneously on a project, each making changes to the same method of a class, as shown in Listing~\ref{lst:cleantext}.
 %
-\begin{lstlisting}[language=Java, caption={Método alterado pelos desenvolvedores}, label={lst:cleantext}]
+\begin{lstlisting}[language=Java, caption={Method changed by developers}, label={lst:cleantext}]
 cleanText() {
-  (*@\colorbox{bgblue}{normalizeWhiteSpace();}@*)
-  removeComments();
-  (*@\colorbox{bgyellow}{removeDuplicateWords();}@*)
+(*@\colorbox{bgblue}{normalizeWhiteSpace();}@*)
+removeComments();
+(*@\colorbox{bgyellow}{removeDuplicateWords();}@*)
 }
 \end{lstlisting}
 
-Com o objetivo de tornar o texto mais legível, ambos fazem contribuições ao método \texttt{cleanText()} da classe \texttt{Text}.
-Nivan implementa e adiciona uma chamada ao método \texttt{normalizeWhiteSpace()}, que substitui múltiplos espaços em branco por um único espaço. Vamos chamar a versão do código com essa alteração de Left.
-Renato, por sua vez, implementa e adiciona uma chamada ao método \texttt{removeDuplicateWords()}, que remove palavras duplicadas consecutivas. Vamos chamar essa outra versão do código com tal alteração de Right.
-A versão integrada do código, que combina as alterações de ambos, é chamada de Merge, e esta é a versão ilustrada na Listagem~\ref{lst:cleantext}.
-Ambos testam suas funções individualmente e elas funcionam como esperado, no entanto, quando o código é integrado, um conflito semântico surge: a ordem de execução dos métodos \texttt{normalizeWhiteSpace()} e \texttt{removeDuplicateWords()} afeta o resultado final do texto processado.
-Observe, por exemplo, o comportamento da função \texttt{cleanText()} quando aplicada a uma entrada como \texttt{HELLO\textvisiblespace\textvisiblespace HELLO\textvisiblespace\textvisiblespace WORLD}.
-Se a versão Left for executada, ou seja, se apenas \texttt{normalizeWhiteSpace()} for aplicada, o resultado será \texttt{HELLO\textvisiblespace HELLO\textvisiblespace WORLD}, mantendo duas ocorrências de \texttt{HELLO} e um espaço entre as palavras.
-Por outro lado, se a versão Right for executada, isto é, se apenas \texttt{removeDuplicateWords()} for aplicada, o resultado será \texttt{HELLO\textvisiblespace\textvisiblespace\textvisiblespace\textvisiblespace WORLD}, com apenas uma ocorrência de \texttt{HELLO} e quatro espaços entre as palavras.
-Quando ambas as funções são aplicadas em sequência (versão Merge), o efeito combinado revela um comportamento inesperado: \texttt{HELLO\textvisiblespace\textvisiblespace WORLD}, ou seja, uma das ocorrências de \texttt{HELLO} é removida, mas os espaços entre as palavras permanecem, e eles só passam a constituir uma duplicação após a chamada do último método.
-Esse é um exemplo clássico de conflito semântico, em que a ordem de aplicação das funções afeta o resultado final e o comportamento emergente não é trivialmente previsível.
+Aiming to make the text more readable, both make contributions to the \texttt{cleanText()} method of the \texttt{Text} class.
+Nivan implements and adds a call to the \texttt{normalizeWhiteSpace()} method, which replaces multiple white spaces with a single space.
+Let us call the version of the code with this change Left.
+Renato, in turn, implements and adds a call to the \texttt{removeDuplicateWords()} method, which removes consecutive duplicate words.
+Let us call this other version of the code with such change Right.
+The integrated version of the code, which combines the changes of both, is called Merge, and this is the version illustrated in Listing~\ref{lst:cleantext}.
+Both test their functions individually and they work as expected; however, when the code is integrated, a semantic conflict arises: the execution order of the methods \texttt{normalizeWhiteSpace()} and \texttt{removeDuplicateWords()} affects the final result of the processed text.
+Observe, for example, the behavior of the function \texttt{cleanText()} when applied to an input like \texttt{HELLO\textvisiblespace\textvisiblespace HELLO\textvisiblespace\textvisiblespace WORLD}.
+If the Left version is executed, that is, if only \texttt{normalizeWhiteSpace()} is applied, the result will be \texttt{HELLO\textvisiblespace HELLO\textvisiblespace WORLD}, keeping two occurrences of \texttt{HELLO} and one space between the words.
+On the other hand, if the Right version is executed, that is, if only \texttt{removeDuplicateWords()} is applied, the result will be \texttt{HELLO\textvisiblespace\textvisiblespace\textvisiblespace\textvisiblespace WORLD}, with only one occurrence of \texttt{HELLO} and four spaces between the words.
+When both functions are applied in sequence (Merge version), the combined effect reveals an unexpected behavior: \texttt{HELLO\textvisiblespace\textvisiblespace WORLD}, that is, one of the occurrences of \texttt{HELLO} is removed, but the spaces between the words remain, and they only constitute a duplication after the call of the last method.
+This is a classic example of a semantic conflict, where the order of application of functions affects the final result and the emergent behavior is not trivially predictable.
 
-A interação entre essas mudanças só revela seu efeito colateral quando um teste é executado com uma entrada específica (contendo tanto palavras quanto espaços duplicados), e tal entrada pode não estar presente na suíte de testes original, uma vez que os desenvolvedores tendem a criar casos de teste focados nos cenários mais comuns de uso e que validam as funcionalidades de forma isolada.
-Assim, esse tipo de problema é difícil de identificar com inspeção manual, reforçando a necessidade de abordagens automatizadas baseadas em testes para detectar tais conflitos.
+The interaction between these changes only reveals its side effect when a test is executed with a specific input (containing both duplicate words and spaces), and such input may not be present in the original test suite, since developers tend to create test cases focused on the most common usage scenarios and that validate functionalities in isolation.
+Thus, this type of problem is difficult to identify with manual inspection, reinforcing the need for automated approaches based on tests to detect such conflicts.
 
 \subsection{SMAT}
 \label{subsec:revisao_smat}
 
-Nesta subseção, apresentamos o SMAT~\cite{leuson2020,DASILVA2024112070}, uma ferramenta desenvolvida para detectar conflitos semânticos em cenários de integração de código. Inicialmente, discutimos seu funcionamento, destacando como a abordagem baseada em geração e execução automatizada de testes permite identificar interações inesperadas entre mudanças paralelas.
-Em seguida, abordamos as limitações observadas nas versões atuais do SMAT, especialmente relacionadas à cobertura dos testes gerados por ferramentas tradicionais.
-Por fim, introduzimos a proposta de aprimorar o SMAT por meio da integração de uma ferramenta baseada em modelos de linguagem, como o Code Llama 70B~\cite{meta2023codellama}, explorando o potencial dessas tecnologias para aumentar a eficácia na detecção de conflitos semânticos.
+In this subsection, we present SMAT~\cite{leuson2020,DASILVA2024112070}, a tool developed to detect semantic conflicts in code integration scenarios.
+Initially, we discuss its operation, highlighting how the approach based on automated generation and execution of tests allows identifying unexpected interactions between parallel changes.
+Next, we address the limitations observed in current versions of SMAT, especially related to the coverage of tests generated by traditional tools.
+Finally, we introduce the proposal to improve SMAT through the integration of a tool based on language models, such as Code Llama 70B~\cite{meta2023codellama}, exploring the potential of these technologies to increase effectiveness in detecting semantic conflicts.
 
-Como a identificação manual de conflitos semânticos é uma tarefa complexa, o SMAT foi desenvolvido para identificá-los utilizando a geração automatizada de testes de unidade em cenários de \textit{merge}.
-A ferramenta recebe como entrada um conjunto de cenários de \textit{merge}, sendo que cada cenário inclui informações como o nome do projeto, uma quádrupla de \textit{commits} --- representando as versões Base (comum a todos), Left (modificação de um desenvolvedor), Right (modificação de outro desenvolvedor) e Merge (resultado da integração entre Left e Right) --- além dos caminhos dos arquivos de código, das classes-alvo e dos elementos que foram modificados simultaneamente por Left e Right.
+As the manual identification of semantic conflicts is a complex task, SMAT was developed to identify them using automated unit test generation in merge scenarios.
+The tool receives as input a set of merge scenarios, where each scenario includes information such as the project name, a quadruple of commits --- representing the Base (common to all), Left (modification by one developer), Right (modification by another developer), and Merge (result of the integration between Left and Right) versions --- in addition to the paths of the code files, the target classes, and the elements that were simultaneously modified by Left and Right.
 
-A arquitetura do SMAT é composta pelos módulos \emph{Test Generation}, \emph{Test Execution}, \emph{Test Dynamic Analysis} e \emph{Output Generation}. O funcionamento desses módulos se resume em três etapas principais:
+The SMAT architecture is composed of the Test Generation, Test Execution, Test Dynamic Analysis, and Output Generation modules.
+The operation of these modules is summarized in three main steps:
 %
 \begin{itemize}
-    \item \textbf{Geração de testes}: O objetivo desta etapa é gerar as suítes de testes. Para isso, as ferramentas EvoSuite, Differential EvoSuite, Randoop e Randoop Clean são empregadas para criar automaticamente testes para as versões Left e Right do código, cada uma contendo modificações em uma mesma classe e elemento. Vale destacar que a arquitetura do SMAT é projetada para ser extensível, facilitando a integração de novas ferramentas de geração de testes sempre que necessário.
-    \item \textbf{Compilação e execução}: Esta etapa visa verificar o comportamento das versões do código frente aos testes gerados, buscando identificar diferenças de execução. Assim, as suítes de testes criadas são compiladas e executadas em todas as quatro versões do código (Base, Left, Right e Merge), sendo o processo repetido múltiplas vezes para garantir maior confiabilidade dos resultados. Resultados considerados inválidos são descartados para evitar análises equivocadas.
-    \item \textbf{Relatórios e heurísticas}: Por fim, esta etapa tem como propósito interpretar os resultados dos testes para detectar possíveis conflitos semânticos entre as versões. Para isso, heurísticas específicas são aplicadas sobre os resultados obtidos, identificando padrões que caracterizam conflitos. Por exemplo, considera-se um conflito quando um teste falha em Base e Merge, mas passa em Left ou Right (ou vice-versa); ou ainda, quando apenas Merge apresenta falha ou sucesso.
+  \item \textbf{Test generation}: The goal of this step is to generate the test suites.
+  For this, the tools EvoSuite, Differential EvoSuite, Randoop, and Randoop Clean are employed to automatically create tests for the Left and Right versions of the code, each containing modifications in the same class and element.
+  It is worth noting that the SMAT architecture is designed to be extensible, facilitating the integration of new test generation tools whenever necessary.
+  \item \textbf{Compilation and execution}: This step aims to verify the behavior of the code versions against the generated tests, seeking to identify execution differences.
+  Thus, the created test suites are compiled and executed in all four code versions (Base, Left, Right, and Merge), with the process repeated multiple times to ensure greater reliability of the results.
+  Results considered invalid are discarded to avoid erroneous analyses.
+  \item \textbf{Reports and heuristics}: Finally, this step aims to interpret the test results to detect possible semantic conflicts between the versions.
+  To do this, specific heuristics are applied to the obtained results, identifying patterns that characterize conflicts.
+  For example, a conflict is considered when a test fails in Base and Merge, but passes in Left or Right (or vice versa);
+  or even, when only Merge presents failure or success.
 \end{itemize}
 
-Os experimentos iniciais de~\cite{leuson2020} mostram que a abordagem baseada em testes de unidade pode ser eficaz: a heurística do SMAT identificou corretamente 4 conflitos em 15 casos, sem falsos positivos, mas ainda com um número significativo de falsos negativos.
-Em trabalhos posteriores~\cite{DASILVA2024112070}, a análise foi ampliada para 85 cenários e quatro ferramentas de geração de testes, resultando na detecção de 9 conflitos entre 29, reforçando os achados anteriores, mas com três falsos positivos e uma taxa de falsos negativos considerável.
+The initial experiments of~\cite{leuson2020} show that the approach based on unit tests can be effective: the SMAT heuristic correctly identified 4 conflicts in 15 cases, without false positives, but still with a significant number of false negatives.
+In later works~\cite{DASILVA2024112070}, the analysis was expanded to 85 scenarios and four test generation tools, resulting in the detection of 9 conflicts among 29, reinforcing previous findings, but with three false positives and a considerable false negative rate.
 
-Apesar dos avanços, ainda existem limitações, sobretudo relacionadas à cobertura dos testes automatizados, que podem não identificar determinadas interações sutis entre as versões Left e Right do código, levando aos falsos negativos mencionados.
-Ferramentas tradicionais frequentemente não capturam essas nuances, tornando a integração de LLMs uma oportunidade de explorar novas estratégias de geração de testes e descobrir quais \textit{prompts} e abordagens são mais eficazes para potencializar a detecção de conflitos semânticos.
+Despite the advances, limitations still exist, especially related to the coverage of automated tests, which may not identify certain subtle interactions between the Left and Right versions of the code, leading to the mentioned false negatives.
+Traditional tools often do not capture these nuances, making the integration of LLMs an opportunity to explore new test generation strategies and discover which prompts and approaches are most effective to enhance semantic conflict detection.
 
-Dessa forma, o SMAT pode se beneficiar diretamente dos avanços recentes em LLMs.
-No momento em que esta pesquisa foi conduzida, em 2024, os modelos da família Code Llama haviam sido lançados recentemente, e já se destacavam em tarefas de geração e compreensão de código em relação a outros modelos \textit{open-source} disponíveis, especialmente no suporte a linguagens populares como Java~\cite{meta2023codellama}, foco da arquitetura do SMAT.
-A escolha do Code Llama 70B para a integração da ferramenta no SMAT foi, assim, fundamentada em três critérios principais: sua especialização em código, sendo treinado para tarefas de programação e compreensão de linguagens como Java; seu tamanho de 70 bilhões de parâmetros, que oferece um equilíbrio entre capacidade de raciocínio complexo e viabilidade computacional para execução local; e sua disponibilidade como modelo \textit{open-source}, permitindo reprodutibilidade dos experimentos e controle total sobre o ambiente de execução, aspectos essenciais para pesquisa acadêmica.
-A incorporação da ferramenta ao SMAT permitiu avaliar, comparar e aprimorar métodos de geração de testes e detecção de conflitos semânticos.
-Outros modelos não foram utilizados para fins de comparação devido a limitações de tempo e recursos computacionais, reforçando o foco na avaliação do Code Llama 70B neste contexto.
+Thus, SMAT can benefit directly from recent advances in LLMs.
+At the time this research was conducted, in 2024, models from the Code Llama family had been recently released, and already stood out in code generation and understanding tasks compared to other available open-source models, especially in support for popular languages like Java~\cite{meta2023codellama}, the focus of the SMAT architecture.
+The choice of Code Llama 70B for the tool integration into SMAT was, thus, based on three main criteria: its specialization in code, being trained for programming tasks and understanding of languages like Java;
+its size of 70 billion parameters, which offers a balance between complex reasoning capacity and computational feasibility for local execution;
+and its availability as an open-source model, allowing reproducibility of experiments and total control over the execution environment, essential aspects for academic research.
+The incorporation of the tool into SMAT allowed evaluating, comparing, and improving methods for test generation and semantic conflict detection.
+Other models were not used for comparison purposes due to time and computational resource limitations, reinforcing the focus on the evaluation of Code Llama 70B in this context.
