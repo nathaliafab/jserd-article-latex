@@ -28,18 +28,26 @@ Conflitos detectados & 1* & 3* & & 3* & 1* \\
 \end{tabular}
 \end{table*}
 
-A Tabela~\ref{tab:resultados_code_llama} apresenta os resultados da geração de testes e detecção de conflitos utilizando a ferramenta baseada no Code Llama 70B.
-Para a construção da tabela, foram realizadas duas execuções para cada formato e temperatura, cada uma com 8 \textit{prompts}, e então os resultados foram agregados para obter as médias apresentadas.
-A quantidade de conflitos detectados foi considerada como a união dos conflitos identificados em ambas as execuções.
+A Tabela~\ref{tab:resultados_code_llama} apresenta os resultados da geração de testes e detecção de conflitos utilizando a ferramenta baseada no Code Llama 70B, considerando as diferentes configurações de temperatura e de formato de \textit{prompt}.
+Para a construção da tabela, foram realizadas duas execuções independentes para cada formato e temperatura, cada uma com 8 \textit{prompts}.
+Cada execução foi realizada com uma \textit{seed} diferente, e então os resultados foram agregados para obter as médias apresentadas, enquanto a quantidade de conflitos detectados foi considerada como a união de conflitos identificados em ambas as execuções.
 Podemos observar que a temperatura 0.0 resultou em uma geração significativamente maior de testes, com uma média de 10404 testes na configuração \textit{1-shot} (1S) e 8592 na configuração \textit{zero-shot} (ZS).
 Em contraste, a temperatura 0.7 gerou uma quantidade consideravelmente menor de testes, com médias de 1383 e 2358 testes para as configurações 1S e ZS, respectivamente.
+Uma hipótese para esse comportamento é que temperaturas mais baixas tornam o modelo mais determinístico, favorecendo a repetição de padrões e, consequentemente, aumentando o volume de testes gerados.
+Por outro lado, temperaturas mais altas estimulam maior diversidade nas respostas, mas tendem a reduzir a quantidade total de exemplos produzidos, já que o modelo explora caminhos menos previsíveis e, muitas vezes, mais curtos.
+Esse efeito evidencia como a escolha da temperatura pode impactar diretamente tanto o volume quanto a variedade dos testes obtidos em cada configuração.
 
-A taxa de compilação também foi superior com a temperatura 0.0, atingindo o pico de 12.04\% na configuração 1S. Embora a configuração ZS tenha gerado um grande volume de testes, sua taxa de compilação foi menor (6.82\%), indicando que a presença de um exemplo (1-shot) favorece a geração de código sintaticamente mais correto.
+A taxa de compilação também foi superior com a temperatura 0.0, atingindo o pico de 12.04\% na configuração 1S.
+Como a temperatura mais baixa favorece a repetição de padrões, é possível que os testes gerados sejam mais consistentes e, portanto, mais propensos a compilar com sucesso.
+Embora a configuração ZS tenha gerado um grande volume de testes, sua taxa de compilação foi menor (6.82\%), indicando que a ausência de exemplos no \textit{prompt} pode ter dificultado a geração de testes sintaticamente corretos.
 
 Com temperatura 0.7, as taxas de compilação foram de 8.97\% (1S) e 5.13\% (ZS).
-Todas as quatro configurações experimentais foram capazes de detectar conflitos semânticos, com cada uma identificando, pelo menos, o conflito previamente não detectado por outras ferramentas do SMAT.
-Em especial, a configuração \textit{zero-shot} com temperatura 0.0 identificou três conflitos numa única execução, enquanto cada \textit{seed} da configuração \textit{1-shot} com temperatura 0.7 detectou dois, sendo um deles comum às duas \textit{seeds}.
+Notavelmente, todas as quatro configurações experimentais foram capazes de detectar conflitos semânticos, com cada uma identificando, pelo menos, o conflito previamente não detectado por outras ferramentas do SMAT. Em especial, a configuração \textit{zero-shot} com temperatura 0.0 identificou três conflitos numa única execução, enquanto cada \textit{seed} da configuração \textit{1-shot} com temperatura 0.7 detectou dois, sendo um deles comum às duas \textit{seeds}.
 Portanto, a configuração \textit{zero-shot} com temperatura 0.0 se destacou por detectar o maior número de conflitos semânticos em uma única execução.
+
+Esses resultados indicam que a escolha da temperatura impacta diretamente tanto a quantidade quanto a qualidade dos testes gerados.
+Temperaturas mais baixas favorecem maior volume e taxas de compilação superiores, enquanto temperaturas mais altas tendem a reduzir ambos os indicadores.
+Além disso, a estratégia de \textit{prompt} também influencia a qualidade sintática dos testes, com o fornecimento de um exemplo (\textit{1-shot}) levando a códigos mais compiláveis e, portanto, sintaticamente mais corretos.
 
 \subsection{RQ1: Alguma configuração permite gerar testes mais eficazes para identificar conflitos semânticos?}
 
@@ -75,9 +83,130 @@ Conflitos semânticos detectados por configuração (1S = \emph{1-shot}, ZS = \e
 
 A Tabela~\ref{tab:conflitos_matriz_completa} oferece uma visão detalhada da capacidade de detecção de conflitos, evidenciando a \textbf{complementaridade entre as configurações experimentais}. Nenhuma configuração isoladamente foi capaz de detectar todos os conflitos.
 
-O conflito \texttt{getAllEventTypes()} foi o único identificado em todas as oito execuções experimentais, além de ser o único não previamente detectado por outras ferramentas do SMAT.
-Nesse cenário, tanto a \textit{branch} Left quanto a \textit{branch} Right adicionaram elementos distintos à mesma lista, resultando em tamanhos diferentes (23 vs 21 elementos).
-O modelo conseguiu identificar essa inconsistência gerando testes que verificam o tamanho da lista retornada.
+O conflito \texttt{getAllEventTypes()} foi o único identificado em todas as oito execuções experimentais, além de ser o único não previamente detectado por nenhuma das outras ferramentas integradas ao SMAT.
+Nesse cenário de \textit{merge}, tanto a \textit{branch} Left quanto a \textit{branch} Right adicionaram elementos distintos à mesma lista, resultando em tamanhos finais diferentes para a coleção: a \textit{branch} Left produz uma lista com 23 elementos, enquanto a \textit{branch} Right gera apenas 21.
+
+Uma possível explicação para o fato de ferramentas como o EvoSuite não terem detectado esse conflito envolve limitações impostas pelos parâmetros experimentais adotados em trabalhos anteriores, como as \textit{seeds} utilizadas, o tempo limite de execução (\textit{timeout} de 300 segundos por cenário) e a função de \textit{fitness} empregada para guiar a geração dos testes.
+Esses fatores podem restringir a exploração do espaço de busca ou dificultar a geração de \textit{asserts} específicos para esse tipo de divergência.
+
+O modelo Code Llama 70B, por outro lado, conseguiu identificar essa inconsistência ao gerar testes que verificam explicitamente o tamanho da lista retornada pelo método.
+A seguir, apresentamos as implementações do método \texttt{getAllEventTypes()} nas quatro versões: Base, Left, Right e Merge. As diferenças entre essas versões evidenciam o conflito semântico analisado:
+
+\begin{lstlisting}[language=java, caption={Implementação do método getAllEventTypes() na versão Base.}, label={lst:getAllEventTypes_base}]
+private Set<String> getAllEventTypes() {
+    Set<String> eventTypes = new HashSet<>();
+    eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
+    eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
+    eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
+    eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
+    eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
+    eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+    return eventTypes;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Implementação do método getAllEventTypes() na versão Left.}, label={lst:getAllEventTypes_left}]
+private Set<String> getAllEventTypes() {
+    Set<String> eventTypes = new HashSet<>();
+    eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
+    eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
+    eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
+    eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
+    eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
+    eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+    eventTypes.add(ScoreLangConstants.EVENT_TASK_START);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+    return eventTypes;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Implementação do método getAllEventTypes() na versão Right.}, label={lst:getAllEventTypes_right}]
+private Set<String> getAllEventTypes() {
+    Set<String> eventTypes = new HashSet<>();
+    eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
+    eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
+    eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
+    eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
+    eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
+    eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+    eventTypes.add(ScoreLangConstants.EVENT_SPLIT_BRANCHES);
+    eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_START);
+    eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_END);
+    eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+    return eventTypes;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Implementação do método getAllEventTypes() na versão Merge.}, label={lst:getAllEventTypes_merge}]
+private Set<String> getAllEventTypes() {
+    Set<String> eventTypes = new HashSet<>();
+    eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
+    eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
+    eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
+    eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
+    eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
+    eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+    eventTypes.add(ScoreLangConstants.EVENT_TASK_START);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+    eventTypes.add(ScoreLangConstants.EVENT_SPLIT_BRANCHES);
+    eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_START);
+    eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_END);
+    eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+    return eventTypes;
+}
+\end{lstlisting}
 A Listagem~\ref{lst:exemplo_getAllEventTypes} apresenta um exemplo representativo dos testes gerados que conseguiram detectar este conflito.
 O teste assume a expectativa da \textit{branch} Left (23 elementos) e, por essa razão, falha quando executado no contexto da \textit{branch} Right, revelando assim o conflito semântico.
 
@@ -126,7 +255,11 @@ Conflitos semânticos detectados por contexto de \textit{prompt}. {*} indica con
 \end{tabular}
 \end{table*}
 
-A Tabela~\ref{tab:conflitos_por_prompt} explora como diferentes contextos de \textit{prompt} influenciam a detecção. Todos os \textit{prompts} foram capazes de identificar ao menos um conflito. Destacam-se os \textit{prompts} \texttt{prompt2} e \texttt{prompt5}, que detectaram dois conflitos semânticos cada. Ambos têm como contexto o resumo das mudanças (\textit{Left and Right changes summary}); no entanto, esse fato não implica necessariamente uma relação causal entre o contexto do \textit{prompt} e a quantidade de conflitos detectados.
+A Tabela~\ref{tab:conflitos_por_prompt} explora como diferentes contextos de \textit{prompt} influenciam a detecção.
+Todos os \textit{prompts} foram capazes de identificar ao menos um conflito.
+Destacam-se os \textit{prompts} \texttt{prompt2} e \texttt{prompt5}, que detectaram dois conflitos semânticos cada.
+Em ambos os casos, o contexto fornecido ao modelo inclui um resumo das mudanças realizadas nas branches Left e Right (\textit{Left and Right changes summary}), ou seja, uma descrição concisa das alterações feitas por cada desenvolvedor.
+No entanto, esse fato não implica necessariamente uma relação causal entre a presença desse contexto no \textit{prompt} e a quantidade de conflitos detectados.
 
 Essas informações nos levam a responder a primeira pergunta de pesquisa:
 
@@ -136,7 +269,6 @@ Os resultados indicam que diferentes combinações de \textit{prompt} e parâmet
 
 \begin{table}[!htbp]
 \centering
-\small
 \renewcommand{\arraystretch}{1.2}
 \caption{%
 Conflitos detectados por ferramenta. (*) indica conflitos detectados exclusivamente pela ferramenta. [1] representa falsos positivos. Dados extraídos de~\citet{DASILVA2024112070}.
@@ -158,11 +290,12 @@ Randoop Clean & 2 [1] \\
 
 \subsection{RQ2: A ferramenta baseada no Code Llama 70B é útil para a detecção automática de conflitos semânticos em cenários de merge?}
 
-A Tabela~\ref{tab:conflitos_detectados} posiciona a ferramenta proposta em relação a outras ferramentas de geração de testes. A união de todas as execuções do Code Llama detectou um total de \textbf{5 conflitos}, um desempenho comparável ao da EvoSuite e superior ao da Randoop.
+A Tabela~\ref{tab:conflitos_detectados} posiciona o Code Llama 70B em relação a outras ferramentas de geração de testes.
+A união de todas as execuções experimentais do Code Llama 70B detectou um total de \textbf{5 conflitos}, um desempenho comparável ao da EvoSuite e superior ao da Randoop.
 O destaque principal é a detecção de um \textbf{conflito inédito (*)}, que não foi identificado por nenhuma outra ferramenta, nem mesmo pela Differential EvoSuite, que detectou o maior número de conflitos --- 6, sendo 4 deles comuns aos detectados pela nossa abordagem.
 Essa complementaridade sugere que as diferentes estratégias de geração de testes exploram aspectos distintos do código, indicando que uma abordagem híbrida combinando as ferramentas poderia maximizar a detecção de conflitos semânticos.
 Além disso, a melhor configuração individual (\textit{zero-shot}, temperatura 0.0) foi capaz de encontrar 3 conflitos, superando ferramentas estabelecidas como a Randoop e a Randoop Clean, que detectaram apenas 2 conflitos cada.
-Os tempos aproximados para a execução dessas configurações foram de cerca de 1 dia para a configuração \textit{zero-shot} com temperatura 0.0 e mais de 5 dias para a união de todas as configurações experimentais.
+Os tempos aproximados para a execução dessas configurações foram de cerca de 1 dia para a configuração \textit{zero-shot} com temperatura 0.0 (aproximadamente 23 horas para cada uma das duas \textit{seeds}) e mais de 5 dias para a união de todas as configurações experimentais (cerca de 132 horas).
 Um ponto negativo, portanto, é que a ferramenta proposta é substancialmente mais lenta do que as demais.
 É importante notar que, ao contrário de ferramentas como EvoSuite e Randoop Clean, não foram registrados falsos positivos nos resultados da integração da ferramenta baseada no Code Llama 70B.
 A detecção de conflitos não depende apenas de testes que falham ou passam, mas sim das heurísticas específicas do SMAT que analisam padrões de comportamento divergente entre as versões Base, Left, Right e Merge, mitigando o risco de falsos positivos devido a testes triviais.
@@ -177,12 +310,12 @@ A ferramenta baseada no modelo Code Llama 70B demonstrou ser eficaz para a detec
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\columnwidth]{images/compilados_comparacao.png}
-    \caption{Comparação da taxa de compilação entre \textit{datasets} para diferentes prompts.}
+    \caption{Comparação da taxa de compilação entre os \textit{datasets mergedataset} e \textit{ASTER} para diferentes \textit{prompts}.}
     \label{fig:compilados_comparacao}
 \end{figure}
 
-
-Para avaliar o impacto da complexidade do \textit{dataset} nos resultados, comparamos a taxa de compilação dos testes gerados usando o \textit{mergedataset} e o \textit{ASTER dataset}, conforme mostrado no gráfico da Figura~\ref{fig:compilados_comparacao}. Os \textit{prompts} 1 a 5 selecionados contém as seguintes partes do contexto:
+Para avaliar o impacto da complexidade do \textit{dataset} nos resultados, comparamos a taxa de compilação dos testes gerados usando o \textit{mergedataset} e o \textit{ASTER dataset}, conforme mostrado no gráfico da Figura~\ref{fig:compilados_comparacao}.
+Os \textit{prompts} 1 a 5 selecionados contém as seguintes partes do contexto:
 
 \begin{itemize}
     \item \texttt{prompt1}: (1-shot) atributos da classe, construtores e corpo do método-alvo.
@@ -192,7 +325,11 @@ Para avaliar o impacto da complexidade do \textit{dataset} nos resultados, compa
     \item \texttt{prompt5}: (zero-shot) atributos da classe, construtores e corpo do método-alvo.
 \end{itemize}
 
-Os resultados mostram um aumento drástico e consistente na taxa de compilação ao usar o \textit{ASTER}: o ganho relativo variou de +228.9\% a +688.9\%. 
+A seleção desses \textit{prompts} específicos foi motivada pela necessidade de adaptar a avaliação ao contexto do \textit{ASTER dataset}, que não possui cenários de conflitos semânticos.
+Mantivemos quatro variações \textit{zero-shot} que incluem diferentes combinações de elementos de contexto (atributos da classe, construtores e corpo do método-alvo), mas excluímos o resumo de mudanças das \textit{branches} Left e Right, uma vez que essa informação não é relevante no contexto.
+Adicionalmente, incluímos um \textit{prompt} \textit{1-shot} com todas as informações de contexto para avaliar o impacto de fornecer um exemplo na geração de testes, mesmo em um conjunto de dados sem cenários de \textit{merge}.
+
+Os resultados mostram um aumento drástico e consistente na taxa de compilação ao usar o \textit{ASTER}: o ganho relativo variou de +228.9\% a +688.9\%.
 É importante notar que este estudo focou na capacidade de compilação dos testes gerados, sem avaliar métricas de qualidade como cobertura de código ou consistência de qualidade entre múltiplas execuções dos \textit{prompts}, aspectos que poderiam complementar a análise da eficácia da ferramenta.
 Esses dados ajudam a esclarecer a terceira pergunta de pesquisa:
 
@@ -205,33 +342,39 @@ Observamos que a taxa de compilação foi bem maior no \textit{ASTER dataset} em
 
 \begin{table}[!htbp]
 \centering
-\small
 \renewcommand{\arraystretch}{1.2}
 \caption{
-Tempos de geração para o \textit{mergedataset} por ferramenta, considerando um \textit{timeout} de 300 segundos. Para a ferramenta baseada no Code Llama 70B: tempos médios de duas execuções com \textit{seeds} diferentes, 8 \textit{prompts} cada.
+Comparação do tempo de execução entre EvoSuite e a ferramenta baseada no Code Llama 70B. Para o EvoSuite, considerou-se o tempo máximo de 300 segundos por método (valor definido como \textit{timeout} máximo; na prática, o tempo real costuma ser inferior a esse limite). Para o Code Llama 70B, são apresentados os tempos reais de execução para cada configuração, cada uma com 8 \textit{prompts}.
 }
 \label{tab:tempo_execucao}
 \begin{tabular}{@{}p{5.5cm}l@{}}
 \toprule
 \textbf{Abordagem} & \textbf{Tempo de Execução} \\
 \midrule
-EvoSuite & 6h 7min \\
-Differential EvoSuite & 1h 57min \\
-\textbf{Code Llama 70B (\textit{1-shot}, temperatura 0.0)} & 27h 45min \\
-\textbf{Code Llama 70B (\textit{zero-shot}, temperatura 0.0)} & 22h 58min \\
-\textbf{Code Llama 70B (\textit{1-shot}, temperatura 0.7)} & 6h 5min \\
-\textbf{Code Llama 70B (\textit{zero-shot}, temperatura 0.7)} & 9h 28min \\
-\textbf{Code Llama 70B (união de todas as configurações experimentais)} & 132h 32min \\
+EvoSuite & até 13h 9min \\
+\textbf{Code Llama 70B (\textit{zero-shot}, temperatura 0.0, \textit{seed} 123)} & 23h 8min \\
+\textbf{Code Llama 70B (\textit{zero-shot}, temperatura 0.0, \textit{seed} 42)} & 22h 47min \\
+\textbf{Code Llama 70B (\textit{zero-shot}, temperatura 0.7, \textit{seed} 123)} & 10h 2min \\
+\textbf{Code Llama 70B (\textit{zero-shot}, temperatura 0.7, \textit{seed} 42)} & 8h 54min \\
+\textbf{Code Llama 70B (\textit{1-shot}, temperatura 0.7, \textit{seed} 123)} & 5h 58min \\
+\textbf{Code Llama 70B (\textit{1-shot}, temperatura 0.7, \textit{seed} 42)} & 6h 12min \\
+\textbf{Code Llama 70B (\textit{1-shot}, temperatura 0.0, \textit{seed} 123)} & 27h 40min \\
+\textbf{Code Llama 70B (\textit{1-shot}, temperatura 0.0, \textit{seed} 42)} & 27h 50min \\
+\textbf{Code Llama 70B (união de todas as configurações experimentais)} & 132h 30min \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-A Tabela~\ref{tab:tempo_execucao} mostra os tempos médios de geração dos testes para cada configuração da ferramenta baseada no Code Llama 70B, além dos tempos estimados para EvoSuite e Differential EvoSuite.
-A configuração mais rápida (\textit{1-shot}, temperatura 0.7) levou em média cerca de 6 horas, tempo comparável ao EvoSuite, enquanto a mais lenta (\textit{1-shot}, temperatura 0.0) ultrapassou 27 horas.
+A Tabela~\ref{tab:tempo_execucao} apresenta os tempos reais de execução para cada configuração do Code Llama 70B, discriminando os resultados por \textit{seed}.
+Para o EvoSuite, o tempo apresentado é um teto teórico, pois o valor de 13h 9min considera o limite máximo de 300 segundos por método --- um \textit{timeout} adotado de forma padronizada tanto para o EvoSuite quanto para a ferramenta baseada no Code Llama 70B durante a avaliação. Na prática, o tempo real do EvoSuite costuma ser inferior a esse limite.
 
-O Differential EvoSuite se destaca pela maior eficiência, detectando 6 conflitos em cerca de 1h 57min, resultando na melhor taxa de conflitos por hora (3.06 conflitos/hora).
-O EvoSuite apresenta uma eficiência intermediária com 0.82 conflitos/hora, enquanto a melhor configuração individual do Code Llama 70B (\textit{zero-shot}, temperatura 0.0) alcança 0.13 conflitos/hora ao detectar 3 conflitos em 22h 58min.
+Os tempos reais de execução do Code Llama 70B variaram significativamente entre as configurações:
+\begin{itemize}
+    \item A configuração mais rápida foi \textit{1-shot} com temperatura 0.7, completando em média 6 horas e 5 minutos.
+    \item A configuração mais lenta foi \textit{1-shot} com temperatura 0.0, demandando em média 27 horas e 45 minutos.
+    \item As configurações \textit{zero-shot} apresentaram tempos intermediários: 9 horas e 28 minutos com temperatura 0.7 e 22 horas e 58 minutos com temperatura 0.0.
+\end{itemize}
 
-A união de todas as oito configurações do Code Llama 70B resulta em um tempo total de 132h 32min.
-Apesar de detectar o mesmo número de conflitos que o EvoSuite (5 conflitos), essa abordagem tem uma eficiência de apenas 0.038 conflitos/hora, sendo aproximadamente 21 vezes menos eficiente que o EvoSuite, e 80 vezes menos que o Differential EvoSuite.
-Esses dados indicam que a ferramenta baseada no Code Llama 70B ainda apresenta desafios significativos em termos de eficiência e custo computacional.
+A união de todas as oito execuções (variando formato do \textit{prompt}, temperatura e \textit{seed}) resulta em um tempo total de 132 horas e 30 minutos, valor substancialmente maior do que o necessário para o EvoSuite. Embora o Code Llama 70B tenha detectado o mesmo número de conflitos que o EvoSuite (5 conflitos, conforme mostrado na Tabela~\ref{tab:conflitos_detectados}), sua demanda computacional é aproximadamente 10 vezes maior.
+
+Esses dados evidenciam que, embora a ferramenta baseada no modelo Code Llama 70B apresente um desempenho promissor na detecção de conflitos semânticos, sua demanda computacional é consideravelmente maior quando comparada ao EvoSuite, especialmente ao se utilizar múltiplas configurações experimentais.

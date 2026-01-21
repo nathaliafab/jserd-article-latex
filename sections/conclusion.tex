@@ -1,8 +1,8 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Este trabalho demonstrou que uma ferramenta baseada em modelos de linguagem, como o Code Llama 70B, representa uma alternativa promissora para a detecção de conflitos semânticos.
-Os resultados superam ou se igualam a ferramentas automatizadas tradicionais, detectando cinco conflitos distintos dentre os 29 presentes no \textit{dataset}, incluindo um conflito inédito, sem introduzir falsos positivos.
+Este trabalho demonstrou que uma ferramenta baseada em modelos de linguagem, como o Code Llama 70B, representa uma alternativa promissora para a detecção de conflitos semânticos em código.
+Os resultados obtidos superam ou se igualam a ferramentas automatizadas tradicionais, detectando cinco conflitos distintos dentre os 29 presentes no \textit{dataset}, incluindo um conflito inédito, sem introduzir falsos positivos.
 
 Os experimentos revelaram três descobertas sobre o uso de LLMs para detecção de conflitos semânticos.
 Primeiro, nenhum \textit{prompt} isolado foi capaz de identificar todos os conflitos observados: a combinação de diferentes execuções mostrou-se mais eficaz, evidenciando que diferentes configurações detectam diferentes tipos de conflitos.
@@ -15,9 +15,8 @@ Mas, ainda assim, a taxa de compilação mais baixa no \textit{mergedataset} pod
 Os resultados apresentam implicações diretas para o desenvolvimento de ferramentas baseadas em LLMs para detecção de conflitos semânticos.
 A necessidade de combinar múltiplas configurações sugere que trabalhos futuros devem focar em estratégias de combinação inteligente de diferentes configurações de \textit{prompts} e parâmetros.
 A sensibilidade dos modelos às configurações de temperatura e tipo de \textit{prompt} evidencia a importância de desenvolver métodos adaptativos que ajustem automaticamente esses parâmetros conforme o contexto do código analisado.
-O custo computacional significativo observado (21 vezes maior que o EvoSuite) aponta para a necessidade de pesquisas em otimização de eficiência, mantendo a eficácia na detecção.
+O custo computacional significativo observado (10 vezes maior que o EvoSuite) aponta para a necessidade de pesquisas em otimização de eficiência, mantendo a eficácia na detecção.
 Trabalhos futuros devem investigar métodos para reduzir esse custo, como o uso de modelos menores e mais especializados.
 
-\textbf{Como direções futuras}, pretendemos investigar métodos para melhorar a taxa de compilação dos testes gerados, incluindo uma análise das causas das falhas de compilação e o desenvolvimento de estratégias para corrigir problemas relacionados a \textit{imports} e outras questões sintáticas.
-Adicionalmente, planejamos desenvolver estratégias de ajuste de parâmetros e explorar a combinação adaptativa de \textit{prompts}.
+\textbf{Como direções futuras}, pretendemos investigar métodos para melhorar a taxa de compilação dos testes gerados, desenvolver estratégias de ajuste de parâmetros e explorar a combinação adaptativa de \textit{prompts}.
 Além disso, planejamos investigar o uso de técnicas de RAG, agentes e outros modelos de linguagem para criar ferramentas mais eficientes e eficazes na detecção de conflitos semânticos.

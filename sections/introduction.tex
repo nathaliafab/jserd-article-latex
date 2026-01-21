@@ -1,19 +1,44 @@
 \section{Introduction}
 
-Durante o desenvolvimento colaborativo de software, conflitos podem surgir durante a integração (\textit{merge}) das alterações~\cite{zhang2022using}, especialmente quando múltiplos desenvolvedores modificam a mesma linha ou linhas consecutivas concorrentemente~\cite{10.1145/3478019}.
+Durante o desenvolvimento colaborativo de software, é comum que múltiplos desenvolvedores trabalhem simultaneamente em diferentes partes do código.
+Nesses cenários, conflitos podem surgir durante a integração (\textit{merge}) das alterações~\cite{zhang2022using}, especialmente quando dois desenvolvedores modificam a mesma linha de código ou linhas consecutivas de um arquivo de forma concorrente~\cite{10.1145/3478019}.
 Esses são os chamados conflitos textuais, que exigem intervenção manual para serem resolvidos.
+Normalmente, é necessário revisar as alterações de ambos os desenvolvedores e decidir qual versão deve ser mantida, ou se uma combinação das duas é necessária.
 
-Embora eficazes em detectar conflitos textuais, as ferramentas de integração atuais não identificam conflitos semânticos, que ocorrem quando alterações paralelas afetam o comportamento do sistema de forma não intencional, resultando em falhas de testes ou falhas em tempo de execução mesmo após compilação bem-sucedida.
-Esses \textit{conflitos semânticos comportamentais}~\cite{DASILVA2024112070} diferem de conflitos de \textit{build}~\cite{DASILVA2024112070, crystal2011, palantir2012} e podem permanecer ocultos por várias versões, tornando sua detecção um desafio.
+Embora eficazes em detectar conflitos textuais, as ferramentas de integração atuais não identificam todos os tipos de conflitos.
+Uma categoria mais sutil, os conflitos semânticos, ocorre quando alterações paralelas afetam o comportamento do sistema de forma não intencional, resultando em falhas de testes ou falhas em tempo de execução, mesmo que o código seja mesclado e compilado com sucesso.
+Esses conflitos, também chamados de \textit{conflitos semânticos comportamentais}~\cite{DASILVA2024112070}, diferem de conflitos de \textit{build}~\cite{DASILVA2024112070, crystal2011, palantir2012}, que incluem erros de compilação, ou conflitos sintáticos e semânticos estáticos.
+Por sua natureza, conflitos semânticos comportamentais podem permanecer ocultos por várias versões, tornando sua detecção e resolução um desafio.
 
-Para detectar conflitos semânticos, o SMAT~\cite{leuson2020} utiliza geração automatizada de testes de unidade e aplica heurísticas sobre os resultados para sinalizar possíveis conflitos. No entanto, apesar de sua eficácia, o SMAT apresenta limitações, especialmente uma alta taxa de falsos negativos~\cite{DASILVA2024112070}, relacionada às capacidades limitadas de ferramentas como Randoop~\cite{pacheco2007randoop} e EvoSuite~\cite{fraser2011evosuite}, que frequentemente não cobrem todos os cenários relevantes.
+Para detectar conflitos semânticos, ferramentas complementares foram propostas, como o SMAT~\cite{leuson2020}, que utiliza geração automatizada de testes de unidade para identificar mudanças de comportamento introduzidas durante o \textit{merge}.
+O SMAT aplica heurísticas sobre os resultados dos testes para sinalizar possíveis conflitos: por exemplo, se um teste falha na versão comum (vamos nos referir à essa versão no restante do trabalho como ``Base''), passa em uma das versões modificadas (``Left'' ou ``Right''), mas volta a falhar após o \textit{merge} (``Merge''), isso indica um possível conflito semântico.
+No entanto, apesar de sua eficácia na detecção de conflitos semânticos, o SMAT enfrenta limitações significativas, especialmente uma alta taxa de falsos negativos, ou seja, conflitos existentes que não são detectados~\cite{DASILVA2024112070}.
+Essas limitações estão ligadas à capacidade das ferramentas de geração de testes utilizadas pelo SMAT, como Randoop~\cite{pacheco2007randoop} e EvoSuite~\cite{fraser2011evosuite}, que frequentemente não cobrem todos os cenários relevantes.
 
-Diante dos avanços em modelos de linguagem de grande porte (LLMs), surge a hipótese de que essas limitações podem ser superadas. Modelos como o Code Llama 70B~\cite{meta2023codellama} têm mostrado potencial na geração de código e testes automatizados~\cite{testpilot,aster,citywalk}. Este trabalho propõe e integra ao SMAT uma nova ferramenta de geração de testes baseada no Code Llama 70B, explorando diferentes estratégias de \textit{prompt engineering} e configurações do modelo para detectar conflitos semânticos.
+Diante dos avanços recentes em modelos de linguagem de grande porte (LLMs), surge a hipótese de que essas limitações podem ser superadas.
+Modelos como o Code Llama 70B~\cite{meta2023codellama} têm mostrado grande potencial na geração de código e testes automatizados, sendo competitivo com ferramentas tradicionais em cobertura e utilidade dos testes.
+Estudos recentes~\cite{testpilot,aster,citywalk} demonstraram que LLMs podem gerar testes com alta cobertura e originalidade.
+Em particular, o ASTER~\cite{aster} mostrou-se competitivo com ferramentas de ponta (incluindo EvoSuite) em termos de cobertura, além de produzir testes mais ``naturais'' e preferidos por desenvolvedores.
+Tais avanços sugerem que LLMs podem oferecer novas estratégias para a geração de testes mais eficazes na detecção de falhas sutis.
+Dessa forma, este trabalho propõe e integra ao SMAT uma nova ferramenta de geração de testes que tem como centro o LLM Code Llama 70B, explorando diferentes estratégias de \textit{prompt engineering} e configurações do modelo para detectar conflitos semânticos.
 
-Realizamos um estudo empírico com um dataset de cenários de \textit{merge}, alguns deles contendo conflitos semânticos, avaliando diferentes estratégias de \textit{prompt} (\textit{zero-shot} e \textit{1-shot}), variações de temperatura, \textit{seed} e contexto fornecido ao modelo.
-Os resultados mostram que a configuração \textit{zero-shot} com temperatura 0.0 apresentou melhor desempenho no \textit{dataset} avaliado, identificando o maior número de conflitos em uma única execução, incluindo um conflito inédito não detectado em trabalhos prévios~\cite{DASILVA2024112070, leuson2020}.
-Avaliamos também o impacto da complexidade dos \textit{datasets} utilizando um segundo \textit{dataset} com sistemas mais simples selecionado do trabalho de~\citet{aster}, constatando que a taxa de compilação dos testes varia significativamente conforme a complexidade do código.
+Para avaliar o potencial dessa ferramenta, realizamos um estudo empírico com um dataset de cenários de \textit{merge}, alguns deles contendo conflitos semânticos.
+O estudo avalia o impacto na geração de testes e na detecção de conflitos semânticos de diferentes estratégias de \textit{prompt} (\textit{zero-shot} e \textit{1-shot}), variações de temperatura, \textit{seed} e combinações de contexto fornecido ao modelo.
+Os resultados mostram que a configuração \textit{zero-shot} com temperatura 0.0 apresentou o melhor desempenho no \textit{dataset} avaliado, identificando o maior número de conflitos em uma única execução, incluindo um conflito inédito não detectado em trabalhos prévios~\cite{DASILVA2024112070, leuson2020} com o mesmo \textit{dataset}. Por outro lado, a configuração \textit{1-shot} com temperatura 0.0 teve a melhor taxa de compilação de testes, indicando que a presença de um exemplo no \textit{prompt} pode auxiliar na geração de testes mais sintaticamente corretos.
+Além disso, para avaliar o impacto da complexidade dos \textit{datasets} na geração e compilação dos testes, um segundo \textit{dataset} com sistemas mais simples foi selecionado do trabalho de~\cite{aster}.
+Constatou-se que a taxa de compilação dos testes gerados varia significativamente entre os \textit{datasets}, mostrando como a complexidade do código afeta a eficácia da geração de testes por LLMs.
 
-Assim, as principais contribuições deste trabalho são: a análise do efeito de diferentes \textit{prompts}, variações de configuração e contextos fornecidos a um modelo de linguagem para geração de casos de teste visando detectar conflitos semânticos; a evidência de que LLMs podem gerar testes capazes de detectar conflitos semânticos em cenários de \textit{merge}, contribuindo para ampliar o potencial do SMAT em detectar conflitos; e a integração estrutural de um modelo de linguagem à arquitetura do SMAT, facilitando a adição de outros modelos.
-
-O restante deste artigo está organizado da seguinte forma: a Seção~\ref{sec:motivation} apresenta a motivação e o funcionamento do SMAT; a Seção~\ref{sec:methodology} detalha a metodologia e integração da ferramenta baseada no Code Llama 70B; a Seção~\ref{sec:results} avalia o desempenho e discute os resultados; a Seção~\ref{sec:threats-to-validity} discute as ameaças à validade; a Seção~\ref{sec:related-works} aborda trabalhos relacionados; e a Seção~\ref{sec:conclusion} apresenta conclusões e direções futuras.
+Assim, as principais contribuições deste trabalho são:
+%
+\begin{itemize}
+    \item Análise do efeito de diferentes \textit{prompts}, variações de configuração e contextos fornecidos a um modelo de linguagem para geração de casos de teste visando detectar conflitos semânticos.
+    \item Evidência de que LLMs podem gerar testes capazes de detectar conflitos semânticos em cenários de \textit{merge}, contribuindo para ampliar o potencial do SMAT em detectar conflitos.
+    \item Integração estrutural de uma ferramenta baseada em um modelo de linguagem à arquitetura do SMAT, facilitando a adição de outros modelos.
+    \item Integração de uma ferramenta que pode ser utilizada, com pequenas adaptações, para gerar testes em qualquer linguagem de programação, ampliando o escopo de uso do SMAT.
+\end{itemize}
+%
+O restante deste artigo está organizado da seguinte forma: a Seção~\ref{sec:motivation} apresenta a motivação do trabalho e revisa o funcionamento do SMAT.
+A Seção~\ref{sec:methodology} detalha a metodologia adotada, incluindo a integração da ferramenta baseada no Code Llama 70B ao SMAT e os procedimentos experimentais.
+Na Seção~\ref{sec:results}, avaliamos o desempenho do modelo em comparação com outras ferramentas e discutimos os resultados.
+A Seção~\ref{sec:threats-to-validity} discute as ameaças à validade do estudo, abordando possíveis limitações e vieses.
+A Seção~\ref{sec:related-work} aborda os trabalhos relacionados e, por fim, a Seção~\ref{sec:conclusion} apresenta as conclusões e direções futuras.
