@@ -1,5 +1,5 @@
-\section{Metodologia}
-\label{sec:metodologia}
+\section{Methodology}
+\label{sec:methodology}
 
 Para investigar se LLMs podem ser úteis para geração de testes de unidade com o objetivo de detectar conflitos semânticos, conduzimos uma série de experimentos utilizando duas amostras distintas, cada uma com motivações e características específicas.
 O primeiro \textit{dataset} contém cenários reais de \textit{merge} com conflitos semânticos, permitindo avaliar a capacidade do modelo em detectar esse tipo de problema.
@@ -9,7 +9,7 @@ A seguir, o processo de integração do módulo ao SMAT é apresentado, bem como
 
 \subsection{Integração do Módulo Code Llama 70B}
 
-Como mencionado na Seção~\ref{sec:motivacao}, a arquitetura do SMAT é modular, permitindo a adição de novas ferramentas e funcionalidades conforme necessário.
+Como mencionado na Seção~\ref{sec:motivation}, a arquitetura do SMAT é modular, permitindo a adição de novas ferramentas e funcionalidades conforme necessário.
 Neste contexto, desenvolvemos um módulo completo de geração de testes automatizados, que utiliza o modelo Code Llama 70B como parte central, mas incorpora diversas etapas adicionais de processamento, integração e validação. O novo módulo expande o \emph{Test Generation} já existente, agregando um pipeline que realiza desde a extração e preparação das informações do código-fonte, passando pela construção e envio de prompts ao modelo, até o tratamento, validação e integração dos testes gerados ao fluxo do SMAT.
 
 \paragraph{Visão Geral da Integração}

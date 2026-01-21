@@ -64,7 +64,7 @@
 }
 
 
-\title[Presenting the new SBC journal template]{Presenting the new SBC journal template}
+\title[Assessing the Effectiveness of Multiple Large Language Models in Detecting Semantic Conflicts]{Assessing the Effectiveness of Multiple Large Language Models in Detecting Semantic Conflicts}
 
 
 \author[Barbosa et al. 2026]{
@@ -85,35 +85,36 @@
 \begin{abstract}
 \textbf{Abstract}
 
-Conflitos semânticos ocorrem quando um desenvolvedor introduz mudanças em uma base de código que afetam, de maneira não intencional, o comportamento de mudanças integradas em paralelo por outros desenvolvedores.
-Como as ferramentas de \emph{merge} usadas na prática não conseguem detectar esse tipo de conflito, foram propostas ferramentas complementares, como SMAT, que é baseada na geração e execução de testes de unidade na linguagem Java.
-Apesar de apresentar boa capacidade de detecção de conflitos, SMAT apresenta alta taxa de falsos negativos (conflitos existentes mas não sinalizados pela mesma). 
-Parte desse problema, deve-se às limitações naturais de ferramentas de geração de testes de unidade, no caso, Randoop e EvoSuite. 
-Para entender se essas limitações podem ser superadas por modelos de linguagem de grande porte (LLMs), este trabalho propõe, e integra ao SMAT, uma nova ferramenta de geração de testes baseada no Code Llama 70B. 
-Exploramos então a capacidade desse modelo de gerar testes, com diferentes estratégias de interação, \emph{prompts} com diferentes conteúdos, e diferentes configurações de parâmetros do modelo. 
-Avaliamos os resultados com duas amostras distintas, um \emph{benchmark} com sistemas mais simples, usados em trabalhos relacionados, e uma amostra mais significativa baseada em sistemas complexos e utilizados na prática. 
-Por fim, avaliamos a eficácia da nova extensão do SMAT na detecção de conflitos. 
-Os resultados indicam que, embora a geração de testes por LLM em cenários complexos ainda represente um desafio e seja computacionalmente custosa, há potencial promissor na identificação de conflitos semânticos.
+Semantic conflicts occur when a developer introduces changes to a codebase that unintentionally affect the behavior of changes integrated in parallel by other developers.
+Since merge tools used in practice cannot detect this type of conflict, complementary tools have been proposed, such as SMAT, which is based on the generation and execution of unit tests in Java.
+Despite showing good conflict detection capabilities, SMAT presents a high rate of false negatives (existing conflicts not signaled by it). 
+Part of this problem is due to the natural limitations of unit test generation tools, specifically Randoop and EvoSuite. 
+To understand if these limitations can be overcome by large language models (LLMs), this work proposes, and integrates into SMAT, a new test generation tool based on Code Llama 70B. 
+We then explore this model's capability to generate tests, using different interaction strategies, prompts with different contents, and different model parameter configurations. 
+We evaluate the results with two distinct samples: a benchmark with simpler systems, used in related works, and a more significant sample based on complex systems used in practice. 
+Finally, we evaluate the effectiveness of the new SMAT extension in detecting conflicts. 
+The results indicate that, although test generation by LLMs in complex scenarios still represents a challenge and is computationally expensive, there is promising potential for identifying semantic conflicts.
+
 \end{abstract}
 
 
 \begin{keywords}
-Conflitos semânticos de código, Geração de testes de unidade, LLMs.
+Semantic conflicts, Unit test generation, LLMs.
 \end{keywords}
 
 \end{frontmatter}
 
-\input{sections/introducao.tex}
-\input{sections/motivacao.tex}
-\input{sections/metodologia.tex}
-\input{sections/resultados.tex}
-\input{sections/ameacas-a-validade.tex}
-\input{sections/trabalhos-relacionados.tex}
-\input{sections/conclusao.tex}
-\input{sections/disponibilidade-artefatos.tex}
+\input{sections/introduction.tex}
+\input{sections/motivation.tex}
+\input{sections/methodology.tex}
+\input{sections/results.tex}
+\input{sections/threats-to-validity.tex}
+\input{sections/related-works.tex}
+\input{sections/conclusion.tex}
+\input{sections/artifact-availability.tex}
 
 \begin{acknowledgements}
-Agradecemos aos integrantes do Software Productivity Group, ao INES (Instituto Nacional de Engenharia de Software) pelo apoio disponibilizando os servidores necessários para a execução dos experimentos, e ao CNPq (projeto 465614/2014-0) pelo financiamento deste trabalho.
+We thank the members of the Software Productivity Group, INES (National Institute of Science and Technology for Software Engineering) for the support in providing the servers necessary for the execution of the experiments, and CNPq (project 465614/2014-0) for funding this work.
 \end{acknowledgements}
 
 \bibliographystyle{apalike}
