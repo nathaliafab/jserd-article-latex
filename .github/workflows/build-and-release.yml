@@ -18,23 +18,34 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v3
 
-      - name: Set up LaTeX and build PDF
-        uses: dante-ev/latex-action@latest
-        with:
-          root_file: main.tex
-          compiler: xelatex
+      - name: Build Docker Image
+        run: |
+          docker build \
+            --build-arg USER_ID=$(id -u) \
+            --build-arg GROUP_ID=$(id -g) \
+            -t artigo-builder .
+
+      - name: Compile PDF using Makefile inside Docker
+        run: |
+          docker run --rm \
+            -v ${{ github.workspace }}:/app \
+            artigo-builder \
+            make build
 
       - name: Upload PDF artifact
         id: upload
         uses: actions/upload-artifact@v4
         with:
           name: artigo-pdf
-          path: main.pdf
+          path: output/main.pdf
 
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
+    
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repo
