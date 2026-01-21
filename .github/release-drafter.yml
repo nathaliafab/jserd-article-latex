@@ -2,28 +2,28 @@ name-template: 'v$NEXT_PATCH_VERSION 🚀'
 tag-template: 'v$NEXT_PATCH_VERSION'
 
 categories:
-  - title: '📝 Conteúdo e Escrita'
+  - title: '📝 Content & Writing'
     labels:
       - writing
       - editing
       - proofreading
       - structure
 
-  - title: '🎨 Formatação e Visual'
+  - title: '🎨 Formatting & Visuals'
     labels:
       - formatting
       - figures
 
-  - title: '📚 Referências e Bibliografia'
+  - title: '📚 References & Bibliography'
     labels:
       - references
 
-  - title: '🐞 Correções e Limpeza'
+  - title: '🐞 Fixes & Cleanup'
     labels:
       - typos
       - cleanup
 
-  - title: '💬 Feedback e Revisões'
+  - title: '💬 Feedback & Reviews'
     labels:
       - feedback
 
@@ -31,9 +31,9 @@ change-template: |
   - **$TITLE** #$NUMBER (@$AUTHOR)
     $BODY
 
-no-changes-template: '- Nenhuma mudança significativa incluída nesta versão.'
+no-changes-template: '- No significant changes included in this release.'
 
 template: |
-  ## O que mudou
+  ## What's Changed
 
   $CHANGES
