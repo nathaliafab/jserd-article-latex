@@ -136,7 +136,7 @@ watch: check
 	@echo -e "$(BLUE)Modo automático ativado (Ctrl+C para parar)$(RESET)"
 	@if command -v $(LATEXMK) >/dev/null 2>&1; then \
 		mkdir -p $(OUTDIR); \
-		$(LATEXMK) -pdf -pvc -interaction=nonstopmode -output-directory=$(OUTDIR) $(MAIN).tex; \
+		$(LATEXMK) -xelatex -pvc -interaction=nonstopmode -output-directory=$(OUTDIR) $(MAIN).tex; \
 	else \
 		echo -e "$(RED)latexmk necessário para modo watch$(RESET)"; \
 		exit 1; \
