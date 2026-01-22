@@ -70,9 +70,9 @@
 \author[Barbosa et al. 2026]{
 \affil{\textbf{Nathalia Barbosa}~\href{https://orcid.org/0009-0008-9604-8901}{\textcolor{orcidlogo}{\aiOrcid}}~~[~\textbf{Centro de Informática, Universidade Federal de Pernambuco~}|\href{mailto:nfab@cin.ufpe.br}{~\textbf{\textit{nfab@cin.ufpe.br}}} ]}
 
-\affil{\textbf{Paulo Borba}~\href{https://orcid.org/0000-0000-0000-0000}{\textcolor{orcidlogo}{\aiOrcid}}~~[~\textbf{Centro de Informática, Universidade Federal de Pernambuco~}|\href{mailto:phmb@cin.ufpe.br}{~\textbf{\textit{phmb@cin.ufpe.br}}} ]}
+\affil{\textbf{Paulo Borba}~\href{https://orcid.org/0000-0002-0381-2843}{\textcolor{orcidlogo}{\aiOrcid}}~~[~\textbf{Centro de Informática, Universidade Federal de Pernambuco~}|\href{mailto:phmb@cin.ufpe.br}{~\textbf{\textit{phmb@cin.ufpe.br}}} ]}
 
-\affil{\textbf{Léuson Da Silva}~\href{https://orcid.org/0000-0000-0000-0000}{\textcolor{orcidlogo}{\aiOrcid}}~~[~\textbf{Polytechnique Montreal~}|\href{mailto:leuson-mario-pedro.da-silva@polymtl.ca}{~\textbf{\textit{leuson-mario-pedro.da-silva@polymtl.ca}}} ]}
+\affil{\textbf{Léuson Da Silva}~\href{https://orcid.org/0000-0002-9086-9038}{\textcolor{orcidlogo}{\aiOrcid}}~~[~\textbf{Polytechnique Montreal~}|\href{mailto:leuson-mario-pedro.da-silva@polymtl.ca}{~\textbf{\textit{leuson-mario-pedro.da-silva@polymtl.ca}}} ]}
 }
 
 \setlength{\headheight}{37pt}
@@ -89,11 +89,13 @@ Semantic conflicts occur when a developer introduces changes to a codebase that 
 Since merge tools used in practice cannot detect this type of conflict, complementary tools have been proposed, such as SMAT, which is based on the generation and execution of unit tests in Java.
 Despite showing good conflict detection capabilities, SMAT presents a high rate of false negatives (existing conflicts not signaled by it). 
 Part of this problem is due to the natural limitations of unit test generation tools, specifically Randoop and EvoSuite. 
-To understand if these limitations can be overcome by large language models (LLMs), this work proposes, and integrates into SMAT, a new test generation tool based on Code Llama 70B. 
-We then explore this model's capability to generate tests, using different interaction strategies, prompts with different contents, and different model parameter configurations. 
-We evaluate the results with two distinct samples: a benchmark with simpler systems, used in related works, and a more significant sample based on complex systems used in practice. 
-Finally, we evaluate the effectiveness of the new SMAT extension in detecting conflicts. 
-The results indicate that, although test generation by LLMs in complex scenarios still represents a challenge and is computationally expensive, there is promising potential for identifying semantic conflicts.
+To understand if these limitations can be overcome by large language models (LLMs), this work proposes, and integrates into SMAT, a new test generation tool based on
+\novo{the Ollama framework to access local LLMs such as DeepSeek R1, Gemma3 and Llama4.}
+\novo{We then explore these models' capability to generate tests, using different interaction strategies, prompts with different contents, and different model parameter configurations.}
+We evaluate the results with a significant sample based on complex systems used in practice. 
+Finally, we evaluate the effectiveness of the new SMAT extension in detecting conflicts, 
+\novo{comparing all the LLMs among themselves and with the previous test generation tools used by SMAT.}
+\novo{The results reinforce previous findings that LLMs can generate unit tests that are effective in detecting semantic conflicts, with three more conflicts detected in relation to the original SMAT.}
 
 \end{abstract}
 
