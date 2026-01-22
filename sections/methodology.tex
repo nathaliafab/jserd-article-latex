@@ -1,37 +1,39 @@
 \section{Methodology}
 \label{sec:methodology}
 
-To investigate whether LLMs can be useful for unit test generation aimed at detecting semantic conflicts, we conducted a series of experiments using two distinct samples (\textit{datasets}), each with specific motivations and characteristics.
-The first \textit{dataset} contains merge scenarios from significant projects, some of them containing semantic conflicts, allowing the evaluation of the proposed tool's capability to detect this type of problem.
-The second \textit{dataset}, on the other hand, does not contain merge scenarios nor semantic conflicts, and is composed of final versions of simpler projects, being used to evaluate the tool's test generation and compilation capability.
-To enable these experiments, we developed and integrated into SMAT a new automated test generation module, whose operation is based on the Code Llama 70B model.
-Next, the process of integrating the module into SMAT is presented, as well as the \textit{datasets} selected for the study and additional information on the procedures adopted during the experiments.
+To investigate whether LLMs can be useful for unit test generation aimed at detecting semantic conflicts, we conducted a series of experiments using
+\novo{the same dataset as in previous studies~(\cite{leuson2020, DASILVA2024112070, sast_nfab}), which contains merge scenarios from significant projects, some of them containing semantic conflicts.
+This allows an evaluation of the proposed tool's capability to detect this type of problem.
+To enable these experiments, we developed and integrated into SMAT a new automated test generation module, whose operation is based on the Ollama framework~(\cite{ollama}).
+Next, the process of integrating the module into SMAT is presented, as well as the dataset selected for the study and additional information on the procedures adopted during the experiments.
+}
 
-\subsection{Integration of the Tool Based on Code Llama 70B}
+\subsection{Integration of the Tool Based on Ollama into SMAT}
 
 As mentioned in Section~\ref{sec:motivation}, the SMAT architecture is modular, allowing the addition of new tools and functionalities as needed.
-In this context, we developed a complete automated test generation tool, which uses the Code Llama 70B model as a central part but incorporates several additional steps of processing, integration, and validation.
-The new tool expands the existing Test Generation, adding a pipeline that performs everything from the extraction and preparation of source code information, through the construction and sending of \textit{prompts} to the model, to the handling, validation, and integration of the generated tests into the SMAT flow.
+In this context, we developed a complete automated test generation tool --- which uses
+\novo{different LLMs accessible through the Ollama framework --- that incorporates several additional steps of processing, integration, and validation.}
+The new tool expands the existing Test Generation, adding a pipeline that performs everything from the extraction and preparation of source code information, through the construction and sending of prompts to the model, to the handling, validation, and integration of the generated tests into the SMAT flow.
 
 \paragraph{Integration Overview}
 
 \begin{figure*}[ht]
     \centering
     \includegraphics[width=\textwidth]{images/smat-architecture.png}
-    \caption{Architecture of the tool based on Code Llama 70B integrated into SMAT.}
+    \caption{Architecture of the tool based on Ollama integrated into SMAT.}
     \label{fig:smat-architecture}
 \end{figure*}
 
 
 The integration of the new tool into SMAT is implemented through a pipeline that uses information from the code under analysis to generate executable unit tests.
-The flow starts with the extraction of relevant elements from the source code, which are then formatted into structured \textit{prompts} to be sent to the LLM.
+The flow starts with the extraction of relevant elements from the source code, which are then formatted into structured prompts to be sent to the LLM.
 The model's response containing the test code goes through a cleaning and validation process before being compiled and executed by the other SMAT components.
 This process is organized in sequential steps, as detailed below:
 
 \begin{enumerate}
-    \item In addition to the elements cited in Section~\ref{subsec:revisao_smat}, the SMAT input was modified to include, along with each element simultaneously altered by Left and Right in the target class, a textual summary of the changes made by each branch. In the case of the \textit{mergedataset}, these summaries were already available and were manually created by humans, not by LLMs. Thus, to apply this approach to other datasets, it will be necessary to manually produce the summaries of the changes. This alteration was made to evaluate whether including this information assists the LLM in generating tests capable of detecting conflicts.
-    As illustrated in Figure~\ref{fig:smat-architecture}, step (1) shows the input information that is initially used for the generation of \textit{prompts}: the target classes (\texttt{Class Text}) and their respective target methods, which are the elements altered by Left and Right that will be tested (\texttt{cleanText()}).
-    \item As highlighted in step (2), for each of the target methods informed in the input, we use the parsing library Tree-sitter~\cite{treesitter} to build the AST (\textit{Abstract Syntax Tree}) of the source code, which allows structuring the code to collect information for the generation of \textit{prompts}.
+    \item In addition to the elements cited in Section~\ref{subsec:smat_revision}, the SMAT input was modified to include, along with each element simultaneously altered by Left and Right in the target class, a textual summary of the changes made by each branch. In the case of the mergedataset, these summaries were already available and were manually created by humans, not by LLMs. Thus, to apply this approach to other datasets, it will be necessary to manually produce the summaries of the changes. This change was made to evaluate whether including this information assists the LLM in generating tests capable of detecting conflicts.
+    As illustrated in Figure~\ref{fig:smat-architecture}, step (1) shows the input information that is initially used for the generation of prompts: the target classes (\texttt{Class Text}) and their respective target methods, which are the elements altered by Left and Right that will be tested (\texttt{cleanText()}).
+    \item As highlighted in step (2), for each of the target methods informed in the input, we use the parsing library Tree-sitter~\cite{treesitter} to build the AST (\textit{Abstract Syntax Tree}) of the source code, which allows structuring the code to collect information for the generation of prompts.
     From this AST, we extract class fields, constructors, and the method body, in addition to \texttt{import} statements, which are appended to the tests at the end of the iteration to ensure their compilation.
     Due to the nature of Tree-sitter, with few modifications, this library can be used to generate ASTs for any programming language, which makes the proposed tool adaptable to contexts other than Java.
 \end{enumerate}
@@ -45,9 +47,9 @@ This message establishes the general context of the interaction and defines guid
 Below is the \texttt{system} message used in this study:
 
 \begin{tcolorbox}[colback=systemblue, colframe=blue!30!black, title=SYSTEM, breakable]
-You are a senior Java developer with expertise in JUnit testing.\
-Your task is to provide JUnit tests for the given method in the class under test, considering the changes introduced in the left and right branches.\
-You have to answer with the test code only, inside code blocks (\verb|```|).\
+You are a senior Java developer with expertise in JUnit testing.\\
+Your task is to provide JUnit tests for the given method in the class under test, considering the changes introduced in the left and right branches.\\
+You have to answer with the test code only, inside code blocks (\verb|```|).\\
 The tests should start with \verb|@Test|.
 \end{tcolorbox}
 
@@ -84,16 +86,16 @@ public void cleanText() {\
 
 \medskip
 
-Now generate JUnit tests for the method under test, considering the given context.
-Remember to create meaningful assertions.\
+Now generate JUnit tests for the method under test, considering the given context.\\
+Remember to create meaningful assertions.\\
 Write all tests inside code blocks (\verb|```|), and start each test with \verb|@Test|.
 \end{tcolorbox}
 
-In this message, which composes a \textit{zero-shot} type \textit{prompt}, the context of the target method is provided, including class fields, constructors, and the method body.
+In this message, which composes a zero-shot type prompt, the context of the target method is provided, including class fields, constructors, and the method body.
 Then, the model is instructed to generate JUnit tests for this method, considering the provided information.
-The \texttt{assistant} messages are used here only in the \textit{1-shot} configuration.
+The \texttt{assistant} messages are used here only in the 1-shot configuration.
 This use aligns with the \textit{Template} pattern, whose goal is to provide an example that serves as a model for generating consistent outputs suitable for the proposed task.
-The \textit{prompts} used were built from sets of messages containing different parts of the scenario context, as previously introduced:
+The prompts used were built from sets of messages containing different parts of the scenario context, as previously introduced:
 
 \begin{enumerate}[label=(\roman*)]
 \item Summary of changes introduced by Left and Right: a textual summary of the alterations made in each branch.
@@ -110,23 +112,27 @@ Right wanted to clean the text by removing consecutive duplicated words.
 \item Body of the target method.
 \end{enumerate}
 
-For each \textit{prompt} format (\textit{zero-shot} and \textit{1-shot}), as detailed in Table~\ref{tab:conflitos_por_prompt}, 8 \textit{prompt} variations were created.
+For each prompt format (zero-shot and 1-shot), as detailed in Table~\ref{tab:conflitos_por_prompt}, 8 prompt variations were created.
 Each variation combines different subsets of these context parts to explore which information is most relevant for generating effective tests, introducing greater variety in interactions with the model and, consequently, increasing the diversity of the generated tests.
-Below is the general structure of the \textit{prompts} used:
+Below is the general structure of the prompts used:
 
 \begin{itemize}
-    \item \textbf{Zero-shot:} The \textit{prompt} is composed of a system message (\texttt{system}), followed by user messages (\texttt{user}) that provide the context of the target method to be tested.
+    \item \textbf{Zero-shot:} The prompt is composed of a system message (\texttt{system}), followed by user messages (\texttt{user}) that provide the context of the target method to be tested.
 
-    \item \textbf{1-shot:} In this format, the \textit{prompt} first presents a complete example of interaction before the actual request.
+    \item \textbf{1-shot:} In this format, the prompt first presents a complete example of interaction before the actual request.
     The structure contains the system message (\texttt{system}), followed by a pair of example messages (one from the \texttt{user} with a fake method and a corresponding response from the \texttt{assistant} with the generated test).
     Only after this example is the \texttt{user} message with the actual target method presented.
 \end{itemize}
 
-All \textit{prompts} used for each project tested in the experiments are available in the online appendix of this work~\cite{online-appendix}.
+All prompts used for each project tested in the experiments are available in the online appendix of this work~\cite{online-appendix}.
+
 \paragraph{Model Invocation}
 
-These \textit{prompts} are sent, via the REST API of Ollama~\cite{ollama} --- an open-source platform for local execution of LLMs ---, to the Code Llama 70B model, which returns multiple responses (in a configurable quantity) for each tested method.
-For the experiments performed, only one response was requested for each \textit{prompt}, per target method in each branch (Left and Right).
+These prompts are sent, via the REST API of Ollama~(\cite{ollama}) --- an open-source platform for local execution of LLMs ---, to
+\novo{the different models available through this framework, such as DeepSeek R1, Gemma 3, Qwen 3, and Llama 4.
+The models can return multiple responses for each prompt, allowing the generation of diverse test cases for the same target method.
+For this study, we configured the tool to generate only one response per prompt, per target method in each branch (Left and Right).}
+
 \paragraph{Output Processing}
 
 \begin{figure*}[ht]
