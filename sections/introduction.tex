@@ -25,7 +25,7 @@ but also highlight challenges related to the complexity of the code and the comp
 }
 
 \novo{To further explore the potential of LLMs in this context, this work extends the previous study by integrating multiple LLMs into SMAT using the Ollama framework~(\cite{ollama}) and evaluating their effectiveness in generating tests for semantic conflict detection.
-We explore different models available through Ollama, such as DeepSeek R1, Gemma 3, Qwen3 and Llama 4, each with distinct architectures and training data.}
+We explore different models available through Ollama, such as DeepSeek R1, Gemma 3, Qwen 3 and Llama 4, each with distinct architectures and training data.}
 
 To evaluate the potential of this tool, we conducted an empirical study with a dataset of merge scenarios, some of them containing semantic conflicts.
 The study evaluates the impact on test generation and semantic conflict detection of different prompt strategies (zero-shot and 1-shot), variations in temperature, and combinations of context provided to the model.
@@ -33,7 +33,7 @@ The study evaluates the impact on test generation and semantic conflict detectio
 This contradicts previous findings, since the zero-shot configuration with temperature 0.0 was the one that detected the most conflicts in our prior work with Code Llama 70B.
 In total, the LLM-based tool detected three additional conflicts compared to the original~(\cite{DASILVA2024112070, leuson2020}), with the same dataset.
 One of them was also detected by Code Llama 70B in our previous work, while the other two are new detections.
-Four model configurations detected the same amount of conflicts (6) than Differential EvoSuite, the best traditional tool used by SMAT, surpassing our previous results with Code Llama 70B.
+Four model configurations detected the same amount of conflicts (6) than Differential EvoSuite, the best traditional tool used by SMAT, surpassing Code Llama 70B.
 When evaluating compilation rates of generated tests, Gemma 3 12B stood out with the highest compilation rate (31.68\% and 29.06\% for 1-shot with temperatures 0.0 and 0.7, respectively). Just like in the previous work, 1-shot configurations generally achieved higher compilation rates than zero-shot ones, indicating that the presence of an example in the prompt can assist in generating more syntactically correct tests.
 The fastest models are not necessarily those that detect the most conflicts, but, combinated, two configurations can detect more conflicts (7) than Differential EvoSuite alone, with a total execution time lower than that of the single best configurations.
 }

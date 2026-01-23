@@ -1,11 +1,12 @@
 \section{Methodology}
 \label{sec:methodology}
 
-To investigate whether LLMs can be useful for unit test generation aimed at detecting semantic conflicts, we conducted a series of experiments using
-\novo{the same dataset as in previous studies~(\cite{leuson2020, DASILVA2024112070, sast_nfab}), which contains merge scenarios from significant projects, some of them containing semantic conflicts.
-This allows an evaluation of the proposed tool's capability to detect this type of problem.
-To enable these experiments, we developed and integrated into SMAT a new automated test generation module, whose operation is based on the Ollama framework~(\cite{ollama}).
-Next, the process of integrating the module into SMAT is presented, as well as the dataset selected for the study and additional information on the procedures adopted during the experiments.
+To investigate whether LLMs can be useful for unit test generation aimed at detecting semantic conflicts, we conducted a series of experiments using two distinct samples (datasets), each with specific motivations and characteristics.
+The first dataset contains merge scenarios from significant projects, some of them containing semantic conflicts, allowing the evaluation of the proposed tool's capability to detect this type of problem.
+The second dataset, on the other hand, does not contain merge scenarios nor semantic conflicts, and is composed of final versions of simpler projects, being used to evaluate the tool's test generation and compilation capability.
+\novo{
+To enable these experiments, we developed and integrated into SMAT a new automated test generation module, whose operation is based on the Ollama framework.
+Next, the process of integrating the module into SMAT is presented, as well as the datasets selected for the study and additional information on the procedures adopted during the experiments.
 }
 
 \subsection{Integration of the Tool Based on Ollama into SMAT}
@@ -128,7 +129,7 @@ All prompts used for each project tested in the experiments are available in the
 
 \paragraph{Model Invocation}
 
-These prompts are sent, via the REST API of Ollama~(\cite{ollama}) --- an open-source platform for local execution of LLMs ---, to
+These prompts are sent, via the REST API of Ollama --- an open-source platform for local execution of LLMs ---, to
 \novo{the different models available through this framework, such as DeepSeek R1, Gemma 3, Qwen 3, and Llama 4.
 The models can return multiple responses for each prompt, allowing the generation of diverse test cases for the same target method.
 For this study, we configured the tool to generate only one response per prompt, per target method in each branch (Left and Right).}
@@ -142,7 +143,8 @@ For this study, we configured the tool to generate only one response per prompt,
 \label{fig:smat-architecture2}
 \end{figure*}
 
-Figure~\ref{fig:smat-architecture2} illustrates the output processing of the tool based on Code Llama 70B, which occurs after the model invocation.
+Figure~\ref{fig:smat-architecture2} illustrates the output processing
+\novo{of the proposed tool, which is similar regardless of the LLM used.}
 As shown in step (3), the LLM responses are considered here as potential test suites.
 Each of them goes through a cleaning step using regular expressions, with the goal of removing segments that do not correspond to valid Java code.
 This includes natural language, irrelevant comments, formatting artifacts, and characters that do not belong to the language lexicon, which could compromise the compilation and execution of tests.
@@ -150,7 +152,7 @@ This includes natural language, irrelevant comments, formatting artifacts, and c
 After this cleaning, we again use Tree-sitter, highlighted in step (4), to parse the resulting output and extract test methods by identifying methods annotated with the \texttt{@Test} annotation.
 This is a first step to ensure that the generated tests are valid, as this annotation is essential for JUnit to recognize the methods as tests to be executed.
 
-Then, each test is stored in a unique file, identified by a name that concatenates the target class, the branch, the \textit{prompt}, the method index, and a sequential number, such as in \texttt{TextTest\_left\_prompt1\_0\_0.java}.
+Then, each test is stored in a unique file, identified by a name that concatenates the target class, the branch, the prompt, the method index, and a sequential number, such as in \texttt{TextTest\_left\_prompt1\_0\_0.java}.
 The goal of this is to maximize the utilization of the generated tests: if one or more tests present compilation problems, the others can still be executed without prejudice to the evaluation process.
 This approach also facilitates the organization of experiments and the subsequent analysis of results, allowing the isolation of failures and the identification of patterns in the generated errors.
 
@@ -159,28 +161,30 @@ This approach also facilitates the organization of experiments and the subsequen
 
 \begin{table}[ht]
     \centering
-    \begin{tabular}{lll}
-        \toprule
-        \textbf{Project} & \textbf{Class} & \textbf{Method} \\
-       \midrule
-        libgdx         & Lwjgl3ApplicationConfiguration & copy \\
-        libgdx         & Lwjgl3Application             & newWindow \\
-        elasticsearch  & RestNodesAction               & getTableWithHeader \\
-        elasticsearch  & RestIndicesAction             & getTableWithHeader \\
-        elasticsearch  & RestShardsAction              & getTableWithHeader \\
-        ReactiveX      & TestScheduler                 & triggerActions \\
-        \bottomrule
-    \end{tabular}
-    \caption{Scenarios discarded from the \textit{mergedataset} due to the absence of files in the repository.}
+    \resizebox{\columnwidth}{!}{%
+        \begin{tabular}{lll}
+            \toprule
+            \textbf{Project} & \textbf{Class} & \textbf{Method} \\
+            \midrule
+            libgdx         & Lwjgl3ApplicationConfiguration & copy \\
+            libgdx         & Lwjgl3Application             & newWindow \\
+            elasticsearch  & RestNodesAction               & getTableWithHeader \\
+            elasticsearch  & RestIndicesAction             & getTableWithHeader \\
+            elasticsearch  & RestShardsAction              & getTableWithHeader \\
+            ReactiveX      & TestScheduler                 & triggerActions \\
+            \bottomrule
+        \end{tabular}%
+    }
+    \caption{Scenarios discarded from the \textit{mergedataset} due to the absence of files in the \textit{master} branch of the repository.}
     \label{tab:cenarios_descartados}
 \end{table}
 
 A priori, we used the \textit{mergedataset} as a basis, as described by~\cite{DASILVA2024112070}, which originally contains 85 scenarios.
-However, our final dataset was reduced to 79 scenarios, as 6 of them were discarded due to the absence of files in the repository, as detailed in Table~\ref{tab:cenarios_descartados}.
+However, our final dataset was reduced to 79 scenarios, as 6 of them were discarded due to the absence of files in the \textit{master} branch of the repository, as detailed in Table~\ref{tab:cenarios_descartados}.
 This subset of the \textit{mergedataset} is composed of 29 open-source Java projects, covering diverse software areas, and includes 29 scenarios with semantic conflicts and 50 without conflicts.
 
-To complement the analysis, we also selected a second \textit{dataset}, composed of two systems considered ``toy'' due to their lower complexity.
-These projects, simpler and more didactic, were extracted from the \textit{dataset} used in the work of~\cite{aster}.
+To complement the analysis, we also selected a second dataset, composed of two systems considered ``toy'' due to their lower complexity.
+These projects, simpler and more didactic, were extracted from the dataset used in the work of~\cite{aster}.
 Since it is a work focused only on test generation, these projects do not contain merge scenarios and, therefore, do not present semantic conflicts.
 We will refer to these projects as the \textit{ASTER dataset}:
 
@@ -192,43 +196,53 @@ We will refer to these projects as the \textit{ASTER dataset}:
 \end{itemize}
 
 These two were selected because they simulate systems with behavior close to that of real applications, albeit with lower structural and code complexity compared to the projects in the \textit{mergedataset}.
-The other projects present in the original \textit{dataset} of~\cite{aster} were discarded for two main reasons.
+The other projects present in the original dataset of~\cite{aster} were discarded for two main reasons.
 Some of them (Commons CLI, Codec, Compress, and JXPath), which are Apache Commons APIs, were considered too simple and possibly used in the model's training, which could bias the results;
 in turn, PetClinic was not included due to Java version incompatibility with SMAT.
 This choice allows evaluating the model's capability to generate unit tests both in more controlled and didactic contexts and in scenarios extracted from real systems.
 
 \subsection{Experimental Procedures}
 
-In this study, we conducted two distinct experiments to answer the following research questions:
+In this study, we aim to answer the following research questions:
 
 \begin{itemize}
-\item \textbf{RQ1:} Among the evaluated \textit{prompt} configurations and parameters, does any of them allow the model to generate more effective tests for identifying semantic conflicts?
-\item \textbf{RQ2:} Is the tool based on Code Llama 70B useful for the automatic detection of semantic conflicts in merge scenarios?
-\item \textbf{RQ3:} How does the complexity of the code under analysis impact the LLM results?
+\item \textbf{RQ1:} Among the evaluated prompt configurations and parameters, does any of them allow the model to generate more effective tests for identifying semantic conflicts?
+\item \textbf{RQ2:} Is the tool based on Ollama useful for the automatic detection of semantic conflicts in merge scenarios?
+\novo{
+\item \textbf{RQ3:} Is there a model that stands out in terms of test generation and semantic conflict detection?
+}
+\item \textbf{RQ4:} How does the complexity of the code under analysis impact the LLM results?
 \end{itemize}
 
 \paragraph{Parameter Configuration}
 
-The choice of parameters used in the experiments was fundamental to evaluating the behavior of the Code Llama 70B model in different test generation scenarios.
-The explored parameters were temperature and \textit{seed}, but we also alternated the \textit{prompt} format.
+The choice of parameters used in the experiments was fundamental to evaluating the behavior of the models in different test generation scenarios.
+\novo{The explored parameter was temperature, but we also alternated the prompt format.
+The seed was fixated for all models, except for Code Llama 70B --- which we used two values instead of one, to evaluate its impact on the results.}
+
 The \textbf{temperature} is a parameter that controls the degree of randomness of the model's responses.
 Lower values (such as 0.0) tend to produce more deterministic and conservative outputs, while higher values (such as 0.7) stimulate greater diversity and creativity in the responses, potentially generating more varied tests.
 
-The \textbf{\textit{seed}} parameter defines the initial state of the model's random number generator, ensuring the reproducibility of experiments.
-By using different \textit{seeds}, it is possible to evaluate the stability of results and identify possible variations arising from the non-deterministic nature of LLMs.
+The \textbf{seed} parameter defines the initial state of the model's random number generator.
+\novo{
+By fixating the seed, we can achieve similar outputs across different executions, which is essential for reproducibility in experiments.
+}
+By using different values, it is possible to evaluate the stability of results and identify possible variations arising from the non-deterministic nature of LLMs.
 
-Finally, the \textbf{\textit{prompt} format} directly influences how the model interprets the task.
+Finally, the \textbf{prompt format} directly influences how the model interprets the task.
 Two approaches were evaluated: \textit{zero-shot}, where the model receives only the instructions and the context of the target method, and \textit{1-shot}, where a test example is provided before the actual request.
 
 \paragraph{Experiment 1: Semantic Conflict Detection}
 
-Using the \textit{mergedataset} (79 scenarios), we evaluated the effectiveness in detecting semantic conflicts (RQ1 and RQ2).
-We executed 8 distinct configurations, combining temperatures, \textit{seeds}, and \textit{prompt} formats, totaling 1264 model calls per execution.
-Each configuration applies 8 distinct \textit{prompts} for each target method in each branch.
+Using the mergedataset (79 scenarios), we evaluated the effectiveness in detecting semantic conflicts (RQ1, RQ2 and RQ3).
+\novo{We executed 36 distinct configurations, combining both temperature values (0.0 and 0.7) and the two prompt formats (zero-shot and 1-shot) across 9 different models.
+For Code Llama 70B, we used two different seed values (42 and 123), resulting in a total of 8 configurations for this model.
+}
+Each configuration applies 8 distinct prompts for each target method in each branch.
 
 \paragraph{Experiment 2: Generation and Compilation Capability}
 
-To evaluate the impact of code complexity (RQ3), we compared test generation and compilation on the two \textit{datasets}, fixing temperature at 0.0 and applying 5 distinct \textit{prompts} (4 \textit{zero-shot} and 1 \textit{1-shot}).
+To evaluate the impact of code complexity (RQ4), we compared test generation and compilation on the two datasets, fixing temperature at 0.0 and applying 5 distinct prompts (4 \textit{zero-shot} and 1 \textit{1-shot}) using the Code Llama 70B model.
 The \textit{ASTER dataset} does not include change summaries as it does not contain merge scenarios.
 
 \paragraph{Analysis of Results}
@@ -236,5 +250,7 @@ The \textit{ASTER dataset} does not include change summaries as it does not cont
 The analyses were performed based on SMAT reports, including execution time metrics, quantity of tests generated, compiled, and executed, in addition to detected conflicts.
 Additionally, we manually verified the tests that identified semantic conflicts to validate the results and avoid false positives.
 
-All \textit{prompts} used are available in the online appendix of this work~\cite{online-appendix}.
-The experiments were conducted on an \textit{x86\_64} machine running Ubuntu, equipped with 251,GB of RAM, an Intel Xeon Silver 4316 processor (40 cores), and two NVIDIA A100 80GB PCIe GPUs.
+All prompts used are available in the online appendix of this work~(\cite{online-appendix}).
+\novo{
+The experiments with the newer models were conducted on a machine running Ubuntu, equipped with 256GB of RAM, an Intel Xeon Silver 4316 processor (80 cores), and a NVIDIA L40S 46GB GPU, while the experiments with Code Llama 70B were performed on a machine with 251GB of RAM, an Intel Xeon Silver 4316 processor (40 cores), and two NVIDIA A100 80GB PCIe GPUs.
+}
