@@ -11,7 +11,7 @@ The section is structured around the research questions, starting with a quantit
 \small
 \renewcommand{\arraystretch}{1.2}
 \caption{%
-Test generation results with the tool based on Code Llama 70B for different configurations (1S = 1-shot, ZS = zero-shot).
+Test generation results with Code Llama 70B for different configurations (1S = 1-shot, ZS = zero-shot).
 Values are averages of two independent runs (seeds 42 and 123).
 {*} indicates conflict not previously identified by SMAT tools.
 }
@@ -31,9 +31,9 @@ Detected conflicts & 1* & 3* & & 3* & 1* \\
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:resultados_code_llama} presents the results of test generation and conflict detection using the tool based on Code Llama 70B, considering the different temperature and prompt format configurations.
+Table~\ref{tab:resultados_code_llama} presents the results of test generation and conflict detection using the tool based on Ollama with the model Code Llama 70B, considering the different temperature and prompt format configurations.
 To construct the table, two independent runs were performed for each format and temperature, each with 8 prompts.
-Each run was performed with a different \textit{seed}, and then the results were aggregated to obtain the presented averages, while the quantity of detected conflicts was considered as the union of conflicts identified in both runs.
+Each run was performed with a different seed, and then the results were aggregated to obtain the presented averages, while the quantity of detected conflicts was considered as the union of conflicts identified in both runs.
 We can observe that temperature 0.0 resulted in significantly higher test generation, with an average of 10404 tests in the 1-shot (1S) configuration and 8592 in the zero-shot (ZS) configuration.
 In contrast, temperature 0.7 generated a considerably smaller amount of tests, with averages of 1383 and 2358 tests for the 1S and ZS configurations, respectively.
 A hypothesis for this behavior is that lower temperatures make the model more deterministic, favoring pattern repetition and, consequently, increasing the volume of generated tests.
@@ -42,12 +42,20 @@ This effect highlights how the choice of temperature can directly impact both th
 
 The compilation rate was also higher with temperature 0.0, peaking at 12.04\% in the 1S configuration.
 As the lower temperature favors pattern repetition, it is possible that the generated tests are more consistent and, therefore, more prone to compiling successfully.
-Although the ZS configuration generated a large volume of tests, its compilation rate was lower (6.82\%), indicating that the absence of examples in the \textit{prompt} may have hindered the generation of syntactically correct tests.
+Although the ZS configuration generated a large volume of tests, its compilation rate was lower (6.82\%), indicating that the absence of examples in the prompt may have hindered the generation of syntactically correct tests.
 
 With temperature 0.7, the compilation rates were 8.97\% (1S) and 5.13\% (ZS).
 Notably, all four experimental configurations were able to detect semantic conflicts, with each identifying at least the conflict previously not detected by other SMAT tools.
-In particular, the \textit{zero-shot} configuration with temperature 0.0 identified three conflicts in a single run, while each \textit{seed} of the \textit{1-shot} configuration with temperature 0.7 detected two, one of them being common to both \textit{seeds}.
-Therefore, the \textit{zero-shot} configuration with temperature 0.0 stood out for detecting the highest number of semantic conflicts in a single run.
+In particular, the zero-shot configuration with temperature 0.0 identified three conflicts in a single run, while each seed of the 1-shot configuration with temperature 0.7 detected two, one of them being common to both seeds.
+Therefore, the zero-shot configuration with temperature 0.0 stood out for detecting the highest number of semantic conflicts in a single run.
+
+\novo{
+Comprehensive results for the other evaluated models --- including test generation and conflict detection across different temperature and prompt configurations --- are detailed in Table~\ref{tab:all_models_tests_quantitative} (Appendix~\ref{sec:appendix_tables}).
+To construct the table, one run was performed with a fixated seed value (123) for each format and temperature, each with 8 prompts.
+We can observe that the top eleven configurations in compilation rate are 1-shot configurations, with Gemma 3 12B standing out with the highest compilation rates (31.68\% and 29.06\% for temperatures 0.0 and 0.7, respectively).
+This corroborates the trend observed with Code Llama 70B, where the presence of an example in the prompt seems to assist in generating more syntactically correct tests.
+Also, the zero-shot configurations generally generated a higher volume of tests, but with lower compilation rates.
+}
 
 These results indicate that the choice of temperature directly impacts both the quantity and quality of the generated tests.
 Lower temperatures favor higher volume and superior compilation rates, while higher temperatures tend to reduce both indicators.
