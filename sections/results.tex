@@ -52,9 +52,12 @@ Therefore, the zero-shot configuration with temperature 0.0 stood out for detect
 \novo{
 Comprehensive results for the other evaluated models --- including test generation and conflict detection across different temperature and prompt configurations --- are detailed in Table~\ref{tab:all_models_tests_quantitative} (Appendix~\ref{sec:appendix_tables}).
 To construct the table, one run was performed with a fixated seed value (123) for each format and temperature, each with 8 prompts.
-We can observe that the top eleven configurations in compilation rate are 1-shot configurations, with Gemma 3 12B standing out with the highest compilation rates (31.68\% and 29.06\% for temperatures 0.0 and 0.7, respectively).
+We can observe that the top ten configurations (marked in bold) in compilation rate are 1-shot configurations, with Gemma 3 12B standing out with the highest compilation rates (31.68\% and 29.06\% for temperatures 0.0 and 0.7, respectively).
 This corroborates the trend observed with Code Llama 70B, where the presence of an example in the prompt seems to assist in generating more syntactically correct tests.
-Also, the zero-shot configurations generally generated a higher volume of tests, but with lower compilation rates.
+Also, all zero-shot configurations have lower compilation rates than their respective 1-shot counterparts, even with some models generating a higher volume of tests in the zero-shot format.
+
+The temperature effect observed with Code Llama 70B is also consistent across other models.
+Lower temperatures (0.0) generally lead to higher test generation volumes and compilation rates compared to higher temperatures (0.7).
 }
 
 These results indicate that the choice of temperature directly impacts both the quantity and quality of the generated tests.
@@ -69,10 +72,10 @@ Furthermore, the \textit{prompt} strategy also influences the syntactic quality 
 \renewcommand{\arraystretch}{1.2}
 \setlength{\tabcolsep}{4pt}
 \caption{%
-Semantic conflicts detected by configuration (1S = 1-shot, ZS = zero-shot).
+Semantic conflicts detected by Code Llama 70B by configuration (1S = 1-shot, ZS = zero-shot).
 Values in parentheses: (temperature, \textit{seed}). \cmark indicates detected conflict. In bold: conflict not previously identified by SMAT tools.
 }
-\label{tab:conflitos_matriz_completa}
+\label{tab:codellama_conflicts_matrix}
 \begin{tabular}{@{}lcccccccc@{}}
 \toprule
 \textbf{Conflict (Project::Class::Element)} &
@@ -87,14 +90,14 @@ Values in parentheses: (temperature, \textit{seed}). \cmark indicates detected c
 \midrule
 \texttt{antlr4::Python2Target::python2Keywords}            & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
 \texttt{antlr4::Python3Target::python3Keywords}            & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
-\textbf{\texttt{cloud-slang::SlangImpl::getAllEventTypes()}} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
 \texttt{spring-boot::AtomikosProperties::asProperties()}   & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark & \xmark \\
 \texttt{spring-boot::AtomikosPropertiesTest::testProperties()} & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+\textbf{\texttt{cloud-slang::SlangImpl::getAllEventTypes()}} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:conflitos_matriz_completa} offers a detailed view of the conflict detection capability, highlighting the \textbf{complementarity between experimental configurations}.
+Table~\ref{tab:codellama_conflicts_matrix} offers a detailed view of the conflict detection capability, highlighting the \textbf{complementarity between experimental configurations}.
 No configuration in isolation was able to detect all conflicts.
 
 The \texttt{getAllEventTypes()} conflict was the only one identified in all eight experimental runs, in addition to being the only one not previously detected by any of the other tools integrated into SMAT.
@@ -103,125 +106,8 @@ In this \textit{merge} scenario, both the Left \textit{branch} and the Right \te
 A possible explanation for the fact that tools like EvoSuite did not detect this conflict involves limitations imposed by the experimental parameters adopted in previous works, such as the \textit{seeds} used, the execution time limit (\textit{timeout} of 300 seconds per scenario), and the fitness function employed to guide test generation.
 These factors may restrict the exploration of the search space or hinder the generation of specific assertions for this type of divergence.
 
-The Code Llama 70B model, on the other hand, managed to identify this inconsistency by generating tests that explicitly verify the size of the list returned by the method.
-Next, we present the implementations of the \texttt{getAllEventTypes()} method in the four versions: Base, Left, Right, and Merge.
-The differences between these versions highlight the analyzed semantic conflict:
+The proposed tool with the Code Llama 70B model, on the other hand, managed to identify this inconsistency by generating tests that explicitly verify the size of the list returned by the method.
 
-\begin{lstlisting}[language=java, caption={Implementation of the method getAllEventTypes() in the Base version.}, label={lst:getAllEventTypes_base}]
-private Set<String> getAllEventTypes() {
-Set<String> eventTypes = new HashSet<>();
-eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
-eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
-eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
-eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
-eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
-eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
-eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
-eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
-eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
-eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
-eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
-eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
-eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
-eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
-eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
-eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
-eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
-eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_START);
-eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_END);
-eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_START);
-eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_END);
-eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
-return eventTypes;
-}
-\end{lstlisting}
-
-\begin{lstlisting}[language=java, caption={Implementation of the method getAllEventTypes() in the Left version.}, label={lst:getAllEventTypes_left}]
-private Set<String> getAllEventTypes() {
-Set<String> eventTypes = new HashSet<>();
-eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
-eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
-eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
-eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
-eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
-eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
-eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
-eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
-eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
-eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
-eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
-eventTypes.add(ScoreLangConstants.EVENT_TASK_START);
-eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
-eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
-eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
-eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
-eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
-eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
-eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_START);
-eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_END);
-eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_START);
-eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_END);
-eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
-return eventTypes;
-}
-\end{lstlisting}
-
-\begin{lstlisting}[language=java, caption={Implementation of the method getAllEventTypes() in the Right version.}, label={lst:getAllEventTypes_right}]
-private Set<String> getAllEventTypes() {
-Set<String> eventTypes = new HashSet<>();
-eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
-eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
-eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
-eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
-eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
-eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
-eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
-eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
-eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
-eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
-eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
-eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
-eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
-eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
-eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
-eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
-eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
-eventTypes.add(ScoreLangConstants.EVENT_SPLIT_BRANCHES);
-eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_START);
-eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_END);
-eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
-return eventTypes;
-}
-\end{lstlisting}
-
-\begin{lstlisting}[language=java, caption={Implementation of the method getAllEventTypes() in the Merge version.}, label={lst:getAllEventTypes_merge}]
-private Set<String> getAllEventTypes() {
-Set<String> eventTypes = new HashSet<>();
-eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
-eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
-eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
-eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
-eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
-eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
-eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
-eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
-eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
-eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
-eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
-eventTypes.add(ScoreLangConstants.EVENT_TASK_START);
-eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
-eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
-eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
-eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
-eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
-eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
-eventTypes.add(ScoreLangConstants.EVENT_SPLIT_BRANCHES);
-eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_START);
-eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_END);
-eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
-return eventTypes;
-}
-\end{lstlisting}
 Listing~\ref{lst:exemplo_getAllEventTypes} presents a representative example of the generated tests that managed to detect this conflict.
 The test assumes the expectation of the Left \textit{branch} (23 elements) and, for this reason, fails when executed in the context of the Right \textit{branch}, thus revealing the semantic conflict.
 
@@ -248,12 +134,67 @@ For example, test generation times for each configuration varied from about 6 ho
 Thus, using more than one configuration to detect conflicts may be unfeasible in scenarios where time is a critical factor.
 A detailed description of execution times can be consulted in Section~\ref{sec:tempo_execucao}.
 
+\novo{
+As shown in Table~\ref{tab:all_models_conflicts_matrix} (Appendix~\ref{sec:appendix_tables}), the complementarity between configurations is also evident in the results of other evaluated models.
+In total, 10 semantic conflicts were detected across all models and configurations, with no single configuration identifying all conflicts.
+Considering configurations in isolation, the best performance was limited to 6 detected conflicts (achieved by Llama 4 and Qwen 3 32B).
+
+The \texttt{getAllEventTypes()} conflict was also detected by all models and almost all configurations, except for the Gemma 3 27 B in the zero-shot configuration with temperature 0.7.
+Other two conflicts not previously identified by SMAT tools were detected by multiple models: \texttt{getUrl()} in \texttt{spring-boot} and \texttt{BUILT\_IN\_INDEX\_SETTINGS} in \texttt{elasticsearch}.
+The \texttt{getUrl()} conflict was identified by DeepSeek R1 32B and 70B in the 1-shot configuration with temperature 0.7, while the \texttt{BUILT\_IN\_INDEX\_SETTINGS} conflict was detected by DeepSeek 70B and Qwen 3 32B in all configurations and by Qwen 30B in all but the zero-shot configuration with temperature 0.0.
+
+The detection of the \texttt{getUrl()} conflict in \texttt{spring-boot} warrants specific attention as it represents a distinct category of merge issues known as \textit{post-integration changes}.
+This case involves a textual conflict resolved by an integrator, where the resolution introduced a semantic conflict.
+\cite{silva2022build} describe \textit{post-integration changes} as ``often performed with the aim of fixing merge conflicts, but ended up creating build issues.''
+In our case, there is not a build issue per se, but rather a semantic conflict that emerged from the resolution of a textual conflict.
+Although not originally labeled as a semantic conflict in the dataset, the detection is positive as it adheres to the formal definition of interference: the generated tests pass in Base, Left, and Right versions, but fail in the Merge version.
+
+The generated tests fail on the assertion involving the URL's authority field.
+While the Base, Left, and Right versions instantiate a \texttt{URL} object using a constructor that infers an empty string for the authority field, the Merge resolution employs the \texttt{toURL()} conversion method.
+This method parses the URI string representation, and due to the specific syntax of the string (lacking the double slash), results in the authority field being set to \texttt{null} rather than empty string, causing the divergence detected by the models.
+Listings~\ref{lst:spring_boot_test_32b} and~\ref{lst:spring_boot_test_70b} present the two test cases that successfully detected this divergence.
+It is noteworthy that this subtlety regarding the URL authority field was not captured by the test suites generated by previous SMAT tools, underscoring the improved fault detection capability of the evaluated LLMs in complex integration scenarios.
+}
+
+\begin{lstlisting}[language=java, caption={Test generated by DeepSeek R1 32B detecting the semantic conflict in \texttt{spring-boot}.}, label={lst:spring_boot_test_32b}]
+@Test
+public void test00() throws MalformedURLException {
+    // Create a temporary directory for testing
+    File tempDir = new File("target/test-temp");
+    tempDir.mkdir();
+    
+    ExplodedArchive archive = new ExplodedArchive(tempDir);
+    URL url = archive.getUrl();
+    
+    // Verify the expected components of the URL
+    assertEquals("file", url.getProtocol());
+    assertEquals("", url.getAuthority());
+    assertEquals(-1, url.getPort());
+    assertTrue(url.getPath().contains(tempDir.getAbsolutePath().replace("\\", "/")));
+    
+    // Clean up the temporary directory
+    tempDir.deleteOnExit();
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Test generated by DeepSeek R1 70B detecting the semantic conflict in \texttt{spring-boot}}, label={lst:spring_boot_test_70b}]
+@Test
+public void test03() throws MalformedURLException {
+    File tempDir = new File(System.getProperty("java.io.tmpdir"), "testDir");
+    tempDir.mkdir();
+    ExplodedArchive archive = new ExplodedArchive(tempDir, false);
+    URL actualUrl = archive.getUrl();
+    assertEquals("", actualUrl.getAuthority()); 
+    tempDir.delete();
+}
+\end{lstlisting}
+
 \begin{table*}[!htbp]
 \centering
 \small
 \renewcommand{\arraystretch}{1.2}
 \caption{%
-Semantic conflicts detected by prompt context.
+Semantic conflicts detected by prompt context using Code Llama 70B.
 {*} indicates conflict not previously identified by SMAT tools.
 }
 \label{tab:conflitos_por_prompt}
@@ -273,17 +214,19 @@ Semantic conflicts detected by prompt context.
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:conflitos_por_prompt} explores how different \textit{prompt} contexts influence detection.
-All \textit{prompts} were able to identify at least one conflict.
+Table~\ref{tab:conflitos_por_prompt} explores how different prompt contexts influence detection.
+All prompts were able to identify at least one conflict.
 Prompts \texttt{prompt2} and \texttt{prompt5} stand out, detecting two semantic conflicts each.
 In both cases, the context provided to the model includes a summary of changes performed in the Left and Right branches (\textit{Left and Right changes summary}), that is, a concise description of the alterations made by each developer.
-However, this fact does not necessarily imply a causal relationship between the presence of this context in the \textit{prompt} and the quantity of detected conflicts.
+However, this fact does not necessarily imply a causal relationship between the presence of this context in the prompt and the quantity of detected conflicts.
 These pieces of information lead us to answer the first research question:
 
 
 \begin{tcolorbox}[colback=rq1bg, colframe=green!40!black, title=RQ1]
-The results indicate that different combinations of \textit{prompt} and model parameters led to the detection of distinct conflicts.
-Among the evaluated configurations, the \textit{zero-shot} version with temperature 0.0 was the most effective in detecting semantic conflicts, identifying up to three conflicts in a single run.
+The results demonstrate that no single model or configuration is capable of detecting all semantic conflicts.
+Different architectures showed complementary strengths: while larger models generally achieved higher recall, reasoning-oriented models identified unique, complex conflicts missed by others.
+Variations in parameters also played a key role, with non-deterministic settings revealing specific edge cases.
+Therefore, an ensemble approach combining different models and strategies proves more effective than relying on any single configuration.
 \end{tcolorbox}
 
 \begin{table}[!htbp]
@@ -307,7 +250,7 @@ Randoop Clean & 2 [1] \\
 \end{tabular}
 \end{table}
 
-\subsection{RQ2: Is the tool based on Code Llama 70B useful for the automatic detection of semantic conflicts in merge scenarios?}
+\subsection{RQ2: Is the tool based on Ollama useful for the automatic detection of semantic conflicts in merge scenarios?}
 
 Table~\ref{tab:conflitos_detectados} positions Code Llama 70B in relation to other test generation tools.
 The union of all experimental runs of Code Llama 70B detected a total of \textbf{5 conflicts}, a performance comparable to EvoSuite and superior to Randoop.
