@@ -1,43 +1,57 @@
 \section{Introduction}
 
 During collaborative software development, it is common for multiple developers to work simultaneously on different parts of the code.
-In these scenarios, conflicts may arise during the integration (merge) of changes~\citet{zhang2022using}, especially when two developers concurrently modify the same line of code or consecutive lines of a file~\cite{10.1145/3478019}.
+In these scenarios, conflicts may arise during the integration (merge) of changes~(\cite{zhang2022using}), especially when two developers concurrently modify the same line of code or consecutive lines of a file~(\cite{10.1145/3478019}).
 These are the so-called textual conflicts, which require manual intervention to be resolved.
 Usually, it is necessary to review the changes from both developers and decide which version should be kept, or if a combination of the two is necessary.
 
 Although effective in detecting textual conflicts, current integration tools do not identify all types of conflicts.
 A more subtle category, semantic conflicts, occurs when parallel changes unintentionally affect the system's behavior, resulting in test failures or runtime failures, even if the code is merged and compiled successfully.
-These conflicts, also called \textit{behavioral semantic conflicts}~\cite{DASILVA2024112070}, differ from build conflicts~\cite{DASILVA2024112070, crystal2011, palantir2012}, which include compilation errors, or syntactic and static semantic conflicts.
+These conflicts, also called behavioral semantic conflicts~(\cite{DASILVA2024112070}), differ from build conflicts~(\cite{DASILVA2024112070, crystal2011, palantir2012}), which include compilation errors, or syntactic and static semantic conflicts.
 By their nature, behavioral semantic conflicts can remain hidden for several versions, making their detection and resolution a challenge.
-To detect semantic conflicts, complementary tools have been proposed, such as SMAT~\cite{leuson2020}, which uses automated unit test generation to identify behavioral changes introduced during the merge.
+To detect semantic conflicts, complementary tools have been proposed, such as SMAT~(\cite{leuson2020}), which uses automated unit test generation to identify behavioral changes introduced during the merge.
 SMAT applies heuristics on test results to signal possible conflicts: for example, if a test fails in the common version (we will refer to this version in the rest of the work as ``Base''), passes in one of the modified versions (``Left'' or ``Right''), but fails again after the merge (``Merge''), this indicates a possible semantic conflict.
-However, despite its effectiveness in detecting semantic conflicts, SMAT faces significant limitations, especially a high rate of false negatives, that is, existing conflicts that are not detected~\cite{DASILVA2024112070}.
-These limitations are linked to the capacity of the test generation tools used by SMAT, such as Randoop~\cite{pacheco2007randoop} and EvoSuite~\cite{fraser2011evosuite}, which often do not cover all relevant scenarios.
+However, despite its effectiveness in detecting semantic conflicts, SMAT faces significant limitations, especially a high rate of false negatives, that is, existing conflicts that are not detected~(\cite{DASILVA2024112070}).
+These limitations are linked to the capacity of the test generation tools used by SMAT, such as Randoop~(\cite{pacheco2007randoop}) and EvoSuite~(\cite{fraser2011evosuite}), which often do not cover all relevant scenarios.
 
 Given recent advances in large language models (LLMs), the hypothesis arises that these limitations can be overcome.
-Models such as Code Llama 70B~\cite{meta2023codellama} have shown great potential in code generation and automated tests, being competitive with traditional tools in test coverage and utility.
-Recent studies~\cite{testpilot,aster,citywalk} have demonstrated that LLMs can generate tests with high coverage and originality.
-In particular, ASTER~\cite{aster} has shown to be competitive with state-of-the-art tools (including EvoSuite) in terms of coverage, in addition to producing more ``natural'' tests preferred by developers.
+Models such as Code Llama 70B~(\cite{rozière2024codellamaopenfoundation}) have shown great potential in code generation and automated tests, being competitive with traditional tools in test coverage and utility.
+Recent studies~(\cite{testpilot,aster,citywalk}) have demonstrated that LLMs can generate tests with high coverage and originality.
+In particular, ASTER~(\cite{aster}) has shown to be competitive with state-of-the-art tools (including EvoSuite) in terms of coverage, in addition to producing more ``natural'' tests preferred by developers.
 Such advances suggest that LLMs can offer new strategies for generating tests that are more effective in detecting subtle faults.
-Thus, this work proposes and integrates into SMAT a new test generation tool centered on the Code Llama 70B LLM, exploring different prompt engineering strategies and model configurations to detect semantic conflicts.
+\novo{Our previous study~(\cite{sast_nfab}) proposes a tool based on the Code Llama 70B model to generate unit tests for Java programs, integrated into the SMAT architecture.
+The initial results indicate that LLMs can generate tests capable of detecting semantic conflicts, identifying additional conflicts not detected by the original SMAT using traditional test generation tools,
+but also highlight challenges related to the complexity of the code and the computational cost of using LLMs for this purpose.
+}
+
+\novo{To further explore the potential of LLMs in this context, this work extends the previous study by integrating multiple LLMs into SMAT using the Ollama framework~(\cite{ollama}) and evaluating their effectiveness in generating tests for semantic conflict detection.
+We explore different models available through Ollama, such as DeepSeek R1, Gemma 3, Qwen 3 and Llama 4, each with distinct architectures and training data.}
 
 To evaluate the potential of this tool, we conducted an empirical study with a dataset of merge scenarios, some of them containing semantic conflicts.
-The study evaluates the impact on test generation and semantic conflict detection of different prompt strategies (zero-shot and 1-shot), variations in temperature, seed, and combinations of context provided to the model.
-The results show that the zero-shot configuration with temperature 0.0 presented the best performance on the evaluated dataset, identifying the highest number of conflicts in a single run, including a novel conflict not detected in previous works~\cite{DASILVA2024112070, leuson2020} with the same dataset.
-On the other hand, the 1-shot configuration with temperature 0.0 had the best test compilation rate, indicating that the presence of an example in the prompt can assist in generating more syntactically correct tests.
-Furthermore, to evaluate the impact of dataset complexity on test generation and compilation, a second dataset with simpler systems was selected from the work of~\cite{aster}.
-It was found that the compilation rate of generated tests varies significantly between the datasets, showing how code complexity affects the effectiveness of test generation by LLMs.
+The study evaluates the impact on test generation and semantic conflict detection of different prompt strategies (zero-shot and 1-shot), variations in temperature, and combinations of context provided to the model.
+\novo{The results show that the 1-shot configuration was the most effective in generating tests that detect semantic conflicts for almost all evaluated models, while temperature variations had less impact on conflict detection.
+This contradicts previous findings, since the zero-shot configuration with temperature 0.0 was the one that detected the most conflicts in our prior work with Code Llama 70B.
+In total, the LLM-based tool detected three additional conflicts compared to the original~(\cite{DASILVA2024112070, leuson2020}), with the same dataset.
+One of them was also detected by Code Llama 70B in our previous work, while the other two are new detections.
+Four model configurations detected the same amount of conflicts (6) than Differential EvoSuite, the best traditional tool used by SMAT, surpassing Code Llama 70B.
+
+When evaluating compilation rates of generated tests, Gemma 3 12B stood out with the highest compilation rate (31.68\% and 29.06\% for 1-shot with temperatures 0.0 and 0.7, respectively). Just like in the previous work, 1-shot configurations generally achieved higher compilation rates than zero-shot ones, indicating that the presence of an example in the prompt can assist in generating more syntactically correct tests.
+The fastest models are not necessarily those that detect the most conflicts, but, combinated, two configurations can detect more conflicts (7) than Differential EvoSuite alone, with a total execution time lower than that of the single best configurations.
+}
 Thus, the main contributions of this work are:
+
+\novo{
 %
 \begin{itemize}
-\item Analysis of the effect of different prompts, configuration variations, and contexts provided to a language model for test case generation aimed at detecting semantic conflicts.
+\item Analysis of the effect of different prompts, configuration variations, and contexts provided to a set of LLMs for test case generation aimed at detecting semantic conflicts.
 \item Evidence that LLMs can generate tests capable of detecting semantic conflicts in merge scenarios, contributing to expanding SMAT's potential in detecting conflicts.
-\item Structural integration of a tool based on a language model into the SMAT architecture, facilitating the addition of other models.
+\item Structural integration of a tool based on Ollama that allows the use of multiple language models into the SMAT architecture.
 \item Integration of a tool that can be used, with minor adaptations, to generate tests in any programming language, expanding SMAT's scope of use.
 \end{itemize}
 %
+}
 The remainder of this paper is organized as follows: Section~\ref{sec:motivation} presents the motivation of the work and reviews the operation of SMAT.
-Section~\ref{sec:methodology} details the adopted methodology, including the integration of the tool based on Code Llama 70B into SMAT and the experimental procedures.
-In Section~\ref{sec:results}, we evaluate the model's performance in comparison with other tools and discuss the results.
+Section~\ref{sec:methodology} details the adopted methodology, including the integration of the tool based on Ollama into SMAT and the experimental procedures.
+In Section~\ref{sec:results}, we evaluate the models' performance in comparison with other tools and discuss the results.
 Section~\ref{sec:threats-to-validity} discusses the threats to validity of the study, addressing possible limitations and biases.
 Section~\ref{sec:related-work} addresses related work, and finally, Section~\ref{sec:conclusion} presents conclusions and future directions.

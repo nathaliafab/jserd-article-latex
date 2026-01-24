@@ -1,15 +1,31 @@
 \section{Threats to Validity}
 \label{sec:threats-to-validity}
 
-This study presents relevant limitations that may impact the generalization of the results.
-The exclusive focus on the Code Llama 70B model may introduce specific bias, in addition to the risk of training data contamination, since some projects of the \textit{mergedataset} may have been used during the model's training.
-This issue, however, is valid for any language model, especially those for code.
-Despite the exploration of different temperature configurations, \textit{prompt} formats, and \textit{seeds}, the set of tested configurations represents only a small portion of the possibilities, not covering other \textit{prompt engineering} techniques, nor other parameters that could influence the results.
-Conducting the experiments on a single \textit{hardware} configuration may compromise the reproducibility of results in other computational environments.
-Furthermore, the used \textit{datasets}, although composed of real Java projects, may not reflect the full diversity of existing projects, as they are restricted to open-source projects.
-The focus on Java also limits the extrapolation of results to other programming languages, which present distinct syntactic and semantic characteristics.
+\novo{
+This study presents limitations that may impact the generalization and interpretation of the results.
 
-Another important point is the reduced sample size (only 79 \textit{merge} scenarios), which limits the statistical significance of the conclusions and indicates the need for larger samples for more robust analyses.
-The adopted evaluation metrics focus mainly on the compilation rate and conflict detection, without considering aspects such as code coverage or the quality of generated tests.
-The qualitative evaluation of the tests was also restricted, not addressing criteria such as readability and practical utility for developers.
-Finally, the non-deterministic nature of LLMs may introduce variability in the results that was not completely characterized, even with the use of fixed \textit{seeds}.
+\textbf{Internal Validity.}
+A primary concern in LLM-based studies is data contamination.
+Since the evaluated models (Gemma 3, DeepSeek R1, Llama 4, Qwen 3) are trained on massive datasets of public code, it is possible that projects from the mergedataset were seen during training, potentially inflating performance.
+
+While this extension mitigates the bias of evaluating a single architecture by including models of varying sizes (4B to 70B) and families, the selection is not exhaustive and excludes proprietary models (e.g., GPT-4), which limits the assessment of the full state-of-the-art.
+
+Furthermore, the comparison of execution times requires caution.
+As the experiments were conducted across heterogeneous hardware environments, the reported times reflect not only the models' intrinsic complexity but also the disparities in computational resources (e.g., GPU capabilities).
+Additionally, variations in inference engines and quantization implementations introduce further variability.
+Consequently, the execution time metrics should be interpreted as indicative orders of magnitude rather than strict benchmarks.
+
+\textbf{Construct Validity.}
+The evaluation metrics focused primarily on compilation rates and the quantitative detection of semantic conflicts.
+We did not extensively evaluate other quality aspects of the generated tests, such as code coverage, readability, or potential flakiness (intermittent failures not caused by the merge).
+
+Additionally, the prompt engineering space is vast; our study was limited to zero-shot and 1-shot configurations with two temperature settings.
+Other prompting strategies (e.g., Chain-of-Thought) or agentic approaches could potentially yield different results.
+
+\textbf{External Validity.}
+The results are based on the mergedataset, which, although composed of real-world open-source projects, is restricted to the Java language.
+Consequently, the findings may not extrapolate to other programming languages with different syntactic structures or type systems.
+
+Another significant limitation is the sample size; with only 79 merge scenarios, the statistical power of the conclusions is constrained.
+The non-deterministic nature of LLMs also poses a threat to reproducibility; while we fixed seed values to minimize variance, inherent stochasticity in floating-point operations on GPUs means that exact replication of text generation may not always be guaranteed across different hardware environments.
+}

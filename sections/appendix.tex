@@ -1,0 +1,162 @@
+\clearpage
+\onecolumn
+
+\section{Tables}
+\label{sec:appendix_tables}
+
+\begin{table}[H] 
+\centering
+\renewcommand{\arraystretch}{1.2}
+\caption{
+Quantitative performance metrics for all evaluated models, sorted by mean execution time.
+In bold: the ten best compilation rates.
+}
+\label{tab:all_models_tests_quantitative}
+\resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Model & Mean Execution Time per Output & Detected Conflicts & Generated Tests & Compiled Tests & Compilation Rate \\
+        \midrule
+        \textbf{Gemma 3 4B (1-shot, temperature 0.0)} & 4.34 & 3 & 2809 & 475 & \textbf{16.91} \\
+        \textbf{Gemma 3 4B (1-shot, temperature 0.7)} & 6.41 & 4 & 2617 & 412 & \textbf{15.74} \\
+        \textbf{Gemma 3 12B (1-shot, temperature 0.7)} & 10.81 & 4 & 5348 & 1554 & \textbf{29.06} \\
+        \textbf{Gemma 3 12B (1-shot, temperature 0.0)} & 13.36 & 4 & 5997 & 1900 & \textbf{31.68} \\
+        Gemma 3 4B (zero-shot, temperature 0.7) & 13.38 & 4 & 4256 & 397 & 9.33 \\
+        \textbf{Gemma 3 27B (1-shot, temperature 0.7)} & 19.74 & 5 & 3571 & 606 & \textbf{16.97} \\
+        Gemma 3 12B (zero-shot, temperature 0.7) & 21.76 & 3 & 4617 & 494 & 10.70 \\
+        \textbf{Gemma 3 27B (1-shot, temperature 0.0)} & 21.83 & 4 & 3974 & 797 & \textbf{20.06} \\
+        Gemma 3 27B (zero-shot, temperature 0.7) & 32.90 & 2 & 2232 & 250 & 11.20 \\
+        Gemma 3 4B (zero-shot, temperature 0.0) & 33.16 & 5 & 4366 & 482 & 11.04 \\
+        Gemma 3 12B (zero-shot, temperature 0.0) & 38.48 & 3 & 4996 & 625 & 12.51 \\
+        DeepSeek R1 32B (1-shot, temperature 0.7) & 40.34 & 5 & 4260 & 355 & 8.33 \\
+        DeepSeek R1 32B (1-shot, temperature 0.0) & 40.92 & 4 & 4623 & 450 & 9.73 \\
+        Gemma 3 27B (zero-shot, temperature 0.0) & 44.11 & 3 & 2293 & 242 & 10.55 \\
+        DeepSeek R1 32B (zero-shot, temperature 0.7) & 45.42 & 4 & 5147 & 259 & 5.03 \\
+        \textbf{Qwen 3 30B (1-shot, temperature 0.0)} & 46.60 & 5 & 2847 & 463 & \textbf{16.26} \\
+        Qwen 3 30B (1-shot, temperature 0.7) & 48.30 & 5 & 2851 & 395 & 13.85 \\
+        \textbf{Llama 4 16x17b (1-shot, temperature 0.0)} & 51.19 & 6 & 5791 & 1188 & \textbf{20.51} \\
+        DeepSeek R1 32B (zero-shot, temperature 0.0) & 51.66 & 2 & 5642 & 387 & 6.86 \\
+        \textbf{Llama 4 16x17b (1-shot, temperature 0.7)} & 54.21 & 6 & 5289 & 864 & \textbf{16.34} \\
+        Qwen 3 30B (zero-shot, temperature 0.7) & 62.01 & 4 & 4351 & 540 & 12.41 \\
+        Qwen 3 30B (zero-shot, temperature 0.0) & 72.68 & 3 & 4463 & 598 & 13.40 \\
+        Llama 4 16x17b (zero-shot, temperature 0.7) & 83.81 & 5 & 8054 & 948 & 11.77 \\
+        Llama 4 16x17b (zero-shot, temperature 0.0) & 86.57 & 5 & 8721 & 1242 & 14.24 \\
+        Qwen 3 32B (1-shot, temperature 0.7) & 107.37 & 6 & 4008 & 488 & 12.18 \\
+        Qwen 3 32B (1-shot, temperature 0.0) & 112.13 & 6 & 4155 & 538 & 12.95 \\
+        \textbf{DeepSeek R1 70B (1-shot, temperature 0.0)} & 141.82 & 5 & 6343 & 1044 & \textbf{16.46} \\
+        DeepSeek R1 70B (1-shot, temperature 0.7) & 150.85 & 5 & 5755 & 841 & 14.61 \\
+        DeepSeek R1 70B (zero-shot, temperature 0.0) & 151.41 & 3 & 6913 & 816 & 11.80 \\
+        Qwen 3 32B (zero-shot, temperature 0.7) & 158.40 & 5 & 5608 & 430 & 7.67 \\
+        Qwen 3 32B (zero-shot, temperature 0.0) & 159.41 & 4 & 5589 & 441 & 7.89 \\
+        DeepSeek R1 70B (zero-shot, temperature 0.7) & 161.82 & 3 & 6205 & 656 & 10.57 \\
+        DeepSeek R1 8B (1-shot, temperature 0.7) & 219.30 & 0 & 64 & 1 & 1.56 \\
+        DeepSeek R1 8B (zero-shot, temperature 0.7) & 270.01 & 0 & 26 & 0 & 0.00 \\
+        DeepSeek R1 8B (1-shot, temperature 0.0) & 281.70 & 0 & 6 & 0 & 0.00 \\
+        DeepSeek R1 8B (zero-shot, temperature 0.0) & 299.45 & 0 & 0 & 0 & 0.00 \\
+        \bottomrule
+    \end{tabular}
+}
+\end{table}
+
+
+\begin{table*}[!htbp]
+\centering
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.2}
+\caption{
+Matrix of semantic conflicts detected across all evaluated models/configurations (1S = 1-shot, ZS = zero-shot).
+DS-R1 = DeepSeek R1, GM3 = Gemma 3, LL4 = Llama 4, QW3 = Qwen 3.
+\cmark indicates detected conflict.
+In bold: conflict not previously identified by SMAT tools.
+}
+\label{tab:all_models_conflicts_matrix}
+\resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lcccccccccccccccccccccccccccccccc@{}}
+    \toprule
+    \textbf{Conflict (Project::Class::Element)} & \rotatebox{90}{DS-R1-32B ZS T=0.0} & \rotatebox{90}{DS-R1-32B ZS T=0.7} & \rotatebox{90}{DS-R1-32B 1S T=0.0} & \rotatebox{90}{DS-R1-32B 1S T=0.7} & \rotatebox{90}{DS-R1-70B ZS T=0.0} & \rotatebox{90}{DS-R1-70B ZS T=0.7} & \rotatebox{90}{DS-R1-70B 1S T=0.0} & \rotatebox{90}{DS-R1-70B 1S T=0.7} & \rotatebox{90}{GM3-12B ZS T=0.0} & \rotatebox{90}{GM3-12B ZS T=0.7} & \rotatebox{90}{GM3-12B 1S T=0.0} & \rotatebox{90}{GM3-12B 1S T=0.7} & \rotatebox{90}{GM3-27B ZS T=0.0} & \rotatebox{90}{GM3-27B ZS T=0.7} & \rotatebox{90}{GM3-27B 1S T=0.0} & \rotatebox{90}{GM3-27B 1S T=0.7} & \rotatebox{90}{GM3-4B ZS T=0.0} & \rotatebox{90}{GM3-4B ZS T=0.7} & \rotatebox{90}{GM3-4B 1S T=0.0} & \rotatebox{90}{GM3-4B 1S T=0.7} & \rotatebox{90}{LL4-16X17B ZS T=0.0} & \rotatebox{90}{LL4-16X17B ZS T=0.7} & \rotatebox{90}{LL4-16X17B 1S T=0.0} & \rotatebox{90}{LL4-16X17B 1S T=0.7} & \rotatebox{90}{QW3-30B ZS T=0.0} & \rotatebox{90}{QW3-30B ZS T=0.7} & \rotatebox{90}{QW3-30B 1S T=0.0} & \rotatebox{90}{QW3-30B 1S T=0.7} & \rotatebox{90}{QW3-32B ZS T=0.0} & \rotatebox{90}{QW3-32B ZS T=0.7} & \rotatebox{90}{QW3-32B 1S T=0.0} & \rotatebox{90}{QW3-32B 1S T=0.7} \\
+    \midrule
+    \texttt{antlr4::Python2Target::python2Keywords} & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+    \texttt{antlr4::Python3Target::python3Keywords} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+    \textbf{\texttt{cloud-slang::SlangImpl::getAllEventTypes()}} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+    \textbf{\texttt{elasticsearch::IndexScopedSettings::BUILT\_IN\_INDEX\_SETTINGS}} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+    \texttt{HikariCP::HikariPool::addConnection()} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} \\
+    \texttt{spring-boot::AtomikosProperties::asProperties()} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} \\
+    \texttt{spring-boot::AtomikosPropertiesTests::testDefaultProperties()} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark \\
+    \texttt{spring-boot::AtomikosPropertiesTests::testProperties()} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark \\
+    \textbf{\texttt{spring-boot::ExplodedArchive::getUrl()}} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} \\
+    \texttt{Storm::KafkaSpoutConfig::toString()} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} \\
+    \bottomrule
+    \end{tabular}
+}
+\end{table*}
+
+\begin{table}[!htbp]
+\centering
+\tiny
+\caption{%
+Conflicts detected by tool. [1] represents false positives. Data extracted from~\citet{DASILVA2024112070}.
+In bold: traditional test generation tools and Code Llama 70B.
+In italics: better configurations of LLM-based test generation tools.
+}
+\label{tab:detected_conflicts}
+\resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}p{8cm}l@{}}
+    \toprule
+    \textbf{Test Generation Tool} & \textbf{Conflicts Detected} \\
+    \midrule
+
+    \textbf{Differential EvoSuite} & 6 \\
+
+    \textit{Llama4 16x17B (1-shot, temperature 0.0)} & 6 \\
+    \textit{Llama4 16x17B (1-shot, temperature 0.7)} & 6 \\
+    \textit{Qwen3 32B (1-shot, temperature 0.0)} & 6 \\
+    \textit{Qwen3 32B (1-shot, temperature 0.7)} & 6 \\
+
+    \textbf{EvoSuite} & 5 [1] \\
+
+    \textbf{Code Llama 70B (union of all experimental configurations)} & 5 \\
+    \textit{DeepSeek R1 32B (1-shot, temperature 0.7)} & 5 \\
+    \textit{DeepSeek R1 70B (1-shot, temperature 0.0)} & 5 \\
+    \textit{DeepSeek R1 70B (1-shot, temperature 0.7)} & 5 \\
+    \textit{Gemma3 27B (1-shot, temperature 0.7)} & 5 \\
+    \textit{Gemma3 4B (zero-shot, temperature 0.0)} & 5 \\
+    Llama4 16x17B (zero-shot, temperature 0.0) & 5 \\
+    Llama4 16x17B (zero-shot, temperature 0.7) & 5 \\
+    \textit{Qwen3 30B (1-shot, temperature 0.0)} & 5 \\
+    \textit{Qwen3 30B (1-shot, temperature 0.7)} & 5 \\
+    Qwen3 32B (zero-shot, temperature 0.7) & 5 \\
+
+    DeepSeek R1 32B (1-shot, temperature 0.0) & 4 \\
+    DeepSeek R1 32B (zero-shot, temperature 0.7) & 4 \\
+    \textit{Gemma3 12B (1-shot, temperature 0.0)} & 4 \\
+    \textit{Gemma3 12B (1-shot, temperature 0.7)} & 4 \\
+    Gemma3 27B (1-shot, temperature 0.0) & 4 \\
+    Gemma3 4B (1-shot, temperature 0.7) & 4 \\
+    Gemma3 4B (zero-shot, temperature 0.7) & 4 \\
+    Qwen3 30B (zero-shot, temperature 0.7) & 4 \\
+    Qwen3 32B (zero-shot, temperature 0.0) & 4 \\
+
+    \textbf{Code Llama 70B (zero-shot, temperature 0.0)} & 3 \\
+    DeepSeek R1 70B (zero-shot, temperature 0.0) & 3 \\
+    DeepSeek R1 70B (zero-shot, temperature 0.7) & 3 \\
+    Gemma3 12B (zero-shot, temperature 0.0) & 3 \\
+    Gemma3 12B (zero-shot, temperature 0.7) & 3 \\
+    Gemma3 27B (zero-shot, temperature 0.0) & 3 \\
+    Gemma3 4B (1-shot, temperature 0.0) & 3 \\
+    Qwen3 30B (zero-shot, temperature 0.0) & 3 \\
+
+    \textbf{Randoop} & 2 \\
+
+    \textbf{Randoop Clean} & 2 [1] \\
+
+    DeepSeek R1 32B (zero-shot, temperature 0.0) & 2 \\
+    Gemma3 27B (zero-shot, temperature 0.7) & 2 \\
+
+    DeepSeek R1 8B (1-shot, temperature 0.7) & 0 \\
+    DeepSeek R1 8B (zero-shot, temperature 0.7) & 0 \\
+    DeepSeek R1 8B (1-shot, temperature 0.0) & 0 \\
+    DeepSeek R1 8B (zero-shot, temperature 0.0) & 0 \\
+    \bottomrule
+    \end{tabular}
+}
+\end{table}
