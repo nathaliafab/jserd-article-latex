@@ -274,6 +274,12 @@ Furthermore, it was able to identify three novel conflicts not detected by other
 Analyzing Tables~\ref{tab:all_models_tests_quantitative}, \ref{tab:all_models_conflicts_matrix}, and \ref{tab:detected_conflicts} (Appendix~\ref{sec:appendix_tables}), it is evident that no single model dominates across all performance metrics.
 There is a significant trade-off between execution speed and detection capability: smaller models like Gemma 3 4B are extremely fast (approx. 4 seconds per output) but miss some conflicts, while larger models like DeepSeek R1 70B provide deeper reasoning (detecting unique edge cases) but require substantially more time (over 2 minutes per output) and computational resources.
 
+However, model size alone does not guarantee effectiveness.
+A notable exception is the DeepSeek R1 8B model, which generated very few tests and detected no conflicts across all configurations.
+This poor performance is attributed to a high frequency of timeouts during generation.
+The model's average execution time approached the 300-second timeout limit, indicating that most generation attempts exceeded this threshold.
+This suggests that the 8B parameter model, despite being designed for reasoning tasks, may have been too small to effectively handle the reasoning process required for this task, potentially getting lost in the iterative reasoning steps and failing to produce viable test outputs within the allotted time.
+
 When compared to traditional tools, a gap remains.
 Although tools like Differential EvoSuite may detect fewer semantic nuances, they are generally lightweight and do not require the massive GPU infrastructure essential for running the largest models.
 However, LLMs offer a distinct advantage in semantic breadth.
