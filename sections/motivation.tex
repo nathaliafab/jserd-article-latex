@@ -65,12 +65,12 @@ Despite the advances, limitations still exist, especially related to the coverag
 Traditional tools often do not capture these nuances, making the integration of LLMs an opportunity to explore new test generation strategies and discover which prompts and approaches are most effective to enhance semantic conflict detection.
 
 Thus, SMAT can benefit directly from recent advances in LLMs.
-\novo{When our previous work was carried out, the Code Llama 70B model was selected for integration into SMAT due to its strong performance in code-related tasks.}
+\novo{At first, Code Llama 70B model was selected for integration into SMAT due to its strong performance in code-related tasks.}
 The choice of Code Llama 70B was, thus, based on three main criteria: its specialization in code, being trained for programming tasks and understanding of languages like Java;
 its size of 70 billion parameters, which offers a balance between complex reasoning capacity and computational feasibility for local execution;
 and its availability as an open-source model, allowing reproducibility of experiments and total control over the execution environment, essential aspects for academic research.
 The incorporation of the tool into SMAT allowed evaluating, comparing, and improving methods for test generation and semantic conflict detection.
-\novo{In this work, we extend this integration by incorporating multiple LLMs, allowing us to evaluate and compare the performance of different models in generating tests for semantic conflict detection.
+\novo{In this work, we extend this integration by incorporating not only one model, but multiple LLMs, allowing us to evaluate and compare the performance of different models in generating tests for semantic conflict detection.
 The models selected for this study include:
 \begin{itemize}
     \item \textbf{DeepSeek R1 8B}: A distilled reasoning model based on the Qwen3 8B architecture (specifically the DeepSeek-R1-0528 checkpoint). It is designed to provide competitive reasoning capabilities in a lightweight parameter class, leveraging knowledge distilled from the larger 671B model~(\cite{Guo_2025}).

@@ -1,13 +1,13 @@
 \section{Related Work}
 \label{sec:related-work}
 
-This section presents a detailed analysis of related work, organized into tools for semantic conflict detection and resolution in merges, and approaches for automated test generation using LLMs.
+This section presents a detailed analysis of related work, organized into tools for semantic conflict detection and resolution in merges, approaches for automated test generation using LLMs \novo{and agentic techniques.}
 For each category, we discuss the methodologies employed, the results obtained, and the main differences regarding our proposal.
 
 \paragraph{Semantic Conflict Detection and Resolution}
 
 The problem of semantic conflicts in merges has been addressed from different perspectives in the literature.
-SafeMerge~\cite{safemerge}, used as a baseline in the work by~\cite{leuson2020}, applies compositional verification to detect semantic conflicts in merges.
+SafeMerge~(\cite{safemerge}), used as a baseline in the work by~\cite{leuson2020}, applies compositional verification to detect semantic conflicts in merges.
 Its approach is grounded on the construction of a parameterized program, in which changes introduced by different code versions (Left and Right) are encapsulated as edits in a common structure derived from the Base version.
 This parameterized program is then submitted to a relational verification that seeks to prove, by formal means, that the behavior of the code resulting from the merger is compatible with the expected behaviors of both modified versions.
 This technique allows capturing semantic conflicts not observable from simple textual analysis, promoting a deeper level of verification.
@@ -16,6 +16,10 @@ The computational complexity of relational verification, especially the construc
 Furthermore, when using the same heuristic criteria adopted by SMAT for conflict characterization, it is observed that SafeMerge's approach generates more false positives.
 Specifically, SafeMerge presents an imprecision rate of 3.8\%, while our LLM-based approach reached a rate of 0\% false positives, demonstrating greater precision in semantic conflict detection.
 For comparison, SMAT itself presents a rate of 3\%, which reinforces the advantage of our proposal in this aspect.
+\novo{
+It is worth noting that this zero false-positive rate remained consistent across all evaluated LLMs in our current study, reinforcing the robustness of the approach across different model architectures and parameter settings.
+This precision is particularly significant given that our approach detected 3 novel semantic conflicts not identified by any other SMAT tool: \texttt{getAllEventTypes()} (detected by all evaluated models), \texttt{getUrl()} (detected by DeepSeek R1 32B and 70B), and \texttt{BUILT\_IN\_INDEX\_SETTINGS} (detected by DeepSeek R1 70B and Qwen 3 models), demonstrating both high precision and improved recall.
+}
 
 The work by~\cite{zhang2022using} proposes the tool \emph{GMERGE}, which suggests automatic solutions for merge conflicts, including both textual and semantic conflicts.
 Like our approach, \emph{GMERGE} uses pre-trained LLMs and explores k-shot strategies in prompt creation.
@@ -33,11 +37,15 @@ Their approach aims to overcome the limitation of existing tools that are restri
 To this end, they adapt and evaluate SMAT to detect conflicts considering the interference caused by changes made in different methods and classes.
 The tool explores test creation using test generation tools already incorporated into SMAT --- EvoSuite, Randoop, and Randoop Clean ---, in addition to a customized version of EvoSuite called Focused EvoSuite.
 Focused EvoSuite was proposed to optimize test generation, focusing exclusively on altered methods, unlike the standard version of EvoSuite which considers criteria applicable to the entire class.
-It is important to note that the dataset used by~\cite{toni2024} is different from ours (\textit{mergedataset}).
-They used a sample of 613 synthetic merge scenarios created from the Defects4J benchmark~\cite{Defects4J}, representing a sample six times larger than previous studies.
+It is important to note that the dataset used by~\cite{toni2024} is different from ours (mergedataset).
+They used a sample of 613 synthetic merge scenarios created from the Defects4J benchmark~(\cite{Defects4J}), representing a sample six times larger than previous studies.
 All 613 scenarios in their sample presented at least one semantic conflict identified by the execution of the project's own tests.
 The results revealed the detection of 230 distinct semantic conflicts, which represents 37.5\% of the total sample.
-In comparison, our work used 79 scenarios, with 29 scenarios containing semantic conflicts, and the union of all Code Llama 70B runs detected a total of 5 conflicts, including a novel conflict.
+In comparison, our work used 79 scenarios, with 29 scenarios containing semantic conflicts.
+\novo{
+Across all evaluated LLMs and configurations, our approach detected a total of 10 distinct semantic conflicts, including 3 novel conflicts not identified by any previous SMAT tool.
+Notably, four individual configurations (Llama 4 16x17B and Qwen 3 32B, both with 1-shot prompts at temperatures 0.0 and 0.7) matched the performance of Differential EvoSuite (6 conflicts each), while a strategic ensemble of two lightweight models (Gemma 3 4B and Gemma 3 27B) detected 7 conflicts, surpassing all traditional tools.
+}
 Both approaches seek to improve SMAT's capability to detect semantic conflicts, but through distinct strategies: they improve the granularity of test generation with existing tools, while we explore the potential of LLMs to generate more effective tests.
 The results of~\cite{toni2024} and ours reinforce the potential of tools in conflict identification, and both studies emphasize the importance of adopting multiple automated test strategies and tools to detect this type of conflict.
 
@@ -57,7 +65,10 @@ The results showed a significant capability for interference detection, with an 
 Compared to previous works, the approach by~\cite{galileu} presented a better F1 Score and recall, but with significantly lower precision, generating 26 false positives.
 Despite this, the computational performance was notably better, with a median execution time of 17.8 seconds for the four analyses.
 In contrast to our approach, the work by~\cite{galileu} uses exclusively static analysis, while our methodology combines LLM-based test generation with dynamic analysis through the execution of these tests.
-This fundamental difference results in distinct trade-offs: while the static analysis by~\cite{galileu} offers significantly lower execution times (17.8 seconds versus our times ranging from 6 to 28 hours per configuration), our approach achieves superior precision, recording no false positives compared to the 26 false positives reported by them.
+This fundamental difference results in distinct trade-offs: while the static analysis by~\cite{galileu} offers significantly lower execution times (17.8 seconds),
+\novo{our approach achieves superior precision, recording no false positives compared to the 26 false positives reported by them.
+Regarding execution times, our current study demonstrates substantial improvements: while Code Llama 70B configurations ranged from 6 to 28 hours per configuration, newer lightweight models such as Gemma 3 4B complete test generation in approximately 1.5 hours for the entire dataset, making them competitive with traditional tools like Differential EvoSuite (1h 57min) in terms of execution speed.
+}
 
 \paragraph{Test Generation with LLMs}
 
@@ -68,6 +79,10 @@ Paradoxically, this limitation can become an advantage in the context of semanti
 Furthermore, \emph{TESTPILOT} prioritizes generating tests that do not fail, seeking to maximize coverage, while our focus is on detecting semantic conflicts in merge scenarios.
 We observed in our study that using different contexts in prompts led to the detection of distinct conflicts, suggesting that different combinations of prompt and model parameters allow exploring different types of faults and maximizing detection.
 While \emph{TESTPILOT} demonstrates that including documentation and usage examples improves effectiveness in test generation, our results indicate that, even without textual documentation, structural code information is sufficient to detect semantic conflicts in Java.
+\novo{
+Moreover, our study reveals that the 1-shot configuration (which provides one example in the prompt) was consistently more effective across nearly all evaluated models, with the top ten compilation rates all belonging to 1-shot configurations.
+This pattern held true for conflict detection as well: for almost all models, the best performance was achieved with 1-shot prompts.
+}
 
 \emph{ASTER}, in turn, is a tool for test generation in Java and Python, which explores different contexts and mocking techniques to increase the coverage of generated tests.
 Unlike our approach, which executes test generation in a single step for each scenario, \emph{ASTER} adopts an iterative process, refining tests until a desired coverage is reached.
@@ -87,16 +102,51 @@ In terms of contexts used, \emph{CITYWALK} employs extensive static analysis to 
 Furthermore, it retrieves code snippets and documentation as intent contexts, using a hybrid retrieval strategy (semantic for documentation and exact match for code).
 In contrast, our approach, focused on Java, uses information local to the class.
 Although our approach does not use RAG, we recognize the potential of this technique for future works, especially because contextual knowledge external to the class source code can be crucial for detecting semantic conflicts that may emerge from complex interactions between different system parts that are not obvious from the local context.
-Another differentiation point of the work is the use of diverse models in its analysis, including GPT-4o, CodeGeeX4, and DeepSeek-V2.5, while our proposal focuses exclusively on Code Llama 70B.
-It is worth noting that the module incorporated into SMAT in this work can be easily adapted to use other models, if necessary.
+\novo{
+One point of convergence between \emph{CITYWALK} and our approach is the exploration of different LLMs for test generation.
+They evaluate models such as GPT-4o, CodeGeeX4, and DeepSeek-V2.5.
+Similarly, our current study explores model diversity, but with a focus on open-source models accessible through Ollama: Code Llama 70B, DeepSeek R1 (8B, 32B and 70B), Gemma 3 (4B, 12B, and 27B), Qwen 3 (30B and 32B), and Llama 4 (16x17B).
+This choice prioritizes reproducibility and accessibility, enabling researchers to replicate experiments without proprietary API dependencies.
+Our results demonstrate that this diverse set of open-source models can not only detect semantic conflicts missed by traditional tools but also, when strategically combined, surpass the performance of individual configurations.
+}
 \emph{CITYWALK}'s results show that the tool generates fewer compilation errors and achieves higher coverage with fewer tests when compared to solutions that use models directly, reinforcing the potential of LLMs in test generation, when well associated with other processes.
 In particular, \emph{CITYWALK} outperformed GPT-4o by 42.05\% in compilation success rate and by 26.41\% in line coverage, with a significantly smaller quantity of generated tests.
-In comparison, our proposal has a much lower compilation rate (8.24\% on average in the \textit{mergedataset} and 31.46\% in the \textit{ASTER dataset}), while \emph{CITYWALK} reached an average compilation rate of 70.18\% on a C++ dataset.
-This can be attributed to the nature of the datasets used, but also to the difference between the approaches.
+\novo{
+In comparison, our approach shows varying compilation rates depending on the model and dataset used.
+For the mergedataset, compilation rates hit a maximum of 31.68\% (with Gemma 3 12B, 1-shot, temperature 0.0), while Code Llama 70B average is 8.24\%.
+For the simpler \textit{ASTER dataset}, Code Llama 70B achieved substantially higher rates (31.46\% on average), demonstrating that dataset complexity significantly impacts compilation success.
+While \emph{CITYWALK} reached an average compilation rate of 70.18\% on a C++ dataset, this difference can be attributed not only to the nature of the datasets used, but also to the approaches' distinct focus: \emph{CITYWALK} employs extensive RAG-based context augmentation specifically optimized for compilation success, while our approach prioritizes semantic conflict detection capability.
+}
 
 Finally,~\citet{hits} propose an approach for high-coverage test generation in complex Java methods.
 HITS solves the problem of LLMs performing poorly on complex methods by decomposing them into code ``slices'' and generating tests for each one through Chain-of-Thought (CoT) prompting, differing from our simpler prompting strategy.
 ``Slicing'' simplifies the LLM analysis scope, increasing the coverage of generated tests.
 HITS outperforms other LLM-based approaches and EvoSuite in terms of line and branch coverage.
 This approach is relevant to our proposal, as both investigate test generation with LLMs in complex methods and use EvoSuite as a reference, although with different focuses.
-Other distinctions lie in the model choice (gpt-turbo-3.5-0125 vs Code Llama 70B), in the analyzed parameters (HITS evaluates top-p and temperature; our approach, seed and temperature), and in the inclusion, by HITS, of a step for retrieving non-executable tests, absent in our methodology.
+\novo{
+Other distinctions lie in the model choice and parameters: HITS uses gpt-turbo-3.5-0125 and evaluates top-p and temperature, while our approach explores a diverse set of models (Code Llama 70B, DeepSeek R1, Gemma 3, Qwen 3, and Llama 4 in various sizes) and focuses on temperature, seed and prompt format variations (zero-shot vs 1-shot).
+Additionally, HITS includes a step for retrieving non-executable tests, absent in our methodology.
+}
+
+\novo{
+\paragraph{Agentic Approaches for Test Generation}
+
+\citet{chattester} proposed \emph{ChatTester}, a technique designed to mitigate the generation of uncompilable or incorrect tests by models like ChatGPT.
+Evaluating on the Defects4J dataset, they introduced an iterative feedback loop where compiler and execution errors are fed back to the model to refine the tests.
+More recently, \citet{chattestermut} extended this line of inquiry with \emph{ChatTesterMut}, a comparative benchmarking study evaluated on the SF110 dataset.
+Their work contrasts proprietary models (e.g., Gemini 1.5 Flash, GPT-4o) against small open-weights models (e.g., Gemma 2, DeepSeekCoder), focusing on test quality metrics such as mutation scores, code smells, and cyclomatic complexity.
+While \emph{ChatTesterMut} provides valuable insights into the individual capabilities of small models for general unit testing, our work differs fundamentally in scope, objective, and strategy.
+First, we shift the focus from generating tests for isolated stable classes to the dynamic context of software merges, processing tuples of four versions (Base, Left, Right, Merge).
+Second, our evaluation metric is not mutation coverage or code quality, but the specific ability to expose semantic conflicts --- defined as behavioral divergences that can be revealed through some heuristics in test execution results across the merge versions.
+Finally, while \emph{ChatTesterMut} benchmarks models individually to identify the best performers, our findings demonstrate that combined model configurations yield superior results in conflict detection.
+Instead, we propose a heterogeneous ensemble approach, leveraging the complementary strengths of models ranging from 4B to 70B parameters to uncover subtle integration issues that individual models miss.Specifically, our results show that no single model detects all semantic conflicts: the best individual configurations (Llama 4 16x17B and Qwen 3 32B) detected 6 conflicts each, matching Differential EvoSuite's performance.
+However, strategic ensembles can detect 7 conflicts (Gemma 3 4B + Gemma 3 27B) or even all 10 identified conflicts when combining four complementary configurations, demonstrating the value of model diversity over individual model optimization.
+
+Another notable agentic approach is presented by \citet{jain2025testforgefeedbackdrivenagentictest}.
+They introduced \emph{TestForge}, an agentic framework for feedback-driven test generation.
+Unlike standard zero-shot approaches, TestForge treats test generation as an iterative process, using execution feedback and coverage reports to refine tests for Python projects.
+While \emph{TestForge} focuses on an agentic loop to maximize correctness (pass rate) and coverage through iterative repairs using a single model backend, our work adopts a different strategy: instead of refining a single test suite iteratively, we exploit the diverse reasoning capabilities of different architectures to uncover semantic conflicts in Java.
+Furthermore, while \emph{TestForge} aims for tests that pass and cover code, our objective is to generate tests that expose behavioral divergences between merge versions (i.e., tests that pass in parents but fail in the merge), a specific challenge that requires capturing subtle semantic interferences rather than just achieving high coverage.
+Hence, while both works leverage LLMs for test generation, they address different problems with distinct methodologies.
+Our multi-model evaluation reveals that different architectures exhibit complementary detection capabilities: reasoning-oriented models like DeepSeek R1 70B detect unique complex conflicts (e.g., post-integration changes in URL handling), while faster models like Gemma 3 efficiently capture more common patterns, suggesting that the iterative refinement strategy of \emph{TestForge} could potentially be enhanced by incorporating model diversity rather than relying solely on execution feedback from a single model backend.
+}

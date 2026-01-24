@@ -34,6 +34,7 @@ This contradicts previous findings, since the zero-shot configuration with tempe
 In total, the LLM-based tool detected three additional conflicts compared to the original~(\cite{DASILVA2024112070, leuson2020}), with the same dataset.
 One of them was also detected by Code Llama 70B in our previous work, while the other two are new detections.
 Four model configurations detected the same amount of conflicts (6) than Differential EvoSuite, the best traditional tool used by SMAT, surpassing Code Llama 70B.
+
 When evaluating compilation rates of generated tests, Gemma 3 12B stood out with the highest compilation rate (31.68\% and 29.06\% for 1-shot with temperatures 0.0 and 0.7, respectively). Just like in the previous work, 1-shot configurations generally achieved higher compilation rates than zero-shot ones, indicating that the presence of an example in the prompt can assist in generating more syntactically correct tests.
 The fastest models are not necessarily those that detect the most conflicts, but, combinated, two configurations can detect more conflicts (7) than Differential EvoSuite alone, with a total execution time lower than that of the single best configurations.
 }
