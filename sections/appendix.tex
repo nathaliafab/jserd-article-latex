@@ -89,3 +89,74 @@ In bold: conflict not previously identified by SMAT tools.
     \end{tabular}
 }
 \end{table*}
+
+\begin{table}[!htbp]
+\centering
+\tiny
+\caption{%
+Conflicts detected by tool. [1] represents false positives. Data extracted from~\citet{DASILVA2024112070}.
+In bold: traditional test generation tools and Code Llama 70B.
+In italics: better configurations of LLM-based test generation tools.
+}
+\label{tab:detected_conflicts}
+\resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}p{8cm}l@{}}
+    \toprule
+    \textbf{Test Generation Tool} & \textbf{Conflicts Detected} \\
+    \midrule
+
+    \textbf{Differential EvoSuite} & 6 \\
+
+    \textit{Llama4 16x17B (1-shot, temperature 0.0)} & 6 \\
+    \textit{Llama4 16x17B (1-shot, temperature 0.7)} & 6 \\
+    \textit{Qwen3 32B (1-shot, temperature 0.0)} & 6 \\
+    \textit{Qwen3 32B (1-shot, temperature 0.7)} & 6 \\
+
+    \textbf{EvoSuite} & 5 [1] \\
+
+    \textbf{Code Llama 70B (union of all experimental configurations)} & 5 \\
+    \textit{DeepSeek R1 32B (1-shot, temperature 0.7)} & 5 \\
+    \textit{DeepSeek R1 70B (1-shot, temperature 0.0)} & 5 \\
+    \textit{DeepSeek R1 70B (1-shot, temperature 0.7)} & 5 \\
+    \textit{Gemma3 27B (1-shot, temperature 0.7)} & 5 \\
+    \textit{Gemma3 4B (zero-shot, temperature 0.0)} & 5 \\
+    Llama4 16x17B (zero-shot, temperature 0.0) & 5 \\
+    Llama4 16x17B (zero-shot, temperature 0.7) & 5 \\
+    \textit{Qwen3 30B (1-shot, temperature 0.0)} & 5 \\
+    \textit{Qwen3 30B (1-shot, temperature 0.7)} & 5 \\
+    Qwen3 32B (zero-shot, temperature 0.7) & 5 \\
+
+    DeepSeek R1 32B (1-shot, temperature 0.0) & 4 \\
+    DeepSeek R1 32B (zero-shot, temperature 0.7) & 4 \\
+    \textit{Gemma3 12B (1-shot, temperature 0.0)} & 4 \\
+    \textit{Gemma3 12B (1-shot, temperature 0.7)} & 4 \\
+    Gemma3 27B (1-shot, temperature 0.0) & 4 \\
+    Gemma3 4B (1-shot, temperature 0.7) & 4 \\
+    Gemma3 4B (zero-shot, temperature 0.7) & 4 \\
+    Qwen3 30B (zero-shot, temperature 0.7) & 4 \\
+    Qwen3 32B (zero-shot, temperature 0.0) & 4 \\
+
+    \textbf{Code Llama 70B (zero-shot, temperature 0.0)} & 3 \\
+    DeepSeek R1 70B (zero-shot, temperature 0.0) & 3 \\
+    DeepSeek R1 70B (zero-shot, temperature 0.7) & 3 \\
+    Gemma3 12B (zero-shot, temperature 0.0) & 3 \\
+    Gemma3 12B (zero-shot, temperature 0.7) & 3 \\
+    Gemma3 27B (zero-shot, temperature 0.0) & 3 \\
+    Gemma3 4B (1-shot, temperature 0.0) & 3 \\
+    Qwen3 30B (zero-shot, temperature 0.0) & 3 \\
+
+    \textbf{Randoop} & 2 \\
+
+    \textbf{Randoop Clean} & 2 [1] \\
+
+    DeepSeek R1 32B (zero-shot, temperature 0.0) & 2 \\
+    Gemma3 27B (zero-shot, temperature 0.7) & 2 \\
+
+    DeepSeek R1 8B (1-shot, temperature 0.7) & 0 \\
+    DeepSeek R1 8B (zero-shot, temperature 0.7) & 0 \\
+    DeepSeek R1 8B (1-shot, temperature 0.0) & 0 \\
+    DeepSeek R1 8B (zero-shot, temperature 0.0) & 0 \\
+    \bottomrule
+    \end{tabular}
+}
+\end{table}
