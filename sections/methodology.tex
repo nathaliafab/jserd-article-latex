@@ -34,7 +34,7 @@ This process is organized in sequential steps, as detailed below:
 \begin{enumerate}
     \item In addition to the elements cited in Section~\ref{subsec:smat_revision}, the SMAT input was modified to include, along with each element simultaneously altered by Left and Right in the target class, a textual summary of the changes made by each branch. In the case of the mergedataset, these summaries were already available and were manually created by humans, not by LLMs. Thus, to apply this approach to other datasets, it will be necessary to manually produce the summaries of the changes. This change was made to evaluate whether including this information assists the LLM in generating tests capable of detecting conflicts.
     As illustrated in Figure~\ref{fig:smat-architecture}, step (1) shows the input information that is initially used for the generation of prompts: the target classes (\texttt{Class Text}) and their respective target methods, which are the elements altered by Left and Right that will be tested (\texttt{cleanText()}).
-    \item As highlighted in step (2), for each of the target methods informed in the input, we use the parsing library Tree-sitter~\cite{treesitter} to build the AST (\textit{Abstract Syntax Tree}) of the source code, which allows structuring the code to collect information for the generation of prompts.
+    \item As highlighted in step (2), for each of the target methods informed in the input, we use the parsing library Tree-sitter~(\cite{treesitter}) to build the AST (\textit{Abstract Syntax Tree}) of the source code, which allows structuring the code to collect information for the generation of prompts.
     From this AST, we extract class fields, constructors, and the method body, in addition to \texttt{import} statements, which are appended to the tests at the end of the iteration to ensure their compilation.
     Due to the nature of Tree-sitter, with few modifications, this library can be used to generate ASTs for any programming language, which makes the proposed tool adaptable to contexts other than Java.
 \end{enumerate}
@@ -129,7 +129,7 @@ All prompts used for each project tested in the experiments are available in the
 
 \paragraph{Model Invocation}
 
-These prompts are sent, via the REST API of Ollama --- an open-source platform for local execution of LLMs ---, to
+These prompts are sent, via the REST API of Ollama (an open-source platform for local execution of LLMs), to
 \novo{the different models available through this framework, such as DeepSeek R1, Gemma 3, Qwen 3, and Llama 4.
 The models can return multiple responses for each prompt, allowing the generation of diverse test cases for the same target method.
 For this study, we configured the tool to generate only one response per prompt, per target method in each branch (Left and Right).}
@@ -161,7 +161,7 @@ This approach also facilitates the organization of experiments and the subsequen
 
 \begin{table}[ht]
     \centering
-    \caption{Scenarios discarded from the \textit{mergedataset} due to the absence of files in the \textit{master} branch of the repository.}
+    \caption{Scenarios discarded from the mergedataset due to the absence of files in the \textit{master} branch of the repository.}
     \label{tab:cenarios_descartados}
     \resizebox{\columnwidth}{!}{%
         \begin{tabular}{lll}
@@ -179,9 +179,9 @@ This approach also facilitates the organization of experiments and the subsequen
     }
 \end{table}
 
-A priori, we used the \textit{mergedataset} as a basis, as described by~\cite{DASILVA2024112070}, which originally contains 85 scenarios.
+A priori, we used the mergedataset as a basis, as described by~\cite{DASILVA2024112070}, which originally contains 85 scenarios.
 However, our final dataset was reduced to 79 scenarios, as 6 of them were discarded due to the absence of files in the \textit{master} branch of the repository, as detailed in Table~\ref{tab:cenarios_descartados}.
-This subset of the \textit{mergedataset} is composed of 29 open-source Java projects, covering diverse software areas, and includes 29 scenarios with semantic conflicts and 50 without conflicts.
+This subset of the mergedataset is composed of 29 open-source Java projects, covering diverse software areas, and includes 29 scenarios with semantic conflicts and 50 without conflicts.
 
 To complement the analysis, we also selected a second dataset, composed of two systems considered ``toy'' due to their lower complexity.
 These projects, simpler and more didactic, were extracted from the dataset used in the work of~\cite{aster}.
@@ -190,12 +190,12 @@ We will refer to these projects as the \textit{ASTER dataset}:
 
 \begin{itemize}
     \item \textbf{Eclipse Cargo Tracker}: an open-source cargo tracking application, built with Jakarta EE and structured based on Domain-Driven Design principles.
-    The application simulates common flows of enterprise systems, such as logistics monitoring, routing, and event handling~\cite{cargotracker}.
+    The application simulates common flows of enterprise systems, such as logistics monitoring, routing, and event handling~(\cite{cargotracker}).
     \item \textbf{DayTrader 8}: a stock trading system benchmark developed with Java EE 8. The application implements typical features of financial systems, such as user login, account inquiry, and execution of buy and sell orders.
-    Due to its compact nature, it is widely used as a reference for functional and performance testing in Java EE application servers~\cite{daytrader}.
+    Due to its compact nature, it is widely used as a reference for functional and performance testing in Java EE application servers~(\cite{daytrader}).
 \end{itemize}
 
-These two were selected because they simulate systems with behavior close to that of real applications, albeit with lower structural and code complexity compared to the projects in the \textit{mergedataset}.
+These two were selected because they simulate systems with behavior close to that of real applications, albeit with lower structural and code complexity compared to the projects in the mergedataset.
 The other projects present in the original dataset of~\cite{aster} were discarded for two main reasons.
 Some of them (Commons CLI, Codec, Compress, and JXPath), which are Apache Commons APIs, were considered too simple and possibly used in the model's training, which could bias the results;
 in turn, PetClinic was not included due to Java version incompatibility with SMAT.
@@ -235,8 +235,8 @@ Two approaches were evaluated: \textit{zero-shot}, where the model receives only
 \paragraph{Experiment 1: Semantic Conflict Detection}
 
 Using the mergedataset (79 scenarios), we evaluated the effectiveness in detecting semantic conflicts (RQ1, RQ2 and RQ3).
-\novo{We executed 36 distinct configurations, combining both temperature values (0.0 and 0.7) and the two prompt formats (zero-shot and 1-shot) across 9 different models.
-For Code Llama 70B, we used two different seed values (42 and 123), resulting in a total of 8 configurations for this model.
+\novo{We executed 36 distinct configurations, combining both temperature values (0.0 and 0.7) and two prompt formats (zero-shot and 1-shot) across 9 different models.
+For Code Llama 70B, we used two different seed values (42 and 123) for each temperature and prompt format combination, resulting in a total of 8 configurations for this model.
 }
 Each configuration applies 8 distinct prompts for each target method in each branch.
 
