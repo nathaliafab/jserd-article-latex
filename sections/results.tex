@@ -6,10 +6,10 @@ The section is structured around the research questions, starting with a quantit
 
 \subsection{Quantitative Analysis of Test Generation}
 
-\begin{table}[ht]
+\begin{table}[!t]
     \centering
     \caption{%
-    Test generation results with Code Llama 70B for different configurations (1S = 1-shot, ZS = zero-shot).
+    Test generation results with Code Llama 70B for different configurations.
     Values are averages of two independent runs (seeds 42 and 123).
     {*} indicates conflict not previously identified by SMAT tools.
     }
@@ -18,7 +18,7 @@ The section is structured around the research questions, starting with a quantit
         \begin{tabular}{@{}lccccc@{}}\toprule
         \textbf{Metric} & \multicolumn{2}{c}{\textbf{Temperature 0}} & \phantom{ab} & \multicolumn{2}{c}{\textbf{Temperature 0.7}} \\
         \cmidrule{2-3} \cmidrule{5-6}
-        & \textbf{1S} & \textbf{ZS} & & \textbf{1S} & \textbf{ZS} \\
+        & \textbf{1-shot} & \textbf{zero-shot} & & \textbf{1-shot} & \textbf{zero-shot} \\
         \midrule
         Average generated tests & 10404 & 8592 & & 1383 & 2358 \\
         Average compiled tests & 1253 & 586 & & 124 & 121 \\
@@ -31,33 +31,90 @@ The section is structured around the research questions, starting with a quantit
     }
 \end{table}
 
+
+\begin{table*}[!t] 
+\centering
+\renewcommand{\arraystretch}{1.2}
+\caption{
+Quantitative performance metrics for all evaluated models, sorted by mean execution time.
+In bold: the ten best compilation rates.
+}
+\label{tab:all_models_tests_quantitative}
+\resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Model & Mean Execution Time per Output & Detected Conflicts & Generated Tests & Compiled Tests & Compilation Rate \\
+        \midrule
+        \textbf{Gemma 3 4B (1-shot, temperature 0.0)} & 4.34 & 3 & 2809 & 475 & \textbf{16.91} \\
+        \textbf{Gemma 3 4B (1-shot, temperature 0.7)} & 6.41 & 4 & 2617 & 412 & \textbf{15.74} \\
+        \textbf{Gemma 3 12B (1-shot, temperature 0.7)} & 10.81 & 4 & 5348 & 1554 & \textbf{29.06} \\
+        \textbf{Gemma 3 12B (1-shot, temperature 0.0)} & 13.36 & 4 & 5997 & 1900 & \textbf{31.68} \\
+        Gemma 3 4B (zero-shot, temperature 0.7) & 13.38 & 4 & 4256 & 397 & 9.33 \\
+        \textbf{Gemma 3 27B (1-shot, temperature 0.7)} & 19.74 & 5 & 3571 & 606 & \textbf{16.97} \\
+        Gemma 3 12B (zero-shot, temperature 0.7) & 21.76 & 3 & 4617 & 494 & 10.70 \\
+        \textbf{Gemma 3 27B (1-shot, temperature 0.0)} & 21.83 & 4 & 3974 & 797 & \textbf{20.06} \\
+        Gemma 3 27B (zero-shot, temperature 0.7) & 32.90 & 2 & 2232 & 250 & 11.20 \\
+        Gemma 3 4B (zero-shot, temperature 0.0) & 33.16 & 5 & 4366 & 482 & 11.04 \\
+        Gemma 3 12B (zero-shot, temperature 0.0) & 38.48 & 3 & 4996 & 625 & 12.51 \\
+        DeepSeek R1 32B (1-shot, temperature 0.7) & 40.34 & 5 & 4260 & 355 & 8.33 \\
+        DeepSeek R1 32B (1-shot, temperature 0.0) & 40.92 & 4 & 4623 & 450 & 9.73 \\
+        Gemma 3 27B (zero-shot, temperature 0.0) & 44.11 & 3 & 2293 & 242 & 10.55 \\
+        DeepSeek R1 32B (zero-shot, temperature 0.7) & 45.42 & 4 & 5147 & 259 & 5.03 \\
+        \textbf{Qwen 3 30B (1-shot, temperature 0.0)} & 46.60 & 5 & 2847 & 463 & \textbf{16.26} \\
+        Qwen 3 30B (1-shot, temperature 0.7) & 48.30 & 5 & 2851 & 395 & 13.85 \\
+        \textbf{Llama 4 16x17b (1-shot, temperature 0.0)} & 51.19 & 6 & 5791 & 1188 & \textbf{20.51} \\
+        DeepSeek R1 32B (zero-shot, temperature 0.0) & 51.66 & 2 & 5642 & 387 & 6.86 \\
+        \textbf{Llama 4 16x17b (1-shot, temperature 0.7)} & 54.21 & 6 & 5289 & 864 & \textbf{16.34} \\
+        Qwen 3 30B (zero-shot, temperature 0.7) & 62.01 & 4 & 4351 & 540 & 12.41 \\
+        Qwen 3 30B (zero-shot, temperature 0.0) & 72.68 & 3 & 4463 & 598 & 13.40 \\
+        Llama 4 16x17b (zero-shot, temperature 0.7) & 83.81 & 5 & 8054 & 948 & 11.77 \\
+        Llama 4 16x17b (zero-shot, temperature 0.0) & 86.57 & 5 & 8721 & 1242 & 14.24 \\
+        Qwen 3 32B (1-shot, temperature 0.7) & 107.37 & 6 & 4008 & 488 & 12.18 \\
+        Qwen 3 32B (1-shot, temperature 0.0) & 112.13 & 6 & 4155 & 538 & 12.95 \\
+        \textbf{DeepSeek R1 70B (1-shot, temperature 0.0)} & 141.82 & 5 & 6343 & 1044 & \textbf{16.46} \\
+        DeepSeek R1 70B (1-shot, temperature 0.7) & 150.85 & 5 & 5755 & 841 & 14.61 \\
+        DeepSeek R1 70B (zero-shot, temperature 0.0) & 151.41 & 3 & 6913 & 816 & 11.80 \\
+        Qwen 3 32B (zero-shot, temperature 0.7) & 158.40 & 5 & 5608 & 430 & 7.67 \\
+        Qwen 3 32B (zero-shot, temperature 0.0) & 159.41 & 4 & 5589 & 441 & 7.89 \\
+        DeepSeek R1 70B (zero-shot, temperature 0.7) & 161.82 & 3 & 6205 & 656 & 10.57 \\
+        DeepSeek R1 8B (1-shot, temperature 0.7) & 219.30 & 0 & 64 & 1 & 1.56 \\
+        DeepSeek R1 8B (zero-shot, temperature 0.7) & 270.01 & 0 & 26 & 0 & 0.00 \\
+        DeepSeek R1 8B (1-shot, temperature 0.0) & 281.70 & 0 & 6 & 0 & 0.00 \\
+        DeepSeek R1 8B (zero-shot, temperature 0.0) & 299.45 & 0 & 0 & 0 & 0.00 \\
+        \bottomrule
+    \end{tabular}
+}
+\end{table*}
+
+
 Table~\ref{tab:resultados_code_llama} presents the results of test generation and conflict detection using the tool based on Ollama with the model Code Llama 70B, considering the different temperature and prompt format configurations.
 To construct the table, two independent runs were performed for each format and temperature, each with 8 prompts.
 Each run was performed with a different seed, and then the results were aggregated to obtain the presented averages, while the quantity of detected conflicts was considered as the union of conflicts identified in both runs.
-We can observe that temperature 0.0 resulted in significantly higher test generation, with an average of 10404 tests in the 1-shot (1S) configuration and 8592 in the zero-shot (ZS) configuration.
-In contrast, temperature 0.7 generated a considerably smaller amount of tests, with averages of 1383 and 2358 tests for the 1S and ZS configurations, respectively.
+We can observe that temperature 0.0 resulted in significantly higher test generation, with an average of 10404 tests in the 1-shot configuration and 8592 in the zero-shot configuration.
+In contrast, temperature 0.7 generated a considerably smaller amount of tests, with averages of 1383 and 2358 tests for the 1-shot and zero-shot configurations, respectively.
 A hypothesis for this behavior is that lower temperatures make the model more deterministic, favoring pattern repetition and, consequently, increasing the volume of generated tests.
 On the other hand, higher temperatures stimulate greater diversity in responses but tend to reduce the total amount of produced examples, since the model explores less predictable and, often, shorter paths.
 This effect highlights how the choice of temperature can directly impact both the volume and variety of tests obtained in each configuration.
 
-The compilation rate was also higher with temperature 0.0, peaking at 12.04\% in the 1S configuration.
+The compilation rate was also higher with temperature 0.0, peaking at 12.04\% in the 1-shot configuration.
 As the lower temperature favors pattern repetition, it is possible that the generated tests are more consistent and, therefore, more prone to compiling successfully.
-Although the ZS configuration generated a large volume of tests, its compilation rate was lower (6.82\%), indicating that the absence of examples in the prompt may have hindered the generation of syntactically correct tests.
+Although the zero-shot configuration generated a large volume of tests, its compilation rate was lower (6.82\%), indicating that the absence of examples in the prompt may have hindered the generation of syntactically correct tests.
 
-With temperature 0.7, the compilation rates were 8.97\% (1S) and 5.13\% (ZS).
+With temperature 0.7, the compilation rates were 8.97\% (1-shot) and 5.13\% (zero-shot).
 Notably, all four experimental configurations were able to detect semantic conflicts, with each identifying at least the conflict previously not detected by other SMAT tools.
 In particular, the zero-shot configuration with temperature 0.0 identified three conflicts in a single run, while each seed of the 1-shot configuration with temperature 0.7 detected two, one of them being common to both seeds.
 Therefore, the zero-shot configuration with temperature 0.0 stood out for detecting the highest number of semantic conflicts in a single run.
 
 \novo{
-Comprehensive results for the other evaluated models --- including test generation and conflict detection across different temperature and prompt configurations --- are detailed in Table~\ref{tab:all_models_tests_quantitative} (Appendix~\ref{sec:appendix_tables}).
-To construct the table, one run was performed with a fixated seed value (123) for each format and temperature, each with 8 prompts.
-We can observe that the top ten configurations (marked in bold) in compilation rate are 1-shot configurations, with Gemma 3 12B standing out with the highest compilation rates (31.68\% and 29.06\% for temperatures 0.0 and 0.7, respectively).
-This corroborates the trend observed with Code Llama 70B, where the presence of an example in the prompt seems to assist in generating more syntactically correct tests.
+Comprehensive results for the other evaluated models, including test generation and conflict detection across different temperature and prompt configurations, are detailed in Table~\ref{tab:all_models_tests_quantitative}.
+To construct the table, one run was performed with a fixed seed value (123) for each format and temperature, each with 8 prompts.
+We can observe that the top ten configurations (highlighted in bold) in compilation rate are 1-shot configurations, with Gemma 3 12B standing out with the highest compilation rates (31.68\% and 29.06\% for temperatures 0.0 and 0.7, respectively).
+Such an observation corroborates the trend observed with Code Llama 70B, where the presence of an example in the prompt seems to assist in generating more syntactically correct tests.
 Also, all zero-shot configurations have lower compilation rates than their respective 1-shot counterparts, even with some models generating a higher volume of tests in the zero-shot format.
 
-The temperature effect observed with Code Llama 70B is also consistent across other models.
-Lower temperatures (0.0) generally lead to higher test generation volumes and compilation rates compared to higher temperatures (0.7).
+This consistency extends to the decoding parameters.
+Similar to the baseline results, the temperature effect observed with Code Llama 70B is replicated across the other models:
+lower temperatures (0.0) generally lead to higher test generation volumes and compilation rates compared to higher temperatures (0.7).
 }
 
 These results indicate that the choice of temperature directly impacts both the quantity and quality of the generated tests.
@@ -66,10 +123,10 @@ Furthermore, the \textit{prompt} strategy also influences the syntactic quality 
 
 \subsection{RQ1: Does any configuration enable the generation of more effective tests for detecting semantic conflicts?}
 
-\begin{table*}[!htbp]
+\begin{table*}[!t]
 \centering
 \caption{%
-Semantic conflicts detected by Code Llama 70B by configuration (1S = 1-shot, ZS = zero-shot).
+Semantic conflicts detected by Code Llama 70B by configuration.
 Values in parentheses: (temperature, seed). \cmark indicates detected conflict. In bold: conflict not previously identified by SMAT tools.
 }
 \label{tab:codellama_conflicts_matrix}
@@ -77,14 +134,14 @@ Values in parentheses: (temperature, seed). \cmark indicates detected conflict. 
     \begin{tabular}{@{}lcccccccc@{}}
     \toprule
     \textbf{Conflict (Project::Class::Element)} &
-    \rotatebox{90}{ZS (0, 42)} &
-    \rotatebox{90}{ZS (0, 123)} &
-    \rotatebox{90}{ZS (0.7, 42)} &
-    \rotatebox{90}{ZS (0.7, 123)} &
-    \rotatebox{90}{1S (0, 42)} &
-    \rotatebox{90}{1S (0, 123)} &
-    \rotatebox{90}{1S (0.7, 42)} &
-    \rotatebox{90}{1S (0.7, 123)} \\
+    \rotatebox{90}{zero-shot (0, 42)} &
+    \rotatebox{90}{zero-shot (0, 123)} &
+    \rotatebox{90}{zero-shot (0.7, 42)} &
+    \rotatebox{90}{zero-shot (0.7, 123)} &
+    \rotatebox{90}{1-shot (0, 42)} &
+    \rotatebox{90}{1-shot (0, 123)} &
+    \rotatebox{90}{1-shot (0.7, 42)} &
+    \rotatebox{90}{1-shot (0.7, 123)} \\
     \midrule
     \texttt{antlr4::Python2Target::python2Keywords}            & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
     \texttt{antlr4::Python3Target::python3Keywords}            & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
@@ -188,7 +245,7 @@ public void test03() throws MalformedURLException {
 }
 \end{lstlisting}
 
-\begin{table}[!htbp]
+\begin{table}[!t]
 \centering
 \caption{%
 Semantic conflicts detected by prompt context using Code Llama 70B.
@@ -345,7 +402,7 @@ This suggests that the complexity of the code in the dataset directly influences
 \label{sec:execution_time}
 
 \novo{
-\begin{table}[!htbp]
+\begin{table}[!t]
 \centering
 \caption{
 Estimated total generation times for the merge dataset.

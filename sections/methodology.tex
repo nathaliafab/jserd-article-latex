@@ -18,7 +18,7 @@ The new tool expands the existing Test Generation, adding a pipeline that perfor
 
 \paragraph{Integration Overview.}
 
-\begin{figure*}[ht]
+\begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{images/smat-architecture.png}
     \caption{Architecture of the tool based on Ollama integrated into SMAT.}
@@ -136,7 +136,7 @@ For this study, we configured the tool to generate only one response per prompt,
 
 \paragraph{Output Processing.}
 
-\begin{figure*}[ht]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=0.8\textwidth]{images/smat-architecture2.png}
 \caption{Output processing of the tool based on Code Llama 70B.}
@@ -159,7 +159,7 @@ This approach also facilitates the organization of experiments and the subsequen
 
 \subsection{Datasets}
 
-\begin{table}[ht]
+\begin{table}[!t]
     \centering
     \caption{Scenarios discarded from the mergedataset due to the absence of files in the \textit{master} branch of the repository.}
     \label{tab:cenarios_descartados}
@@ -226,11 +226,12 @@ The random seed was fixed for all models to ensure reproducibility, except for C
 }
 
 The \textbf{temperature} is a parameter that controls the degree of randomness of the model's responses.
-Lower values (such as 0.0) tend to produce more deterministic and conservative outputs, while higher values (such as 0.7) stimulate greater diversity and creativity in the responses, potentially generating more varied tests.
+Lower values (such as 0.0) tend to produce more deterministic and conservative outputs, while higher values (such as 0.7) stimulate greater diversity and creativity in the responses, potentially generating more varied tests~(\cite{holtzman2020curiouscaseneuraltext}).
 
 The \textbf{seed} parameter defines the initial state of the model's random number generator.
 \novo{
-By fixating the seed, we can achieve similar outputs across different executions, which is essential for reproducibility in experiments.
+By fixing the seed, we can achieve similar outputs across different executions, which is essential for reproducibility.
+This control is critical, as previous studies show that distinct seeds can lead to substantially different outcomes even with identical hyperparameters~(\cite{dodge2020finetuningpretrainedlanguagemodels}).
 }
 By using different values, it is possible to evaluate the stability of results and identify possible variations arising from the non-deterministic nature of LLMs.
 
@@ -258,4 +259,6 @@ Additionally, we manually verified the tests that identified semantic conflicts 
 All prompts used are available in the online appendix of this work~(\cite{online-appendix}).
 \novo{
 The experiments with the newer models were conducted on a machine running Ubuntu, equipped with 256GB of RAM, an Intel Xeon Silver 4316 processor (80 cores), and a NVIDIA L40S 46GB GPU, while the experiments with Code Llama 70B were performed on a machine with 251GB of RAM, an Intel Xeon Silver 4316 processor (40 cores), and two NVIDIA A100 80GB PCIe GPUs.
+
+It is worth noting that these hardware differences can affect only the inference speed, preserving comparability of the semantic conflict detection results.
 }

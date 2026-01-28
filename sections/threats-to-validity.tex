@@ -10,10 +10,11 @@ Since the evaluated models (Gemma 3, DeepSeek R1, Llama 4, Qwen 3) are trained o
 
 While this extension mitigates the bias of evaluating a single architecture by including models of varying sizes (4B to 70B) and families, the selection is not exhaustive and excludes proprietary models (e.g., GPT-4), which limits the assessment of the full state-of-the-art.
 
-Furthermore, the comparison of execution times requires caution.
-As the experiments were conducted across heterogeneous hardware environments, the reported times reflect not only the models' intrinsic complexity but also the disparities in computational resources (e.g., GPU capabilities).
-Additionally, variations in inference engines and quantization implementations introduce further variability.
-Consequently, the execution time metrics should be interpreted as indicative orders of magnitude rather than strict benchmarks.
+Furthermore, the impact of hardware heterogeneity on the results must be addressed.
+As the experiments were conducted across different environments (e.g., varying GPU capabilities between the Code Llama 70B baseline and newer models), the reported execution times reflect both intrinsic model complexity and resource disparities.
+However, it is crucial to note that while these hardware differences impact efficiency metrics (inference time), they do not introduce noise regarding the effectiveness of semantic conflict detection.
+The semantic content of the generated tests is determined by the model weights and parameters, ensuring that the conflict detection capabilities remain comparable regardless of the underlying infrastructure.
+Consequently, execution time metrics should be interpreted as indicative orders of magnitude rather than strict benchmarks.
 
 \textbf{Construct Validity.}
 The evaluation metrics focused primarily on compilation rates and the quantitative detection of semantic conflicts.
