@@ -125,6 +125,7 @@ Furthermore, the \textit{prompt} strategy also influences the syntactic quality 
 
 \begin{table*}[!t]
 \centering
+\tiny
 \caption{%
 Semantic conflicts detected by Code Llama 70B by configuration.
 Values in parentheses: (temperature, seed). \cmark indicates detected conflict. In bold: conflict not previously identified by SMAT tools.
@@ -153,11 +154,11 @@ Values in parentheses: (temperature, seed). \cmark indicates detected conflict. 
 }
 \end{table*}
 
-Table~\ref{tab:codellama_conflicts_matrix} offers a detailed view of the conflict detection capability, highlighting the complementarity between experimental configurations.
+Table~\ref{tab:codellama_conflicts_matrix} offers a detailed view of the conflict detection capability, highlighting the distinct detection coverage provided by the experimental configurations.
 No configuration in isolation was able to detect all conflicts.
 
 The \texttt{getAllEventTypes()} conflict was the only one identified in all eight experimental runs, in addition to being the only one not previously detected by any of the other tools integrated into SMAT.
-In this merge scenario, both the Left branch and the Right branch added distinct elements to the same list, resulting in different final sizes for the collection: the Left branch produces a list with 23 elements, while the Right branch generates only 21.
+In this merge scenario, both the Left and Right branches added distinct elements to the same list, resulting in different final sizes for the collection: the Left branch produces a list with 23 elements, while the Right branch generates only 21.
 
 A possible explanation for the fact that tools like EvoSuite did not detect this conflict involves limitations imposed by the experimental parameters adopted in previous works, such as the seeds used, the execution time limit (timeout of 300 seconds per scenario), and the fitness function employed to guide test generation.
 These factors may restrict the exploration of the search space or hinder the generation of specific assertions for this type of divergence.
@@ -182,7 +183,6 @@ The \texttt{asProperties()} conflict occurred exclusively in the 1-shot configur
 We observed a clear specialization.
 The runs in \textbf{zero-shot with temperature 0.0} were the only ones capable of identifying the two conflicts in the \texttt{antlr4} project.
 On the other hand, the conflicts in the \texttt{spring-boot} project were detected exclusively by the runs in \textbf{1-shot with temperature 0.7}.
-
 This result suggests that the variation in temperature and prompt strategy allows exploring different types of faults, indicating that an approach combining multiple configurations is more effective to maximize conflict detection.
 
 However, it is important to highlight that this strategy is computationally more expensive.
@@ -191,9 +191,9 @@ Thus, using more than one configuration to detect conflicts may be unfeasible in
 More on execution times in Section~\ref{sec:execution_time}.
 
 \novo{
-As shown in Table~\ref{tab:all_models_conflicts_matrix} (Appendix~\ref{sec:appendix_tables}), the complementarity between configurations is also evident in the results of other evaluated models.
+As shown in Table~\ref{tab:all_models_conflicts_matrix} (Appendix~\ref{sec:appendix_tables}), the diversity in detection coverage across configurations is also evident in the results of other evaluated models.
 In total, 10 semantic conflicts were detected across all models and configurations, with no single configuration identifying all conflicts.
-Considering configurations in isolation, the best performance was limited to 6 detected conflicts (achieved by Llama 4 and Qwen 3 32B).
+Considering configurations in isolation, the best performance was limited to 6 detected conflicts, achieved by Llama 4 and Qwen 3 32B.
 
 The \texttt{getAllEventTypes()} conflict was also detected by all models and almost all configurations, except for the Gemma 3 27 B in the zero-shot configuration with temperature 0.7.
 Other two conflicts not previously identified by SMAT tools were detected by multiple models: \texttt{getUrl()} in \texttt{spring-boot} and \texttt{BUILT\_IN\_INDEX\_SETTINGS} in \texttt{elasticsearch}.
@@ -307,7 +307,7 @@ For almost all models, the best performance was achieved with the 1-shot configu
 On the other hand, temperature demonstrated less influence on performance, since the best results often occurred with both temperature settings across different models.
 
 The main highlight is the detection of \textbf{three novel conflicts}, which were not identified by any other tool, not even by Differential EvoSuite, which detected the highest number of conflicts --- 6, with 4 of them common to those detected by our approach.
-This complementarity suggests that the different test generation strategies explore distinct aspects of the code, indicating that a hybrid approach combining the tools could maximize semantic conflict detection.
+This divergence in detected conflicts suggests that the different test generation strategies explore distinct aspects of the code, indicating that a hybrid approach combining the tools could maximize semantic conflict detection.
 
 Furthermore, the best individual Code Llama 70B configuration was able to find 3 conflicts, surpassing established tools like Randoop and Randoop Clean, which detected only 2 conflicts each.
 The approximate times for the execution of these configurations were about 1 day for the zero-shot configuration with temperature 0.0 (approximately 23 hours for each of the two seeds) and more than 5 days for the union of all experimental configurations (about 132 hours).
