@@ -71,7 +71,12 @@ its size of 70 billion parameters, which offers a balance between complex reason
 and its availability as an open-source model, allowing reproducibility of experiments and total control over the execution environment, essential aspects for academic research.
 The incorporation of the tool into SMAT allowed evaluating, comparing, and improving methods for test generation and semantic conflict detection.
 \novo{In this work, we extend this integration by incorporating not only one model, but multiple LLMs, allowing us to evaluate and compare the performance of different models in generating tests for semantic conflict detection.
-The models selected for this study include:
+
+\subsection{Selected Large Language Models}
+
+In this subsection, we present the selected LLMs for integration into SMAT to enhance its test generation capabilities.
+The selected models are as follows:
+
 \begin{itemize}
     \item \textbf{DeepSeek R1 8B}: A distilled reasoning model based on the Qwen3 8B architecture (specifically the DeepSeek-R1-0528 checkpoint). It is designed to provide competitive reasoning capabilities in a lightweight parameter class, leveraging knowledge distilled from the larger 671B model~(\cite{Guo_2025}).
     \item \textbf{DeepSeek R1 32B}: A distilled reasoning model built upon the Qwen 2.5 32B base. It balances computational efficiency with high-performance inference, outperforming smaller optimized models in mathematical and coding benchmarks~(\cite{Guo_2025}).
@@ -83,5 +88,10 @@ The models selected for this study include:
     \item \textbf{Qwen3 30B}: A Mixture-of-Experts (MoE) model with 30 billion total parameters but only 3 billion activated per token, designed to optimize inference efficiency while maintaining high performance. It leverages strong-to-weak distillation to achieve reasoning capabilities comparable to dense 32B models with significantly lower computational costs~(\cite{yang2025qwen3technicalreport}).
     \item \textbf{Qwen3 32B}: The flagship dense model of the series, establishing state-of-the-art reasoning performance for its size by outperforming previous models like QwQ-32B and competing with OpenAI-o3-mini. It delivers performance comparable to the previous generation's 72B model across general, math, and coding benchmarks~(\cite{yang2025qwen3technicalreport}).
 \end{itemize}
-These models were chosen based on their availability through the Ollama framework, their varying sizes and architectures, and their reported capabilities in code generation tasks.
+
+These models were selected based on three key criteria essential for our study: availability, architectural diversity, and proven capabilities.
+First, regarding availability and efficiency, all selected models are deployable via the Ollama framework, ensuring the reproducibility of our local execution environment.
+Second, to ensure architectural diversity, we included varied architectures --- ranging from distilled reasoning models (DeepSeek R1) and Mixture-of-Experts (Qwen3 30B) to standard dense models (Qwen3 32B) and multimodal experts (Llama 4, Gemma 3) --- to investigate how different structural approaches impact test generation for semantic conflict detection.
+Finally, and most crucially, the selection prioritized models with proven coding and reasoning capabilities, as identifying semantic conflicts requires reasoning about program states and logic rather than simple syntactic completion.
+By evaluating these high-performing models, we aim to determine if their advanced reasoning capabilities translate into improved effectiveness in generating tests that can uncover semantic conflicts during code integration.
 }
