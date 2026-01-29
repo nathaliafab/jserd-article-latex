@@ -6,10 +6,10 @@ The section is structured around the research questions, starting with a quantit
 
 \subsection{Quantitative Analysis of Test Generation}
 
-\begin{table}[ht]
+\begin{table}[!t]
     \centering
     \caption{%
-    Test generation results with Code Llama 70B for different configurations (1S = 1-shot, ZS = zero-shot).
+    Test generation results with Code Llama 70B for different configurations.
     Values are averages of two independent runs (seeds 42 and 123).
     {*} indicates conflict not previously identified by SMAT tools.
     }
@@ -18,7 +18,7 @@ The section is structured around the research questions, starting with a quantit
         \begin{tabular}{@{}lccccc@{}}\toprule
         \textbf{Metric} & \multicolumn{2}{c}{\textbf{Temperature 0}} & \phantom{ab} & \multicolumn{2}{c}{\textbf{Temperature 0.7}} \\
         \cmidrule{2-3} \cmidrule{5-6}
-        & \textbf{1S} & \textbf{ZS} & & \textbf{1S} & \textbf{ZS} \\
+        & \textbf{1-shot} & \textbf{zero-shot} & & \textbf{1-shot} & \textbf{zero-shot} \\
         \midrule
         Average generated tests & 10404 & 8592 & & 1383 & 2358 \\
         Average compiled tests & 1253 & 586 & & 124 & 121 \\
@@ -31,45 +31,103 @@ The section is structured around the research questions, starting with a quantit
     }
 \end{table}
 
+
+\begin{table*}[!t] 
+\centering
+\renewcommand{\arraystretch}{1.2}
+\caption{
+Quantitative performance metrics for all evaluated models, sorted by mean execution time.
+In bold: the ten best compilation rates.
+}
+\label{tab:all_models_tests_quantitative}
+\resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Model & Mean Execution Time per Output & Detected Conflicts & Generated Tests & Compiled Tests & Compilation Rate \\
+        \midrule
+        \textbf{Gemma 3 4B (1-shot, temperature 0.0)} & 4.34 & 3 & 2809 & 475 & \textbf{16.91} \\
+        \textbf{Gemma 3 4B (1-shot, temperature 0.7)} & 6.41 & 4 & 2617 & 412 & \textbf{15.74} \\
+        \textbf{Gemma 3 12B (1-shot, temperature 0.7)} & 10.81 & 4 & 5348 & 1554 & \textbf{29.06} \\
+        \textbf{Gemma 3 12B (1-shot, temperature 0.0)} & 13.36 & 4 & 5997 & 1900 & \textbf{31.68} \\
+        Gemma 3 4B (zero-shot, temperature 0.7) & 13.38 & 4 & 4256 & 397 & 9.33 \\
+        \textbf{Gemma 3 27B (1-shot, temperature 0.7)} & 19.74 & 5 & 3571 & 606 & \textbf{16.97} \\
+        Gemma 3 12B (zero-shot, temperature 0.7) & 21.76 & 3 & 4617 & 494 & 10.70 \\
+        \textbf{Gemma 3 27B (1-shot, temperature 0.0)} & 21.83 & 4 & 3974 & 797 & \textbf{20.06} \\
+        Gemma 3 27B (zero-shot, temperature 0.7) & 32.90 & 2 & 2232 & 250 & 11.20 \\
+        Gemma 3 4B (zero-shot, temperature 0.0) & 33.16 & 5 & 4366 & 482 & 11.04 \\
+        Gemma 3 12B (zero-shot, temperature 0.0) & 38.48 & 3 & 4996 & 625 & 12.51 \\
+        DeepSeek R1 32B (1-shot, temperature 0.7) & 40.34 & 5 & 4260 & 355 & 8.33 \\
+        DeepSeek R1 32B (1-shot, temperature 0.0) & 40.92 & 4 & 4623 & 450 & 9.73 \\
+        Gemma 3 27B (zero-shot, temperature 0.0) & 44.11 & 3 & 2293 & 242 & 10.55 \\
+        DeepSeek R1 32B (zero-shot, temperature 0.7) & 45.42 & 4 & 5147 & 259 & 5.03 \\
+        \textbf{Qwen 3 30B (1-shot, temperature 0.0)} & 46.60 & 5 & 2847 & 463 & \textbf{16.26} \\
+        Qwen 3 30B (1-shot, temperature 0.7) & 48.30 & 5 & 2851 & 395 & 13.85 \\
+        \textbf{Llama 4 16x17b (1-shot, temperature 0.0)} & 51.19 & 6 & 5791 & 1188 & \textbf{20.51} \\
+        DeepSeek R1 32B (zero-shot, temperature 0.0) & 51.66 & 2 & 5642 & 387 & 6.86 \\
+        \textbf{Llama 4 16x17b (1-shot, temperature 0.7)} & 54.21 & 6 & 5289 & 864 & \textbf{16.34} \\
+        Qwen 3 30B (zero-shot, temperature 0.7) & 62.01 & 4 & 4351 & 540 & 12.41 \\
+        Qwen 3 30B (zero-shot, temperature 0.0) & 72.68 & 3 & 4463 & 598 & 13.40 \\
+        Llama 4 16x17b (zero-shot, temperature 0.7) & 83.81 & 5 & 8054 & 948 & 11.77 \\
+        Llama 4 16x17b (zero-shot, temperature 0.0) & 86.57 & 5 & 8721 & 1242 & 14.24 \\
+        Qwen 3 32B (1-shot, temperature 0.7) & 107.37 & 6 & 4008 & 488 & 12.18 \\
+        Qwen 3 32B (1-shot, temperature 0.0) & 112.13 & 6 & 4155 & 538 & 12.95 \\
+        \textbf{DeepSeek R1 70B (1-shot, temperature 0.0)} & 141.82 & 5 & 6343 & 1044 & \textbf{16.46} \\
+        DeepSeek R1 70B (1-shot, temperature 0.7) & 150.85 & 5 & 5755 & 841 & 14.61 \\
+        DeepSeek R1 70B (zero-shot, temperature 0.0) & 151.41 & 3 & 6913 & 816 & 11.80 \\
+        Qwen 3 32B (zero-shot, temperature 0.7) & 158.40 & 5 & 5608 & 430 & 7.67 \\
+        Qwen 3 32B (zero-shot, temperature 0.0) & 159.41 & 4 & 5589 & 441 & 7.89 \\
+        DeepSeek R1 70B (zero-shot, temperature 0.7) & 161.82 & 3 & 6205 & 656 & 10.57 \\
+        DeepSeek R1 8B (1-shot, temperature 0.7) & 219.30 & 0 & 64 & 1 & 1.56 \\
+        DeepSeek R1 8B (zero-shot, temperature 0.7) & 270.01 & 0 & 26 & 0 & 0.00 \\
+        DeepSeek R1 8B (1-shot, temperature 0.0) & 281.70 & 0 & 6 & 0 & 0.00 \\
+        DeepSeek R1 8B (zero-shot, temperature 0.0) & 299.45 & 0 & 0 & 0 & 0.00 \\
+        \bottomrule
+    \end{tabular}
+}
+\end{table*}
+
+
 Table~\ref{tab:resultados_code_llama} presents the results of test generation and conflict detection using the tool based on Ollama with the model Code Llama 70B, considering the different temperature and prompt format configurations.
 To construct the table, two independent runs were performed for each format and temperature, each with 8 prompts.
 Each run was performed with a different seed, and then the results were aggregated to obtain the presented averages, while the quantity of detected conflicts was considered as the union of conflicts identified in both runs.
-We can observe that temperature 0.0 resulted in significantly higher test generation, with an average of 10404 tests in the 1-shot (1S) configuration and 8592 in the zero-shot (ZS) configuration.
-In contrast, temperature 0.7 generated a considerably smaller amount of tests, with averages of 1383 and 2358 tests for the 1S and ZS configurations, respectively.
+We can observe that temperature 0.0 resulted in significantly higher test generation, with an average of 10404 tests in the 1-shot configuration and 8592 in the zero-shot configuration.
+In contrast, temperature 0.7 generated a considerably smaller amount of tests, with averages of 1383 and 2358 tests for the 1-shot and zero-shot configurations, respectively.
 A hypothesis for this behavior is that lower temperatures make the model more deterministic, favoring pattern repetition and, consequently, increasing the volume of generated tests.
 On the other hand, higher temperatures stimulate greater diversity in responses but tend to reduce the total amount of produced examples, since the model explores less predictable and, often, shorter paths.
 This effect highlights how the choice of temperature can directly impact both the volume and variety of tests obtained in each configuration.
 
-The compilation rate was also higher with temperature 0.0, peaking at 12.04\% in the 1S configuration.
+The compilation rate was also higher with temperature 0.0, peaking at 12.04\% in the 1-shot configuration.
 As the lower temperature favors pattern repetition, it is possible that the generated tests are more consistent and, therefore, more prone to compiling successfully.
-Although the ZS configuration generated a large volume of tests, its compilation rate was lower (6.82\%), indicating that the absence of examples in the prompt may have hindered the generation of syntactically correct tests.
+Although the zero-shot configuration generated a large volume of tests, its compilation rate was lower (6.82\%), indicating that the absence of examples in the prompt may have hindered the generation of syntactically correct tests.
 
-With temperature 0.7, the compilation rates were 8.97\% (1S) and 5.13\% (ZS).
+With temperature 0.7, the compilation rates were 8.97\% (1-shot) and 5.13\% (zero-shot).
 Notably, all four experimental configurations were able to detect semantic conflicts, with each identifying at least the conflict previously not detected by other SMAT tools.
 In particular, the zero-shot configuration with temperature 0.0 identified three conflicts in a single run, while each seed of the 1-shot configuration with temperature 0.7 detected two, one of them being common to both seeds.
 Therefore, the zero-shot configuration with temperature 0.0 stood out for detecting the highest number of semantic conflicts in a single run.
 
 \novo{
-Comprehensive results for the other evaluated models --- including test generation and conflict detection across different temperature and prompt configurations --- are detailed in Table~\ref{tab:all_models_tests_quantitative} (Appendix~\ref{sec:appendix_tables}).
-To construct the table, one run was performed with a fixated seed value (123) for each format and temperature, each with 8 prompts.
-We can observe that the top ten configurations (marked in bold) in compilation rate are 1-shot configurations, with Gemma 3 12B standing out with the highest compilation rates (31.68\% and 29.06\% for temperatures 0.0 and 0.7, respectively).
-This corroborates the trend observed with Code Llama 70B, where the presence of an example in the prompt seems to assist in generating more syntactically correct tests.
+Comprehensive results for the other evaluated models, including test generation and conflict detection across different temperature and prompt configurations, are detailed in Table~\ref{tab:all_models_tests_quantitative}.
+To construct the table, one run was performed with a fixed seed value (123) for each format and temperature, each with 8 prompts.
+We can observe that the top ten configurations (highlighted in bold) in compilation rate are 1-shot configurations, with Gemma 3 12B standing out with the highest compilation rates (31.68\% and 29.06\% for temperatures 0.0 and 0.7, respectively).
+Such an observation corroborates the trend observed with Code Llama 70B, where the presence of an example in the prompt seems to assist in generating more syntactically correct tests.
 Also, all zero-shot configurations have lower compilation rates than their respective 1-shot counterparts, even with some models generating a higher volume of tests in the zero-shot format.
 
-The temperature effect observed with Code Llama 70B is also consistent across other models.
-Lower temperatures (0.0) generally lead to higher test generation volumes and compilation rates compared to higher temperatures (0.7).
+This consistency extends to the decoding parameters.
+Similar to the baseline results, the temperature effect observed with Code Llama 70B is replicated across the other models:
+lower temperatures (0.0) generally lead to higher test generation volumes and compilation rates compared to higher temperatures (0.7).
 }
 
 These results indicate that the choice of temperature directly impacts both the quantity and quality of the generated tests.
 Lower temperatures favor higher volume and superior compilation rates, while higher temperatures tend to reduce both indicators.
 Furthermore, the \textit{prompt} strategy also influences the syntactic quality of tests, with the provision of an example (1-shot) leading to more compilable and, therefore, syntactically more correct codes.
 
-\subsection{RQ1: Does any configuration allow generating more effective tests to identify semantic conflicts?}
+\subsection{RQ1: Does any configuration enable the generation of more effective tests for detecting semantic conflicts?}
 
-\begin{table*}[!htbp]
+\begin{table*}[!t]
 \centering
+\tiny
 \caption{%
-Semantic conflicts detected by Code Llama 70B by configuration (1S = 1-shot, ZS = zero-shot).
+Semantic conflicts detected by Code Llama 70B by configuration.
 Values in parentheses: (temperature, seed). \cmark indicates detected conflict. In bold: conflict not previously identified by SMAT tools.
 }
 \label{tab:codellama_conflicts_matrix}
@@ -77,14 +135,14 @@ Values in parentheses: (temperature, seed). \cmark indicates detected conflict. 
     \begin{tabular}{@{}lcccccccc@{}}
     \toprule
     \textbf{Conflict (Project::Class::Element)} &
-    \rotatebox{90}{ZS (0, 42)} &
-    \rotatebox{90}{ZS (0, 123)} &
-    \rotatebox{90}{ZS (0.7, 42)} &
-    \rotatebox{90}{ZS (0.7, 123)} &
-    \rotatebox{90}{1S (0, 42)} &
-    \rotatebox{90}{1S (0, 123)} &
-    \rotatebox{90}{1S (0.7, 42)} &
-    \rotatebox{90}{1S (0.7, 123)} \\
+    \rotatebox{90}{zero-shot (0, 42)} &
+    \rotatebox{90}{zero-shot (0, 123)} &
+    \rotatebox{90}{zero-shot (0.7, 42)} &
+    \rotatebox{90}{zero-shot (0.7, 123)} &
+    \rotatebox{90}{1-shot (0, 42)} &
+    \rotatebox{90}{1-shot (0, 123)} &
+    \rotatebox{90}{1-shot (0.7, 42)} &
+    \rotatebox{90}{1-shot (0.7, 123)} \\
     \midrule
     \texttt{antlr4::Python2Target::python2Keywords}            & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
     \texttt{antlr4::Python3Target::python3Keywords}            & \cmark & \cmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
@@ -96,11 +154,11 @@ Values in parentheses: (temperature, seed). \cmark indicates detected conflict. 
 }
 \end{table*}
 
-Table~\ref{tab:codellama_conflicts_matrix} offers a detailed view of the conflict detection capability, highlighting the complementarity between experimental configurations.
+Table~\ref{tab:codellama_conflicts_matrix} offers a detailed view of the conflict detection capability, highlighting the distinct detection coverage provided by the experimental configurations.
 No configuration in isolation was able to detect all conflicts.
 
 The \texttt{getAllEventTypes()} conflict was the only one identified in all eight experimental runs, in addition to being the only one not previously detected by any of the other tools integrated into SMAT.
-In this merge scenario, both the Left branch and the Right branch added distinct elements to the same list, resulting in different final sizes for the collection: the Left branch produces a list with 23 elements, while the Right branch generates only 21.
+In this merge scenario, both the Left and Right branches added distinct elements to the same list, resulting in different final sizes for the collection: the Left branch produces a list with 23 elements, while the Right branch generates only 21.
 
 A possible explanation for the fact that tools like EvoSuite did not detect this conflict involves limitations imposed by the experimental parameters adopted in previous works, such as the seeds used, the execution time limit (timeout of 300 seconds per scenario), and the fitness function employed to guide test generation.
 These factors may restrict the exploration of the search space or hinder the generation of specific assertions for this type of divergence.
@@ -125,7 +183,6 @@ The \texttt{asProperties()} conflict occurred exclusively in the 1-shot configur
 We observed a clear specialization.
 The runs in \textbf{zero-shot with temperature 0.0} were the only ones capable of identifying the two conflicts in the \texttt{antlr4} project.
 On the other hand, the conflicts in the \texttt{spring-boot} project were detected exclusively by the runs in \textbf{1-shot with temperature 0.7}.
-
 This result suggests that the variation in temperature and prompt strategy allows exploring different types of faults, indicating that an approach combining multiple configurations is more effective to maximize conflict detection.
 
 However, it is important to highlight that this strategy is computationally more expensive.
@@ -134,24 +191,28 @@ Thus, using more than one configuration to detect conflicts may be unfeasible in
 More on execution times in Section~\ref{sec:execution_time}.
 
 \novo{
-As shown in Table~\ref{tab:all_models_conflicts_matrix} (Appendix~\ref{sec:appendix_tables}), the complementarity between configurations is also evident in the results of other evaluated models.
+As shown in Table~\ref{tab:all_models_conflicts_matrix} (Appendix~\ref{sec:appendix_tables}), the diversity in detection coverage across configurations is also evident in the results of other evaluated models.
 In total, 10 semantic conflicts were detected across all models and configurations, with no single configuration identifying all conflicts.
-Considering configurations in isolation, the best performance was limited to 6 detected conflicts (achieved by Llama 4 and Qwen 3 32B).
+Considering configurations in isolation, the best performance was limited to 6 detected conflicts, achieved by Llama 4 and Qwen 3 32B.
 
-The \texttt{getAllEventTypes()} conflict was also detected by all models and almost all configurations, except for the Gemma 3 27 B in the zero-shot configuration with temperature 0.7.
-Other two conflicts not previously identified by SMAT tools were detected by multiple models: \texttt{getUrl()} in \texttt{spring-boot} and \texttt{BUILT\_IN\_INDEX\_SETTINGS} in \texttt{elasticsearch}.
+The \texttt{getAllEventTypes()} conflict\footnote{\url{https://github.com/spgroup/mergedataset/tree/master/cloud-slang/20bac30d9bd76569aa6a4fa1e8261c1a9b5e6f76}}, previously discussed, was also detected here by all models and almost all configurations.
+Other two conflicts not previously identified by SMAT tools were detected by multiple models: \texttt{getUrl()} in \texttt{spring-boot}\footnote{\url{https://github.com/spgroup/mergedataset/tree/master/spring-boot/af20dc6cc45c032573413c401f9f73aa75371744}} and \texttt{BUILT\_IN\_INDEX\_SETTINGS} in \texttt{elasticsearch}\footnote{\url{https://github.com/spgroup/mergedataset/tree/master/elasticsearch/d896886973660785aac45275ddb110c1a6babc57}}.
 The \texttt{getUrl()} conflict was identified by DeepSeek R1 32B and 70B in the 1-shot configuration with temperature 0.7, while the \texttt{BUILT\_IN\_INDEX\_SETTINGS} conflict was detected by DeepSeek 70B, Qwen 3 32B and Qwen 3 30B in almost all configurations.
 
 The detection of the \texttt{getUrl()} conflict in \texttt{spring-boot} warrants specific attention as it represents a distinct category of merge issues known as \textit{post-integration changes}.
+In this merge scenario, both the Left and Right branches modified the parameters of the URL object returned by the \texttt{getUrl()} method in the \texttt{ExplodedArchive} class.
+Since both changes occurred on the same lines, a textual conflict arose.
+This conflict was resolved by the integrator, who adopted neither of the two changes;
+Instead, Merge version used the \texttt{URI.toURL()} method, diverging from both implementations by not using the constructor of the \texttt{URL} class directly.
 This case involves a textual conflict resolved by an integrator, where the resolution introduced a semantic conflict.
-\cite{silva2022build} describes \textit{post-integration change} as ``often performed with the aim of fixing merge conflicts, but ended up creating build issues.''
+\cite{silva2022build} defines \textit{post-integration changes} as modifications intended to resolve textual merge conflicts that inadvertently introduce build issues.
 In our case, there is not a build issue per se, but rather a semantic conflict that emerged from the resolution of a textual conflict.
 Although not originally labeled as a semantic conflict in the dataset, the detection is positive as it adheres to the formal definition of interference: the generated tests pass in Base, Left, and Right versions, but fail in the Merge version.
 
-The generated tests fail on the assertion involving the URL's authority field.
-While the Base, Left, and Right versions instantiate a \texttt{URL} object using a constructor that infers an empty string for the authority field, the Merge resolution employs the \texttt{toURL()} conversion method.
+The generated tests that detected this conflict fail on the assertion involving the URL's authority field.
+While the Base, Left, and Right versions instantiate a \texttt{URL} object using a constructor that infers an empty string for the authority field, the Merge resolution employs the \texttt{URI.toURL()} conversion method.
 This method parses the URI string representation, and due to the specific syntax of the string (lacking the double slash), results in the authority field being set to \texttt{null} rather than empty string, causing the divergence detected by the models.
-Listings~\ref{lst:spring_boot_test_32b} and~\ref{lst:spring_boot_test_70b} present the two test cases that successfully detected this divergence.
+Listing~\ref{lst:spring_boot_test_32b} presents one test case that successfully detected this divergence, by asserting that the URL's authority is an empty string.
 It is noteworthy that this subtlety regarding the URL authority field was not captured by the test suites generated by previous SMAT tools, underscoring the improved fault detection capability of the evaluated LLMs in complex integration scenarios.
 }
 
@@ -176,19 +237,7 @@ public void test00() throws MalformedURLException {
 }
 \end{lstlisting}
 
-\begin{lstlisting}[language=java, caption={Test generated by DeepSeek R1 70B detecting the semantic conflict in \texttt{spring-boot}}, label={lst:spring_boot_test_70b}]
-@Test
-public void test03() throws MalformedURLException {
-    File tempDir = new File(System.getProperty("java.io.tmpdir"), "testDir");
-    tempDir.mkdir();
-    ExplodedArchive archive = new ExplodedArchive(tempDir, false);
-    URL actualUrl = archive.getUrl();
-    assertEquals("", actualUrl.getAuthority()); 
-    tempDir.delete();
-}
-\end{lstlisting}
-
-\begin{table}[!htbp]
+\begin{table}[!t]
 \centering
 \caption{%
 Semantic conflicts detected by prompt context using Code Llama 70B.
@@ -228,29 +277,23 @@ Therefore, an ensemble approach combining different models and strategies proves
 \end{tcolorbox}
 
 
-\subsection{RQ2: Is the tool based on Ollama useful for the automatic detection of semantic conflicts in merge scenarios?}
+\subsection{RQ2: To what extent is the Ollama-based tool effective for the automatic detection of semantic conflicts (in merge scenarios)?}
 
 \novo{
-Table~\ref{tab:detected_conflicts} positions all models evaluated in this work in relation to established test generation tools integrated into SMAT: Randoop, Randoop Clean, EvoSuite, and Differential EvoSuite.
+Table~\ref{tab:detected_conflicts} positions all models evaluated in this work in relation to established test generation tools integrated into SMAT.
 Also, the best configuration for Code Llama 70B (zero-shot, temperature 0.0) and the union of all Code Llama 70B experimental runs are highlighted for comparison.
 
 The union of all experimental runs of Code Llama 70B detected a total of \textbf{5 conflicts}, a performance comparable to EvoSuite and superior to Randoop.
-There were four configurations that achieved better performance by detecting \textbf{6 conflicts} each:
-\begin{itemize}
-    \item Llama4 16x17B (1-shot, temperature 0.0)
-    \item Llama4 16x17B (1-shot, temperature 0.7)
-    \item Qwen3 32B (1-shot, temperature 0.0)
-    \item Qwen3 32B (1-shot, temperature 0.7)
-\end{itemize}
+There were four configurations that achieved better performance by detecting \textbf{6 conflicts} each: Llama4 16x17B and Qwen3 32B, both in the 1-shot configuration with temperatures 0.0 and 0.7.
 
 These configurations detected the same number as Differential EvoSuite, which was the best performing traditional tool.
 
-The italicized configurations in the table represent the best performance for each evaluated model.
-For almost all models, the best performance was achieved with the 1-shot configuration, except for Gemma 3 12B, which performed better in the zero-shot configuration with temperature 0.0.
-On the other hand, temperature demonstrated less influence on performance, since the best results often occurred with both temperature settings across different models.
+Most models reached their best performance (italicized) in the 1-shot configuration, except for Gemma 3 12B, which favored zero-shot at 0.0 temperature.
+On the other hand, temperature had a minor impact on results, with the best outcomes distributed across both settings for different models.
 
-The main highlight is the detection of \textbf{three novel conflicts}, which were not identified by any other tool, not even by Differential EvoSuite, which detected the highest number of conflicts --- 6, with 4 of them common to those detected by our approach.
-This complementarity suggests that the different test generation strategies explore distinct aspects of the code, indicating that a hybrid approach combining the tools could maximize semantic conflict detection.
+A key highlight is the detection of \textbf{three novel conflicts} that were missed by all other tools.
+Even Differential EvoSuite, which detected the highest number of conflicts, only shared four detections with our approach, failing to identify these three unique cases.
+This divergence in detected conflicts suggests that the different test generation strategies explore distinct aspects of the code, indicating that a hybrid approach combining the tools could maximize semantic conflict detection.
 
 Furthermore, the best individual Code Llama 70B configuration was able to find 3 conflicts, surpassing established tools like Randoop and Randoop Clean, which detected only 2 conflicts each.
 The approximate times for the execution of these configurations were about 1 day for the zero-shot configuration with temperature 0.0 (approximately 23 hours for each of the two seeds) and more than 5 days for the union of all experimental configurations (about 132 hours).
@@ -259,7 +302,6 @@ A negative point, therefore, is that the proposed tool is substantially slower t
 
 It is important to note that, unlike traditional tools, no false positives were recorded in the results of the integration of the tool based on Ollama.
 Conflict detection does not depend only on tests that fail or pass, but rather on specific SMAT heuristics that analyze divergent behavior patterns between Base, Left, Right, and Merge versions, mitigating the risk of false positives due to trivial tests.
-Thus, we can answer the second research question:
 }
 
 \begin{tcolorbox}[colback=rq2bg, colframe=purple!40!black, title=RQ2]
@@ -269,9 +311,9 @@ Furthermore, it was able to identify three novel conflicts not detected by other
 
 
 \novo{
-\subsection{RQ3: Is there a model that stands out in terms of test generation and semantic conflict detection?}
+\subsection{RQ3: Do any of the evaluated LLMs outperform the others in test generation and semantic conflict detection?}
 
-Analyzing Tables~\ref{tab:all_models_tests_quantitative}, \ref{tab:all_models_conflicts_matrix}, and \ref{tab:detected_conflicts} (Appendix~\ref{sec:appendix_tables}), it is evident that no single model dominates across all performance metrics.
+Analyzing Tables~\ref{tab:all_models_tests_quantitative}, \ref{tab:all_models_conflicts_matrix}, and \ref{tab:detected_conflicts}, we observe that no single model dominates across all performance metrics.
 There is a significant trade-off between execution speed and detection capability: smaller models like Gemma 3 4B are extremely fast (approx. 4 seconds per output) but miss some conflicts, while larger models like DeepSeek R1 70B provide deeper reasoning (detecting unique edge cases) but require substantially more time (over 2 minutes per output) and computational resources.
 
 However, model size alone does not guarantee effectiveness.
@@ -287,15 +329,9 @@ To leverage this without incurring prohibitive costs, the results suggest that c
 We identified two optimal combinations:
 
 \begin{itemize}
-    \item \textbf{Surpassing Traditional Tools:} A combination of \texttt{Gemma 3 4B (1-shot, T=0.0)} and \texttt{Gemma 3 27B (1-shot, T=0.7)} detects 7 distinct semantic conflicts (surpassing the 6 detected by Differential EvoSuite) with a combined generation time of approximately 24 seconds per output.
+    \item \textbf{Surpassing Traditional Tools:} A combination of Gemma 3 4B (1-shot, T=0.0) and Gemma 3 27B (1-shot, T=0.7) detects a total of 7 distinct semantic conflicts, surpassing the 6 identified by Differential EvoSuite. Detailed performance metrics and individual execution times are available in Table~\ref{tab:all_models_tests_quantitative}.
 
-    \item \textbf{Full Coverage (All 10 Conflicts):} To capture every semantic conflict identified in this study, a heterogeneous ensemble of four configurations is required:
-    \begin{enumerate}
-        \item \texttt{Gemma 3 27B (1-shot, T=0.7)}: Detects 5 conflicts (19.74s).
-        \item \texttt{DeepSeek R1 70B (1-shot, T=0.7)}: Adds 2 new conflicts (150.85s).
-        \item \texttt{Gemma 3 4B (0-shot, T=0.0)}: Adds 2 new conflicts (33.16s).
-        \item \texttt{Gemma 3 4B (1-shot, T=0.0)}: Adds 1 new conflict (4.34s).
-    \end{enumerate}
+    \item \textbf{Full Coverage:} To capture all 10 semantic conflicts identified in this study, a heterogeneous ensemble of four configurations is required: Gemma 3 27B (1-shot, T=0.7), DeepSeek R1 70B (1-shot, T=0.7), Gemma 3 4B (0-shot, T=0.0), and Gemma 3 4B (1-shot, T=0.0). As shown in Table~\ref{tab:all_models_conflicts_matrix}, this ensemble ensures complete coverage by aggregating the unique detections of each model.
 \end{itemize}
 
 These combinations illustrate that no single model excels universally; rather, strategic ensembles tailored to specific detection goals yield the best results.
@@ -308,9 +344,9 @@ While traditional tools remain more resource-efficient, LLMs provide superior se
 Combining fast, smaller models with specialized larger models allows for detecting a wider range of conflicts, surpassing traditional baselines in quantity and optimizing the computational cost compared to using only large models.
 \end{tcolorbox}
 
-\subsection{RQ4: How does the complexity of the code under analysis impact the LLM results?}
+\subsection{RQ4: How does code complexity impact the compilation rate of tests generated by LLMs?}
 
-\begin{figure}[htbp]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{images/compilados_comparacao.png}
 \caption{Comparison of the compilation rate between the mergedataset and ASTER datasets for different prompts.}
@@ -345,7 +381,7 @@ This suggests that the complexity of the code in the dataset directly influences
 \label{sec:execution_time}
 
 \novo{
-\begin{table}[!htbp]
+\begin{table}[!t]
 \centering
 \caption{
 Estimated total generation times for the merge dataset.

@@ -9,19 +9,20 @@ To enable these experiments, we developed and integrated into SMAT a new automat
 Next, the process of integrating the module into SMAT is presented, as well as the datasets selected for the study and additional information on the procedures adopted during the experiments.
 }
 
-\subsection{Integration of the Tool Based on Ollama into SMAT}
+\subsection{Integration of the Ollama-based Tool into SMAT}
 
 As mentioned in Section~\ref{sec:motivation}, the SMAT architecture is modular, allowing the addition of new tools and functionalities as needed.
-In this context, we developed a complete automated test generation tool --- which uses
-\novo{different LLMs accessible through the Ollama framework --- that incorporates several additional steps of processing, integration, and validation.}
+In this context, we developed a complete automated test generation tool, which uses
+\novo{different LLMs accessible through the Ollama framework.
+We also designed a pipeline that incorporates several additional steps of processing, integration, and validation.}
 The new tool expands the existing Test Generation, adding a pipeline that performs everything from the extraction and preparation of source code information, through the construction and sending of prompts to the model, to the handling, validation, and integration of the generated tests into the SMAT flow.
 
-\paragraph{Integration Overview}
+\paragraph{Integration Overview.}
 
-\begin{figure*}[ht]
+\begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{images/smat-architecture.png}
-    \caption{Architecture of the tool based on Ollama integrated into SMAT.}
+    \caption{Architecture of the Ollama-based tool integrated into SMAT.}
     \label{fig:smat-architecture}
 \end{figure*}
 
@@ -39,7 +40,7 @@ This process is organized in sequential steps, as detailed below:
     Due to the nature of Tree-sitter, with few modifications, this library can be used to generate ASTs for any programming language, which makes the proposed tool adaptable to contexts other than Java.
 \end{enumerate}
 
-\paragraph{Prompt Construction}
+\paragraph{Prompt Construction.}
 
 The extracted information is organized into different \textit{prompt} formats, composed of messages of types \texttt{system}, \texttt{user}, and \texttt{assistant}, each with a specific function in the interaction with the language model.
 According to~\cite{white2023promptpatterncatalogenhance}, \textit{prompts} can be structured using \textit{prompt patterns}, which act as reusable standards for solving recurring problems in the use of LLMs.
@@ -127,19 +128,19 @@ Below is the general structure of the prompts used:
 
 All prompts used for each project tested in the experiments are available in the online appendix of this work~\cite{online-appendix}.
 
-\paragraph{Model Invocation}
+\paragraph{Model Invocation.}
 
 These prompts are sent, via the REST API of Ollama (an open-source platform for local execution of LLMs), to
-\novo{the different models available through this framework, such as DeepSeek R1, Gemma 3, Qwen 3, and Llama 4.
+\novo{the different models available through this framework.
 The models can return multiple responses for each prompt, allowing the generation of diverse test cases for the same target method.
 For this study, we configured the tool to generate only one response per prompt, per target method in each branch (Left and Right).}
 
-\paragraph{Output Processing}
+\paragraph{Output Processing.}
 
-\begin{figure*}[ht]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=0.8\textwidth]{images/smat-architecture2.png}
-\caption{Output processing of the tool based on Code Llama 70B.}
+\caption{Output processing of the Ollama-based tool.}
 \label{fig:smat-architecture2}
 \end{figure*}
 
@@ -159,7 +160,7 @@ This approach also facilitates the organization of experiments and the subsequen
 
 \subsection{Datasets}
 
-\begin{table}[ht]
+\begin{table}[!t]
     \centering
     \caption{Scenarios discarded from the mergedataset due to the absence of files in the \textit{master} branch of the repository.}
     \label{tab:cenarios_descartados}
@@ -206,33 +207,39 @@ This choice allows evaluating the model's capability to generate unit tests both
 In this study, we aim to answer the following research questions:
 
 \begin{itemize}
-\item \textbf{RQ1:} Among the evaluated prompt configurations and parameters, does any of them allow the model to generate more effective tests for identifying semantic conflicts?
-\item \textbf{RQ2:} Is the tool based on Ollama useful for the automatic detection of semantic conflicts in merge scenarios?
+\item \textbf{RQ1:} Does any configuration enable the generation of more effective tests for detecting semantic conflicts?
+
+\item \textbf{RQ2:} To what extent is the Ollama-based tool effective for the automatic detection of semantic conflicts (in merge scenarios)?
+
 \novo{
-\item \textbf{RQ3:} Is there a model that stands out in terms of test generation and semantic conflict detection?
+\item \textbf{RQ3:} Do any of the evaluated LLMs outperform the others in test generation and semantic conflict detection?
 }
-\item \textbf{RQ4:} How does the complexity of the code under analysis impact the LLM results?
+
+\item \textbf{RQ4:} How does code complexity impact the compilation rate of tests generated by LLMs?
 \end{itemize}
 
-\paragraph{Parameter Configuration}
+\paragraph{Parameter Configuration.}
 
 The choice of parameters used in the experiments was fundamental to evaluating the behavior of the models in different test generation scenarios.
-\novo{The explored parameter was temperature, but we also alternated the prompt format.
-The seed was fixated for all models, except for Code Llama 70B --- which we used two values instead of one, to evaluate its impact on the results.}
+\novo{
+We varied the temperature and alternated the prompt format to assess their impact on the generated tests.
+The random seed was fixed for all models to ensure reproducibility, except for Code Llama 70B, for which two distinct seed values were used to evaluate the sensitivity of the results to initialization.
+}
 
 The \textbf{temperature} is a parameter that controls the degree of randomness of the model's responses.
-Lower values (such as 0.0) tend to produce more deterministic and conservative outputs, while higher values (such as 0.7) stimulate greater diversity and creativity in the responses, potentially generating more varied tests.
+Lower values (such as 0.0) tend to produce more deterministic and conservative outputs, while higher values (such as 0.7) stimulate greater diversity and creativity in the responses, potentially generating more varied tests~(\cite{holtzman2020curiouscaseneuraltext}).
 
 The \textbf{seed} parameter defines the initial state of the model's random number generator.
 \novo{
-By fixating the seed, we can achieve similar outputs across different executions, which is essential for reproducibility in experiments.
+By fixing the seed, we can achieve similar outputs across different executions, which is essential for reproducibility.
+This control is critical, as previous studies show that distinct seeds can lead to substantially different outcomes even with identical hyperparameters~(\cite{dodge2020finetuningpretrainedlanguagemodels}).
 }
 By using different values, it is possible to evaluate the stability of results and identify possible variations arising from the non-deterministic nature of LLMs.
 
 Finally, the \textbf{prompt format} directly influences how the model interprets the task.
 Two approaches were evaluated: \textit{zero-shot}, where the model receives only the instructions and the context of the target method, and \textit{1-shot}, where a test example is provided before the actual request.
 
-\paragraph{Experiment 1: Semantic Conflict Detection}
+\paragraph{Experiment 1: Semantic Conflict Detection.}
 
 Using the mergedataset (79 scenarios), we evaluated the effectiveness in detecting semantic conflicts (RQ1, RQ2 and RQ3).
 \novo{We executed 36 distinct configurations, combining both temperature values (0.0 and 0.7) and two prompt formats (zero-shot and 1-shot) across 9 different models.
@@ -240,12 +247,12 @@ For Code Llama 70B, we used two different seed values (42 and 123) for each temp
 }
 Each configuration applies 8 distinct prompts for each target method in each branch.
 
-\paragraph{Experiment 2: Generation and Compilation Capability}
+\paragraph{Experiment 2: Generation and Compilation Capability.}
 
 To evaluate the impact of code complexity (RQ4), we compared test generation and compilation on the two datasets, fixing temperature at 0.0 and applying 5 distinct prompts (4 \textit{zero-shot} and 1 \textit{1-shot}) using the Code Llama 70B model.
 The \textit{ASTER dataset} does not include change summaries as it does not contain merge scenarios.
 
-\paragraph{Analysis of Results}
+\paragraph{Analysis of Results.}
 
 The analyses were performed based on SMAT reports, including execution time metrics, quantity of tests generated, compiled, and executed, in addition to detected conflicts.
 Additionally, we manually verified the tests that identified semantic conflicts to validate the results and avoid false positives.
@@ -253,4 +260,6 @@ Additionally, we manually verified the tests that identified semantic conflicts 
 All prompts used are available in the online appendix of this work~(\cite{online-appendix}).
 \novo{
 The experiments with the newer models were conducted on a machine running Ubuntu, equipped with 256GB of RAM, an Intel Xeon Silver 4316 processor (80 cores), and a NVIDIA L40S 46GB GPU, while the experiments with Code Llama 70B were performed on a machine with 251GB of RAM, an Intel Xeon Silver 4316 processor (40 cores), and two NVIDIA A100 80GB PCIe GPUs.
+
+It is worth noting that these hardware differences can affect only the inference speed, preserving comparability of the semantic conflict detection results.
 }

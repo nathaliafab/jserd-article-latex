@@ -15,7 +15,7 @@ Third, model size and execution time do not directly correlate with detection ca
 Finally, dataset complexity significantly impacts compilation rates: the simpler \textit{ASTER dataset} yielded substantially higher compilation rates (31.46\% average for Code Llama 70B) compared to the \textit{mergedataset} (3.67\%-31.68\% range across models), confirming that code complexity directly influences test generation success.
 
 The results present direct implications for the development of LLM-based tools for semantic conflict detection.
-The complementarity between models and configurations demonstrates that ensemble strategies, rather than single-model optimization, should be the focus of future research.
+The diversity in detection coverage across models and configurations demonstrates that ensemble strategies, rather than single-model optimization, should be the focus of future research.
 Our results show that combining lightweight models (Gemma 3 4B, ~1.5h execution) with mid-sized models (Gemma 3 27B) can surpass traditional tools, while comprehensive ensembles can achieve full coverage (10 conflicts) in 73 hours --- significantly more efficient than the 132+ hours required by Code Llama 70B alone for fewer conflicts (5).
 
 The predominance of 1-shot configurations in achieving better results highlights the importance of providing examples in prompts, though optimal strategies vary by model architecture.
@@ -23,7 +23,7 @@ The computational cost analysis reveals that modern lightweight LLMs have closed
 Future works should investigate intelligent ensemble selection algorithms that automatically identify optimal model combinations for specific project characteristics, balancing detection coverage with computational resources.
 
 \textbf{As future directions}, we intend to investigate methods to improve the compilation rate of generated tests, particularly for complex codebases.
-Given the complementarity observed between different architectures, we plan to explore hybrid approaches that leverage reasoning-oriented models (like DeepSeek R1) for complex scenarios while using faster models (like Gemma 3 4B) for common patterns.
+Given the distinct detection patterns observed between different architectures, we plan to explore hybrid approaches that leverage reasoning-oriented models (like DeepSeek R1) for complex scenarios while using faster models (like Gemma 3 4B) for common patterns.
 Furthermore, we plan to investigate the integration of RAG techniques to provide richer context, explore agentic approaches with iterative refinement, and evaluate the potential of combining LLM-based detection with traditional static analysis tools to create comprehensive semantic conflict detection systems.
 Finally, adapting the tool to other programming languages beyond Java represents a promising direction.
 }
