@@ -40,7 +40,7 @@ language models, such as Code Llama 70B~(\cite{rozière2024codellamaopenfoundati
 exploring the potential of these technologies to increase effectiveness in detecting semantic conflicts.
 
 As the manual identification of semantic conflicts is a complex task, SMAT was developed to identify them using automated unit test generation in merge scenarios.
-The tool receives as input a set of merge scenarios, where each scenario includes information such as the project name, a quadruple of commits --- representing the Base (common to all), Left (modification by one developer), Right (modification by another developer), and Merge (result of the integration between Left and Right) versions --- in addition to the paths of the code files, the target classes, and the elements that were simultaneously modified by Left and Right.
+The tool receives as input a set of merge scenarios, where each scenario includes information such as the project name, a quadruple of commits representing the Base (common to all), Left (modification by one developer), Right (modification by another developer), and Merge (result of the integration between Left and Right) versions, in addition to the paths of the code files, the target classes, and the elements that were simultaneously modified by Left and Right.
 
 The SMAT architecture is composed of the Test Generation, Test Execution, Test Dynamic Analysis, and Output Generation modules.
 The operation of these modules is summarized in three main steps:
@@ -91,7 +91,7 @@ The selected models are as follows:
 
 These models were selected based on three key criteria essential for our study: availability, architectural diversity, and proven capabilities.
 First, regarding availability and efficiency, all selected models are deployable via the Ollama framework, ensuring the reproducibility of our local execution environment.
-Second, to ensure architectural diversity, we included varied architectures --- ranging from distilled reasoning models (DeepSeek R1) and Mixture-of-Experts (Qwen3 30B) to standard dense models (Qwen3 32B) and multimodal experts (Llama 4, Gemma 3) --- to investigate how different structural approaches impact test generation for semantic conflict detection.
+Second, to ensure architectural diversity, we included varied architectures, ranging from distilled reasoning models (DeepSeek R1) and Mixture-of-Experts (Qwen3 30B) to standard dense models (Qwen3 32B) and multimodal experts (Llama 4, Gemma 3), to investigate how different structural approaches impact test generation for semantic conflict detection.
 Finally, and most crucially, the selection prioritized models with proven coding and reasoning capabilities, as identifying semantic conflicts requires reasoning about program states and logic rather than simple syntactic completion.
 By evaluating these high-performing models, we aim to determine if their advanced reasoning capabilities translate into improved effectiveness in generating tests that can uncover semantic conflicts during code integration.
 }

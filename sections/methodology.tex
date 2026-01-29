@@ -12,8 +12,9 @@ Next, the process of integrating the module into SMAT is presented, as well as t
 \subsection{Integration of the Ollama-based Tool into SMAT}
 
 As mentioned in Section~\ref{sec:motivation}, the SMAT architecture is modular, allowing the addition of new tools and functionalities as needed.
-In this context, we developed a complete automated test generation tool --- which uses
-\novo{different LLMs accessible through the Ollama framework --- that incorporates several additional steps of processing, integration, and validation.}
+In this context, we developed a complete automated test generation tool, which uses
+\novo{different LLMs accessible through the Ollama framework.
+We also designed a pipeline that incorporates several additional steps of processing, integration, and validation.}
 The new tool expands the existing Test Generation, adding a pipeline that performs everything from the extraction and preparation of source code information, through the construction and sending of prompts to the model, to the handling, validation, and integration of the generated tests into the SMAT flow.
 
 \paragraph{Integration Overview.}
