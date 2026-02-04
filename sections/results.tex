@@ -314,6 +314,7 @@ Furthermore, the combination of different LLM configurations identified three no
 
 \novo{
 \subsection{RQ3: Do any of the evaluated LLMs outperform the others in test generation and semantic conflict detection?}
+\label{subsec:rq3_results}
 
 Analyzing Tables~\ref{tab:all_models_tests_quantitative}, \ref{tab:all_models_conflicts_matrix}, and \ref{tab:detected_conflicts}, we observe that no single model dominates across all performance metrics.
 There is a significant trade-off between execution speed and detection capability: smaller models like Gemma 3 4B are extremely fast (approx. 4 seconds per output) but miss some conflicts, while larger models like DeepSeek R1 70B provide deeper reasoning (detecting unique edge cases) but require substantially more time (over 2 minutes per output) and computational resources.
@@ -417,14 +418,15 @@ Values compare traditional tools, Code Llama 70B baselines, and the proposed ens
 }
 \end{table}
 
-Table~\ref{tab:execution_time_comparison} presents a comparison of execution times.
-Previously, the tool with Code Llama 70B presented significant challenges regarding efficiency. Its fastest configuration took approximately 6 hours, while the union of all configurations required over 132 hours.
+Table~\ref{tab:execution_time_comparison} compares the execution times of traditional test generation tools (EvoSuite and Differential EvoSuite), standalone LLM-based approaches (Code Llama 70B baselines and newer models), and the proposed ensemble configurations.
+Previously, the tool with Code Llama 70B presented significant challenges regarding efficiency.
+Processing the entire mergedataset with its fastest configuration took approximately 6 hours, while the union of all configurations required over 132 hours.
 
 However, the introduction of newer, more efficient models significantly alters this landscape.
 The fastest individual model evaluated, \texttt{Gemma 3 4B}, completes test generation in just \textbf{1 hour and 31 minutes} for the entire mergedataset.
 This makes it not only comparable but faster than Differential EvoSuite (1h 57min), although with a lower detection rate (3 vs. 6 conflicts).
 
-To balance efficiency and high recall, the proposed ensembles offer competitive alternatives:
+To balance efficiency and high recall, the ensembles (detailed in Section~\ref{subsec:rq3_results}) offer competitive alternatives:
 
 \begin{itemize}
     \item \textbf{Surpassing Traditional Tools:} The combination of \texttt{Gemma 3 4B} and \texttt{Gemma 3 27B} takes approximately \textbf{8h 27min}.
@@ -436,6 +438,6 @@ To balance efficiency and high recall, the proposed ensembles offer competitive 
     The bulk of this time is attributed to the deep reasoning model (\texttt{DeepSeek R1 70B}), which is essential for capturing edge cases that no other model or tool could identify.
 \end{itemize}
 
-While traditional tools remain highly efficient for standard conflicts, modern lightweight LLMs have closed the speed gap.
-Furthermore, optimized ensembles provide a scalable trade-off: they can slightly exceed the runtime of traditional tools to achieve superior detection rates or invest significant compute time to uncover complex, otherwise undetectable semantic conflicts.
+While traditional tools remain highly efficient for standard conflicts, modern lightweight LLMs have closed the speed gap, albeit requiring significantly more powerful hardware.
+Furthermore, optimized ensembles provide a scalable trade-off as they can slightly exceed the runtime of traditional tools to achieve superior detection rates or invest significant compute time to uncover complex, otherwise undetectable semantic conflicts, though at the expense of much higher energy and computational consumption compared to traditional CPU-based tools.
 }
