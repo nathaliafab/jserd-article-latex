@@ -27,7 +27,7 @@ but also highlight challenges related to the complexity of the code and the comp
 \novo{To further explore the potential of LLMs in this context, this work extends our previous study by integrating multiple LLMs into SMAT using the Ollama framework~(\cite{ollama}) and evaluating their effectiveness in generating tests for semantic conflict detection.
 This way, we explore different models available through Ollama, such as Llama 4, Gemma 3, DeepSeek R1 and Qwen 3, each with distinct architectures and training data.}
 To evaluate the potential of this tool, we conducted an empirical study with a dataset of merge scenarios in Java, some of them containing semantic conflicts.
-The study evaluates the impact on test generation and semantic conflict detection of different prompt strategies (zero-shot and 1-shot), variations in temperature, and combinations of context provided to the model.
+The study evaluates the impact on test generation and semantic conflict detection of different LLM models, prompt strategies (zero-shot and 1-shot), variations in temperature, and combinations of context provided to the model.
 
 \novo{Overall, the LLM-based tool detected three additional conflicts compared to the original approach~(\cite{DASILVA2024112070, leuson2020}) when evaluated on the same dataset.
 One of these conflicts had already been detected by Code Llama 70B in our prior work, while the remaining two represent new detections.
@@ -46,7 +46,7 @@ Thus, the main contributions of this work are:
 \item Evidence that LLMs can generate tests capable of detecting semantic conflicts in merge scenarios, enhancing the detection capabilities within the SMAT approach.
 \item Analysis of the effect of different prompts, configuration variations, and contexts provided to a set of LLMs for test case generation aimed at detecting semantic conflicts.
 \item Integration of a modular LLM-based tool into the SMAT architecture, enabling the use of multiple language models via Ollama.
-\item Proposal of a test generation tool that is language-agnostic by design, allowing it to be potentially reused for other programming languages beyond Java, given the necessary execution infrastructure.
+\item Proposal of a test generation tool with language-agnostic components (LLM-based test generation and prompt engineering) that can be adapted for other programming languages beyond Java, though requiring language-specific execution infrastructure (e.g., test runners, compilation systems).
 \end{itemize}
 %
 }
