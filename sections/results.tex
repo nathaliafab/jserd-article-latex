@@ -387,32 +387,32 @@ This suggests that the complexity of the code in the dataset directly influences
 \begin{table}[!t]
 \centering
 \caption{
-Estimated total generation times for the merge dataset.
+Estimated total generation times for the mergedataset and average time per scenario.
 Values compare traditional tools, Code Llama 70B baselines, and the proposed ensembles.
 }
 \label{tab:execution_time_comparison}
 \resizebox{\columnwidth}{!}{%
-    \begin{tabular}{@{}lr@{}}
+    \begin{tabular}{@{}lrr@{}}
     \toprule
-    \textbf{Approach} & \textbf{Total Time} \\
+    \textbf{Approach} & \textbf{Total Time} & \textbf{Avg. Time/Scenario (s)} \\
     \midrule
-    \multicolumn{2}{l}{\textit{Traditional Tools}} \\
-    \hspace{3mm} Differential EvoSuite & 1h 57min \\
-    \hspace{3mm} EvoSuite & 6h 7min \\
+    \multicolumn{3}{l}{\textit{Traditional Tools}} \\
+    \hspace{3mm} Differential EvoSuite & 1h 57min & 5.6 s \\
+    \hspace{3mm} EvoSuite & 6h 7min & 17.4 s \\
     \addlinespace
     
-    \multicolumn{2}{l}{\textit{Code Llama 70B Baselines}} \\
-    \hspace{3mm} Code Llama 70B (1-shot, temperature 0.0) & 27h 45min \\
-    \hspace{3mm} Code Llama 70B (zero-shot, temperature 0.0) & 22h 58min \\
-    \hspace{3mm} Code Llama 70B (1-shot, temperature 0.7) & 6h 5min \\
-    \hspace{3mm} Code Llama 70B (zero-shot, temperature 0.7) & 9h 28min \\
-    \hspace{3mm} Code Llama 70B (union of all configurations) & 132h 32min \\
+    \multicolumn{3}{l}{\textit{Code Llama 70B Baselines}} \\
+    \hspace{3mm} Code Llama 70B (1-shot, T=0.0) & 27h 45min & 79.0 s \\
+    \hspace{3mm} Code Llama 70B (zero-shot, T=0.0) & 22h 58min & 65.4 s \\
+    \hspace{3mm} Code Llama 70B (1-shot, T=0.7) & 6h 5min & 17.3 s \\
+    \hspace{3mm} Code Llama 70B (zero-shot, T=0.7) & 9h 28min & 27.0 s \\
+    \hspace{3mm} Code Llama 70B (union of all configurations) & 132h 32min & 377.5 s \\
     \addlinespace
     
-    \multicolumn{2}{l}{\textit{New Models \& Ensembles}} \\
-    \hspace{3mm} \textbf{Gemma 3 4B (1-shot, temperature 0.0)} & \textbf{1h 31min} \\
-    \hspace{3mm} \textbf{Ensemble: Surpassing Traditional (7 conflicts)} & \textbf{8h 27min} \\
-    \hspace{3mm} \textbf{Ensemble: Full Coverage (10 conflicts)} & \textbf{73h 4min} \\
+    \multicolumn{3}{l}{\textit{New Models \& Ensembles}} \\
+    \hspace{3mm} \textbf{Gemma 3 4B (1-shot, T=0.0)} & \textbf{1h 31min} & \textbf{4.3 s} \\
+    \hspace{3mm} \textbf{Ensemble: Surpassing Traditional (7 conflicts)} & \textbf{8h 27min} & \textbf{24.1 s} \\
+    \hspace{3mm} \textbf{Ensemble: Full Coverage (10 conflicts)} & \textbf{73h 4min} & \textbf{208.1 s} \\
     \bottomrule
     \end{tabular}
 }
@@ -423,17 +423,17 @@ Previously, the tool with Code Llama 70B presented significant challenges regard
 Processing the entire mergedataset with its fastest configuration took approximately 6 hours, while the union of all configurations required over 132 hours.
 
 However, the introduction of newer, more efficient models significantly alters this landscape.
-The fastest individual model evaluated, \texttt{Gemma 3 4B}, completes test generation in just \textbf{1 hour and 31 minutes} for the entire mergedataset.
+The fastest individual model evaluated, \texttt{Gemma 3 4B}, completes test generation in just \textbf{1 hour and 31 minutes} for the entire mergedataset, averaging \textbf{4.3 seconds per scenario}.
 This makes it not only comparable but faster than Differential EvoSuite (1h 57min), although with a lower detection rate (3 vs. 6 conflicts).
 
 To balance efficiency and high recall, the ensembles (detailed in Section~\ref{subsec:rq3_results}) offer competitive alternatives:
 
 \begin{itemize}
-    \item \textbf{Surpassing Traditional Tools:} The combination of \texttt{Gemma 3 4B} and \texttt{Gemma 3 27B} takes approximately \textbf{8h 27min}.
+    \item \textbf{Surpassing Traditional Tools:} The combination of \texttt{Gemma 3 4B} and \texttt{Gemma 3 27B} takes approximately \textbf{8h 27min}, averaging \textbf{24.1 seconds per scenario}.
     While this is slower than Differential EvoSuite, it achieves a higher detection rate.
     Crucially, this ensemble detects 7 semantic conflicts compared to EvoSuite's 5 and Differential's 6, with an efficiency rate of roughly 0.82 conflicts/hour (the same as EvoSuite, while worse than Differential's 3.06 conflicts/hour).
 
-    \item \textbf{Full Coverage:} The heterogeneous ensemble required to detect all 10 conflicts totals approximately \textbf{73h 4min}.
+    \item \textbf{Full Coverage:} The heterogeneous ensemble required to detect all 10 conflicts totals approximately \textbf{73h 4min}, averaging \textbf{208.1 seconds per scenario}.
     Although computationally expensive, this is nearly \textbf{two times faster} than the union of Code Llama 70B configurations (132h) while detecting \textbf{double the number of conflicts} (10 vs. 5).
     The bulk of this time is attributed to the deep reasoning model (\texttt{DeepSeek R1 70B}), which is essential for capturing edge cases that no other model or tool could identify.
 \end{itemize}
