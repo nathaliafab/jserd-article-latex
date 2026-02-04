@@ -66,11 +66,13 @@
   breaklines=true,
   showstringspaces=false,
   escapeinside={(*@}{@*)},
-  captionpos=b
+  captionpos=b,
+  linewidth=\columnwidth,
+  xleftmargin=1.25em
 }
 
 
-\title[Assessing the Effectiveness of Multiple Large Language Models in Detecting Semantic Conflicts]{Assessing the Effectiveness of Multiple Large Language Models in Detecting Semantic Conflicts}
+\title[Assessing the Effectiveness of Large Language Models in Detecting Semantic Conflicts]{Assessing the Effectiveness of Large Language Models in Detecting Semantic Conflicts}
 
 
 \author[Barbosa et al. 2026]{
@@ -98,12 +100,13 @@ Part of this problem is due to the natural limitations of unit test generation t
 To understand if these limitations can be overcome by large language models (LLMs), this work proposes, and integrates into SMAT, a new test generation tool based on
 \novo{the Ollama framework to interface with various local LLMs, including the Llama, Gemma, DeepSeek, and Qwen families.}
 \novo{We then explore these models' capability to generate tests, using different interaction strategies, prompts with different contents, and different model parameter configurations.}
-We evaluate the results with two distinct samples: a benchmark with simpler systems, used in related works, and a more significant sample based on complex systems used in practice.
+We evaluate the results with two distinct samples: a benchmark with simpler systems, used in related work, and a more significant sample based on complex systems used in practice.
 Finally, we evaluate the effectiveness of the new SMAT extension in detecting conflicts,
 \novo{comparing the selected LLMs with each other and against the original test generation tools used by SAM.}
-\novo{Our evaluation shows that LLMs effectively detect semantic conflicts, with Llama and Qwen outperforming the other models individually.
+\novo{Our evaluation shows that LLMs effectively detect semantic conflicts, with Llama and Qwen outperforming the other models.
+While no single model could surpass traditional tools, multiple models combined achieved superior performance in conflict detection.
 Overall, the new extension identified three additional conflicts undetected by SAM.
-These results reinforce previous findings that LLMs can generate unit tests that are effective in detecting semantic conflicts.}
+These results reinforce previous findings that LLMs can generate unit tests that are effective in detecting semantic conflicts, while demonstrating the superior effectiveness of multi-model approaches.}
 
 \end{abstract}
 

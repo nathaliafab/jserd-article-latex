@@ -6,9 +6,9 @@ To exemplify what semantic conflicts are, consider the following example, based 
 %
 \begin{lstlisting}[language=Java, caption={Method changed by developers}, label={lst:cleantext}]
 cleanText() {
-(*@\colorbox{bgblue}{normalizeWhiteSpace();}@*)
-removeComments();
-(*@\colorbox{bgyellow}{removeDuplicateWords();}@*)
+  (*@\colorbox{bgblue}{normalizeWhiteSpace();}@*)
+  removeComments();
+  (*@\colorbox{bgyellow}{removeDuplicateWords();}@*)
 }
 \end{lstlisting}
 
