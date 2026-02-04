@@ -132,8 +132,9 @@ All prompts used for each project tested in the experiments are available in the
 
 These prompts are sent, via the REST API of Ollama (an open-source platform for local execution of LLMs), to
 \novo{the different models available through this framework.
-The models can return multiple responses for each prompt, allowing the generation of diverse test cases for the same target method.
-For this study, we configured the tool to generate only one response per prompt, per target method in each branch (Left and Right).}
+Although the models can return multiple responses for each prompt to create diverse test cases, we configured the tool to generate a single response per target method in each branch.
+This decision aligns with our use of fixed seeds (detailed in Section~\ref{subsec:experimental_procedures}), as consistent initialization typically results in limited variation across subsequent outputs.
+Consequently, multiple generations would offer fewer benefits in this setup compared to scenarios involving random seeds, where additional outputs could significantly enhance diversity.}
 
 \paragraph{Output Processing.}
 
@@ -203,13 +204,14 @@ in turn, PetClinic was not included due to Java version incompatibility with SMA
 This choice allows evaluating the model's capability to generate unit tests both in more controlled and didactic contexts and in scenarios extracted from real systems.
 
 \subsection{Experimental Procedures}
+\label{subsec:experimental_procedures}
 
 In this study, we aim to answer the following research questions:
 
 \begin{itemize}
-\item \textbf{RQ1:} Does any configuration enable the generation of more effective tests for detecting semantic conflicts?
+\item \textbf{RQ1:} Do specific configurations of prompt format, temperature, or model architecture enable the generation of more effective tests for detecting semantic conflicts?
 
-\item \textbf{RQ2:} To what extent is the Ollama-based tool effective for the automatic detection of semantic conflicts (in merge scenarios)?
+\item \textbf{RQ2:} To what extent is the proposed tool effective for the automatic detection of semantic conflicts in merge scenarios?
 
 \novo{
 \item \textbf{RQ3:} Do any of the evaluated LLMs outperform the others in test generation and semantic conflict detection?
