@@ -6,9 +6,9 @@ To exemplify what semantic conflicts are, consider the following example, based 
 %
 \begin{lstlisting}[language=Java, caption={Method changed by developers}, label={lst:cleantext}]
 cleanText() {
-(*@\colorbox{bgblue}{normalizeWhiteSpace();}@*)
-removeComments();
-(*@\colorbox{bgyellow}{removeDuplicateWords();}@*)
+  (*@\colorbox{bgblue}{normalizeWhiteSpace();}@*)
+  removeComments();
+  (*@\colorbox{bgyellow}{removeDuplicateWords();}@*)
 }
 \end{lstlisting}
 
@@ -92,6 +92,6 @@ The selected models are as follows:
 These models were selected based on three key criteria essential for our study: availability, architectural diversity, and proven capabilities.
 First, regarding availability and efficiency, all selected models are deployable via the Ollama framework, ensuring the reproducibility of our local execution environment.
 Second, to ensure architectural diversity, we included varied architectures, ranging from distilled reasoning models (DeepSeek R1) and Mixture-of-Experts (Qwen3 30B) to standard dense models (Qwen3 32B) and multimodal experts (Llama 4, Gemma 3), to investigate how different structural approaches impact test generation for semantic conflict detection.
-Finally, and most crucially, the selection prioritized models with proven coding and reasoning capabilities, as identifying semantic conflicts requires reasoning about program states and logic rather than simple syntactic completion.
+Finally, the selection considered models with established coding and reasoning capabilities, as identifying semantic conflicts likely benefits from reasoning about program states and logic beyond simple syntactic completion.
 By evaluating these high-performing models, we aim to determine if their advanced reasoning capabilities translate into improved effectiveness in generating tests that can uncover semantic conflicts during code integration.
 }

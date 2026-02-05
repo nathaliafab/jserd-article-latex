@@ -121,7 +121,7 @@ These results indicate that the choice of temperature directly impacts both the 
 Lower temperatures favor higher volume and superior compilation rates, while higher temperatures tend to reduce both indicators.
 Furthermore, the \textit{prompt} strategy also influences the syntactic quality of tests, with the provision of an example (1-shot) leading to more compilable and, therefore, syntactically more correct codes.
 
-\subsection{RQ1: Does any configuration enable the generation of more effective tests for detecting semantic conflicts?}
+\subsection{RQ1: Do specific configurations of prompt format, temperature, or model architecture enable the generation of more effective tests for detecting semantic conflicts?}
 
 \begin{table*}[!t]
 \centering
@@ -160,8 +160,10 @@ No configuration in isolation was able to detect all conflicts.
 The \texttt{getAllEventTypes()} conflict was the only one identified in all eight experimental runs, in addition to being the only one not previously detected by any of the other tools integrated into SMAT.
 In this merge scenario, both the Left and Right branches added distinct elements to the same list, resulting in different final sizes for the collection: the Left branch produces a list with 23 elements, while the Right branch generates only 21.
 
-A possible explanation for the fact that tools like EvoSuite did not detect this conflict involves limitations imposed by the experimental parameters adopted in previous works, such as the seeds used, the execution time limit (timeout of 300 seconds per scenario), and the fitness function employed to guide test generation.
-These factors may restrict the exploration of the search space or hinder the generation of specific assertions for this type of divergence.
+A possible explanation for why tools like EvoSuite missed this conflict lies in the experimental constraints adopted in previous works, such as the choice of seeds, the execution timeout (300 seconds per scenario), and the fitness function employed to guide test generation.
+These factors may restrict search space exploration or hinder the generation of specific assertions for this type of divergence.
+Merely increasing EvoSuite's budget may not improve results under the same fitness function.
+However, refining the fitness function in conjunction with a larger budget could potentially enhance detection capabilities.
 
 The proposed tool with the Code Llama 70B model, on the other hand, managed to identify this inconsistency by generating tests that explicitly verify the size of the list returned by the method.
 
@@ -202,7 +204,7 @@ The \texttt{getUrl()} conflict was identified by DeepSeek R1 32B and 70B in the 
 The detection of the \texttt{getUrl()} conflict in \texttt{spring-boot} warrants specific attention as it represents a distinct category of merge issues known as \textit{post-integration changes}.
 In this merge scenario, both the Left and Right branches modified the parameters of the URL object returned by the \texttt{getUrl()} method in the \texttt{ExplodedArchive} class.
 Since both changes occurred on the same lines, a textual conflict arose.
-This conflict was resolved by the integrator, who adopted neither of the two changes;
+This conflict was resolved by the integrator, who adopted neither of the two changes.
 Instead, Merge version used the \texttt{URI.toURL()} method, diverging from both implementations by not using the constructor of the \texttt{URL} class directly.
 This case involves a textual conflict resolved by an integrator, where the resolution introduced a semantic conflict.
 \cite{silva2022build} defines \textit{post-integration changes} as modifications intended to resolve textual merge conflicts that inadvertently introduce build issues.
@@ -277,14 +279,14 @@ Therefore, an ensemble approach combining different models and strategies proves
 \end{tcolorbox}
 
 
-\subsection{RQ2: To what extent is the Ollama-based tool effective for the automatic detection of semantic conflicts (in merge scenarios)?}
+\subsection{RQ2: To what extent is the proposed tool effective for the automatic detection of semantic conflicts in merge scenarios?}
 
 \novo{
 Table~\ref{tab:detected_conflicts} positions all models evaluated in this work in relation to established test generation tools integrated into SMAT.
 Also, the best configuration for Code Llama 70B (zero-shot, temperature 0.0) and the union of all Code Llama 70B experimental runs are highlighted for comparison.
 
-The union of all experimental runs of Code Llama 70B detected a total of \textbf{5 conflicts}, a performance comparable to EvoSuite and superior to Randoop.
-There were four configurations that achieved better performance by detecting \textbf{6 conflicts} each: Llama4 16x17B and Qwen3 32B, both in the 1-shot configuration with temperatures 0.0 and 0.7.
+The union of all experimental runs of Code Llama 70B detected a total of \textbf{5 conflicts}, a performance comparable to EvoSuite and superior to Randoop, although significantly more expensive.
+In the new study, four model configurations outperformed these results by detecting \textbf{6 conflicts} each: Llama4 16x17B and Qwen3 32B, both in the 1-shot configuration with temperatures 0.0 and 0.7.
 
 These configurations detected the same number as Differential EvoSuite, which was the best performing traditional tool.
 
@@ -305,13 +307,14 @@ Conflict detection does not depend only on tests that fail or pass, but rather o
 }
 
 \begin{tcolorbox}[colback=rq2bg, colframe=purple!40!black, title=RQ2]
-The proposed tool proved to be effective for the automatic detection of semantic conflicts in merge scenarios, surpassing traditional tools like Randoop and EvoSuite in terms of detected conflicts and achieving competitive performance with Evosuite and Differential EvoSuite.
-Furthermore, it was able to identify three novel conflicts not detected by other SMAT tools, although at the cost of significantly higher execution times.
+The proposed tool proved effective for the automatic detection of semantic conflicts in merge scenarios, surpassing traditional tools like Randoop and EvoSuite in the number of detected conflicts, while achieving detection performance competitive with Differential EvoSuite.
+Furthermore, the combination of different LLM configurations identified three novel conflicts missed by other SMAT tools, albeit at the cost of significantly higher execution times.
 \end{tcolorbox}
 
 
 \novo{
 \subsection{RQ3: Do any of the evaluated LLMs outperform the others in test generation and semantic conflict detection?}
+\label{subsec:rq3_results}
 
 Analyzing Tables~\ref{tab:all_models_tests_quantitative}, \ref{tab:all_models_conflicts_matrix}, and \ref{tab:detected_conflicts}, we observe that no single model dominates across all performance metrics.
 There is a significant trade-off between execution speed and detection capability: smaller models like Gemma 3 4B are extremely fast (approx. 4 seconds per output) but miss some conflicts, while larger models like DeepSeek R1 70B provide deeper reasoning (detecting unique edge cases) but require substantially more time (over 2 minutes per output) and computational resources.
@@ -384,56 +387,57 @@ This suggests that the complexity of the code in the dataset directly influences
 \begin{table}[!t]
 \centering
 \caption{
-Estimated total generation times for the merge dataset.
+Estimated total generation times for the mergedataset and average time per scenario.
 Values compare traditional tools, Code Llama 70B baselines, and the proposed ensembles.
 }
 \label{tab:execution_time_comparison}
 \resizebox{\columnwidth}{!}{%
-    \begin{tabular}{@{}lr@{}}
+    \begin{tabular}{@{}lrr@{}}
     \toprule
-    \textbf{Approach} & \textbf{Total Time} \\
+    \textbf{Approach} & \textbf{Total Time} & \textbf{Avg. Time/Scenario (s)} \\
     \midrule
-    \multicolumn{2}{l}{\textit{Traditional Tools}} \\
-    \hspace{3mm} Differential EvoSuite & 1h 57min \\
-    \hspace{3mm} EvoSuite & 6h 7min \\
+    \multicolumn{3}{l}{\textit{Traditional Tools}} \\
+    \hspace{3mm} Differential EvoSuite & 1h 57min & 5.6 s \\
+    \hspace{3mm} EvoSuite & 6h 7min & 17.4 s \\
     \addlinespace
     
-    \multicolumn{2}{l}{\textit{Code Llama 70B Baselines}} \\
-    \hspace{3mm} Code Llama 70B (1-shot, temperature 0.0) & 27h 45min \\
-    \hspace{3mm} Code Llama 70B (zero-shot, temperature 0.0) & 22h 58min \\
-    \hspace{3mm} Code Llama 70B (1-shot, temperature 0.7) & 6h 5min \\
-    \hspace{3mm} Code Llama 70B (zero-shot, temperature 0.7) & 9h 28min \\
-    \hspace{3mm} Code Llama 70B (union of all configurations) & 132h 32min \\
+    \multicolumn{3}{l}{\textit{Code Llama 70B Baselines}} \\
+    \hspace{3mm} Code Llama 70B (1-shot, T=0.0) & 27h 45min & 79.0 s \\
+    \hspace{3mm} Code Llama 70B (zero-shot, T=0.0) & 22h 58min & 65.4 s \\
+    \hspace{3mm} Code Llama 70B (1-shot, T=0.7) & 6h 5min & 17.3 s \\
+    \hspace{3mm} Code Llama 70B (zero-shot, T=0.7) & 9h 28min & 27.0 s \\
+    \hspace{3mm} Code Llama 70B (union of all configurations) & 132h 32min & 377.5 s \\
     \addlinespace
     
-    \multicolumn{2}{l}{\textit{New Models \& Ensembles}} \\
-    \hspace{3mm} \textbf{Gemma 3 4B (1-shot, temperature 0.0)} & \textbf{1h 31min} \\
-    \hspace{3mm} \textbf{Ensemble: Surpassing Traditional (7 conflicts)} & \textbf{8h 27min} \\
-    \hspace{3mm} \textbf{Ensemble: Full Coverage (10 conflicts)} & \textbf{73h 4min} \\
+    \multicolumn{3}{l}{\textit{New Models \& Ensembles}} \\
+    \hspace{3mm} \textbf{Gemma 3 4B (1-shot, T=0.0)} & \textbf{1h 31min} & \textbf{4.3 s} \\
+    \hspace{3mm} \textbf{Ensemble: Surpassing Traditional (7 conflicts)} & \textbf{8h 27min} & \textbf{24.1 s} \\
+    \hspace{3mm} \textbf{Ensemble: Full Coverage (10 conflicts)} & \textbf{73h 4min} & \textbf{208.1 s} \\
     \bottomrule
     \end{tabular}
 }
 \end{table}
 
-Table~\ref{tab:execution_time_comparison} presents a comparison of execution times.
-Previously, the tool with Code Llama 70B presented significant challenges regarding efficiency. Its fastest configuration took approximately 6 hours, while the union of all configurations required over 132 hours.
+Table~\ref{tab:execution_time_comparison} compares the execution times of traditional test generation tools (EvoSuite and Differential EvoSuite), standalone LLM-based approaches (Code Llama 70B baselines and newer models), and the proposed ensemble configurations.
+Previously, the tool with Code Llama 70B presented significant challenges regarding efficiency.
+Processing the entire mergedataset with its fastest configuration took approximately 6 hours, while the union of all configurations required over 132 hours.
 
 However, the introduction of newer, more efficient models significantly alters this landscape.
-The fastest individual model evaluated, \texttt{Gemma 3 4B}, completes test generation in just \textbf{1 hour and 31 minutes} for the entire mergedataset.
+The fastest individual model evaluated, \texttt{Gemma 3 4B}, completes test generation in just \textbf{1 hour and 31 minutes} for the entire mergedataset, averaging \textbf{4.3 seconds per scenario}.
 This makes it not only comparable but faster than Differential EvoSuite (1h 57min), although with a lower detection rate (3 vs. 6 conflicts).
 
-To balance efficiency and high recall, the proposed ensembles offer competitive alternatives:
+To balance efficiency and high recall, the ensembles (detailed in Section~\ref{subsec:rq3_results}) offer competitive alternatives:
 
 \begin{itemize}
-    \item \textbf{Surpassing Traditional Tools:} The combination of \texttt{Gemma 3 4B} and \texttt{Gemma 3 27B} takes approximately \textbf{8h 27min}.
+    \item \textbf{Surpassing Traditional Tools:} The combination of \texttt{Gemma 3 4B} and \texttt{Gemma 3 27B} takes approximately \textbf{8h 27min}, averaging \textbf{24.1 seconds per scenario}.
     While this is slower than Differential EvoSuite, it achieves a higher detection rate.
     Crucially, this ensemble detects 7 semantic conflicts compared to EvoSuite's 5 and Differential's 6, with an efficiency rate of roughly 0.82 conflicts/hour (the same as EvoSuite, while worse than Differential's 3.06 conflicts/hour).
 
-    \item \textbf{Full Coverage:} The heterogeneous ensemble required to detect all 10 conflicts totals approximately \textbf{73h 4min}.
+    \item \textbf{Full Coverage:} The heterogeneous ensemble required to detect all 10 conflicts totals approximately \textbf{73h 4min}, averaging \textbf{208.1 seconds per scenario}.
     Although computationally expensive, this is nearly \textbf{two times faster} than the union of Code Llama 70B configurations (132h) while detecting \textbf{double the number of conflicts} (10 vs. 5).
     The bulk of this time is attributed to the deep reasoning model (\texttt{DeepSeek R1 70B}), which is essential for capturing edge cases that no other model or tool could identify.
 \end{itemize}
 
-While traditional tools remain highly efficient for standard conflicts, modern lightweight LLMs have closed the speed gap.
-Furthermore, optimized ensembles provide a scalable trade-off: they can slightly exceed the runtime of traditional tools to achieve superior detection rates or invest significant compute time to uncover complex, otherwise undetectable semantic conflicts.
+While traditional tools remain highly efficient for standard conflicts, modern lightweight LLMs have closed the speed gap, albeit requiring significantly more powerful hardware.
+Furthermore, optimized ensembles provide a scalable trade-off as they can slightly exceed the runtime of traditional tools to achieve superior detection rates or invest significant compute time to uncover complex, otherwise undetectable semantic conflicts, though at the expense of much higher energy and computational consumption compared to traditional CPU-based tools.
 }
