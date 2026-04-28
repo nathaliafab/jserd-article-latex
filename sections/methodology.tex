@@ -10,6 +10,7 @@ Next, the process of integrating the module into SMAT is presented, as well as t
 }
 
 \subsection{Integration of the Ollama-based Tool into SMAT}
+\label{subsec:integration}
 
 As mentioned in Section~\ref{sec:motivation}, the SMAT architecture is modular, allowing the addition of new tools and functionalities as needed.
 In this context, we developed a complete automated test generation tool, which uses
@@ -22,7 +23,7 @@ The new tool expands the existing Test Generation, adding a pipeline that perfor
 \begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{images/smat-architecture.png}
-    \caption{Architecture of the Ollama-based tool integrated into SMAT.}
+    \caption{Architecture and output processing of the Ollama-based tool integrated into SMAT.}
     \label{fig:smat-architecture}
 \end{figure*}
 
@@ -54,6 +55,10 @@ Your task is to provide JUnit tests for the given method in the class under test
 You have to answer with the test code only, inside code blocks (\verb|```|).\\
 The tests should start with \verb|@Test|.
 \end{tcolorbox}
+
+\rev{Note that while the \texttt{system} message defines the persona's expertise, it does not explicitly restrict the generation to specific versions of the Java language or the JUnit framework.
+This intentional choice was made to evaluate the models' baseline behavior; however, as discussed in Section~\ref{sec:threats-to-validity}, this lack of version constraint may lead models to generate code using modern standards.
+Since the SMAT environment is based on Java 8 and JUnit 4.12, such discrepancies are a known factor in the reported compilation failures.}
 
 The \texttt{user} messages provide the main input to the model and can be related to the \textit{Recipe} and \textit{Context Manager} patterns.
 These messages describe code information, the target method to be tested, and instructions for the model, delimiting the task scope and the desired requirements.
@@ -138,14 +143,7 @@ Consequently, multiple generations would offer fewer benefits in this setup comp
 
 \paragraph{Output Processing.}
 
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.8\textwidth]{images/smat-architecture2.png}
-\caption{Output processing of the Ollama-based tool.}
-\label{fig:smat-architecture2}
-\end{figure*}
-
-Figure~\ref{fig:smat-architecture2} illustrates the output processing
+\rev{Figure~\ref{fig:smat-architecture} also illustrates} the output processing
 \novo{of the proposed tool, which is similar regardless of the LLM used.}
 As shown in step (3), the LLM responses are considered here as potential test suites.
 Each of them goes through a cleaning step using regular expressions, with the goal of removing segments that do not correspond to valid Java code.

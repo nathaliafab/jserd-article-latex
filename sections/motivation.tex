@@ -2,7 +2,7 @@
 \label{sec:motivation}
 
 Semantic conflicts often go unnoticed by traditional version control tools, which focus only on textual differences and ignore behavioral interactions between integrated changes.
-To exemplify what semantic conflicts are, consider the following example, based on the motivation of the work of~\cite{leuson2020}: two developers, Nivan and Renato, work simultaneously on a project, each making changes to the same method of a class, as shown in Listing~\ref{lst:cleantext}.
+To exemplify what semantic conflicts are, consider the following example, \rev{based on the work} of~\cite{leuson2020}: two developers, Nivan and Renato, work simultaneously on a project, each making changes to the same method of a class, as shown in Listing~\ref{lst:cleantext}.
 %
 \begin{lstlisting}[language=Java, caption={Method changed by developers}, label={lst:cleantext}]
 cleanText() {
@@ -41,6 +41,7 @@ exploring the potential of these technologies to increase effectiveness in detec
 
 As the manual identification of semantic conflicts is a complex task, SMAT was developed to identify them using automated unit test generation in merge scenarios.
 The tool receives as input a set of merge scenarios, where each scenario includes information such as the project name, a quadruple of commits representing the Base (common to all), Left (modification by one developer), Right (modification by another developer), and Merge (result of the integration between Left and Right) versions, in addition to the paths of the code files, the target classes, and the elements that were simultaneously modified by Left and Right.
+\rev{Consistent with the technical requirements of the analyzed projects, the entire SMAT environment operate using Java 8 and JUnit 4.12 by default.}
 
 The SMAT architecture is composed of the Test Generation, Test Execution, Test Dynamic Analysis, and Output Generation modules.
 The operation of these modules is summarized in three main steps:

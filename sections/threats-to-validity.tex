@@ -20,6 +20,11 @@ Consequently, execution time metrics should be interpreted as indicative orders 
 The evaluation metrics focused primarily on compilation rates and the quantitative detection of semantic conflicts.
 We did not extensively evaluate other quality aspects of the generated tests, such as code coverage, readability, or potential flakiness (intermittent failures not caused by the merge).
 
+\rev{A further threat involves the technical alignment between the generated code and the experimental framework.
+The SMAT environment and the analyzed projects are based on Java 8 and JUnit 4.12.
+However, since the prompts (detailed in Section~\ref{subsec:integration}) do not explicitly restrict the library versions, LLMs may generate test code using features from newer frameworks (e.g., JUnit 5 or newer).
+This mismatch can lead to compilation failures that do not necessarily reflect the model's inability to understand the code logic, but rather a version discrepancy, potentially deflating the reported compilation rates.}
+
 Additionally, the prompt engineering space is vast; our study was limited to zero-shot and 1-shot configurations with two temperature settings.
 Other prompting strategies (e.g., Chain-of-Thought) or agentic approaches could potentially yield different results.
 

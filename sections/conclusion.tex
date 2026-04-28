@@ -17,6 +17,7 @@ Finally, dataset complexity significantly impacts compilation rates: the simpler
 The results present direct implications for the development of LLM-based tools for semantic conflict detection.
 The diversity in detection coverage across models and configurations demonstrates that ensemble strategies, rather than single-model optimization, should be the focus of future research.
 Our results show that combining lightweight models (Gemma 3 4B, ~1.5h execution) with mid-sized models (Gemma 3 27B) can surpass traditional tools, while comprehensive ensembles can achieve full coverage (10 conflicts) in 73 hours --- significantly more efficient than the 132+ hours required by Code Llama 70B alone for fewer conflicts (5).
+\rev{Beyond efficiency, this approach identified three unique conflicts that were previously undetected, representing a $200\%$ improvement compared to the single unique conflict identified by Code Llama 70B in our previous work~(\cite{sast_nfab}).}
 
 The predominance of 1-shot configurations in achieving better results highlights the importance of providing examples in prompts, though optimal strategies vary by model architecture.
 The computational cost analysis reveals that modern lightweight LLMs have closed the efficiency gap with traditional tools: Gemma 3 4B executes faster than Differential EvoSuite (1.5h vs 2h), demonstrating that LLM-based detection is now practically viable for real-world scenarios.
