@@ -43,6 +43,7 @@
 \newcommand{\cmark}{\ding{51}} % ✔
 \newcommand{\xmark}{\textemdash} % —
 \newcommand{\pb}[1]{{\color{red}{(#1)}}}
+\newcommand{\rev}[1]{{\color{blue}{{#1}}}}
 \newcommand{\novo}[1]{{#1}}
 
 %%%%%%% IMPORTANT: We disable hyperlinks by default with this line, to avoid the error "\pdfendlink ended up in different nesting level" while writing.
@@ -96,16 +97,16 @@
 Semantic conflicts occur when a developer introduces changes to a codebase that unintentionally affect the behavior of changes integrated in parallel by other developers.
 Since merge tools used in practice cannot detect this type of conflict, complementary tools have been proposed, such as SAM (SemAntic Merge), based on the SMAT approach and relies on the generation and execution of unit tests in Java.
 Despite showing good conflict detection capabilities, SAM presents a high rate of false negatives (existing conflicts not signaled by it).
-Part of this problem is due to the natural limitations of unit test generation tools, specifically Randoop and EvoSuite. 
+Part of this problem is due to the natural limitations of unit test generation tools, specifically Randoop and EvoSuite.
 To understand if these limitations can be overcome by large language models (LLMs), this work proposes, and integrates into SMAT, a new test generation tool based on
 \novo{the Ollama framework to interface with various local LLMs, including the Llama, Gemma, DeepSeek, and Qwen families.}
 \novo{We then explore these models' capability to generate tests, using different interaction strategies, prompts with different contents, and different model parameter configurations.}
 We evaluate the results with two distinct samples: a benchmark with simpler systems, used in related work, and a more significant sample based on complex systems used in practice.
 Finally, we evaluate the effectiveness of the new SMAT extension in detecting conflicts,
-\novo{comparing the selected LLMs with each other and against the original test generation tools used by SAM.}
+\novo{comparing the selected LLMs with each other and against the original test generation tools used by SAM}\rev{: Randoop, Randoop Clean, EvoSuite, and Differential EvoSuite}.
 \novo{Our evaluation shows that LLMs effectively detect semantic conflicts, with Llama and Qwen outperforming the other models.
 While no single model could surpass traditional tools, multiple models combined achieved superior performance in conflict detection.
-Overall, the new extension identified three additional conflicts undetected by SAM.
+Overall, the new extension identified three additional conflicts undetected by SAM\rev{, representing a $200\%$ improvement in identifying unique conflicts compared to the single-model approach (Code Llama 70B) used in our previous work}.
 These results reinforce previous findings that LLMs can generate unit tests that are effective in detecting semantic conflicts, while demonstrating the superior effectiveness of multi-model approaches.}
 
 \end{abstract}
