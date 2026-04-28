@@ -90,16 +90,20 @@ month =May}
 @article{citywalk,
 author = {Zhang, Yuwei and Lu, Qingyuan and Liu, Kai and Dou, Wensheng and Zhu, Jiaxin and Qian, Li and Zhang, Chunxi and Lin, Zheng and Wei, Jun},
 title = {CITYWALK: Enhancing LLM-Based C++ Unit Test Generation via Project-Dependency Awareness and Language-Specific Knowledge},
-year = {2025},
+year = {2026},
+issue_date = {May 2026},
 publisher = {Association for Computing Machinery},
 address = {New York, NY, USA},
+volume = {35},
+number = {5},
 issn = {1049-331X},
 url = {https://doi.org/10.1145/3763791},
 doi = {10.1145/3763791},
-abstract = {Unit testing plays a pivotal role in the software development lifecycle, as it ensures code quality. However, writing high-quality unit tests remains a time-consuming task for developers in practice. More recently, the application of large language models (LLMs) in automated unit test generation has demonstrated promising results. Existing approaches primarily focus on interpreted programming languages (e.g., Java), while mature solutions tailored to compiled programming languages like C++ are yet to be explored. The intricate language features of C++, such as pointers, templates, and virtual functions, pose particular challenges for LLMs in generating both executable and high-coverage unit tests. To tackle the aforementioned problems, this paper introduces CITYWALK, a novel LLM-based framework for C++ unit test generation. CITYWALK enhances LLMs by providing a comprehensive understanding of the dependency relationships within the project under test via program analysis. Furthermore, CITYWALK incorporates language-specific knowledge about C++ derived from project documentation and empirical observations, significantly improving the correctness of the LLM-generated unit tests. We implement CITYWALK by employing the widely popular LLM GPT-4o. The experimental results show that CITYWALK outperforms current state-of-the-art approaches on a collection of ten popular C++ projects. Our findings demonstrate the effectiveness of CITYWALK in generating high-quality C++ unit tests.},
-note = {Just Accepted},
+abstract = {Unit testing plays a pivotal role in the software development lifecycle, as it ensures code quality. However, writing high-quality unit tests remains a time-consuming task for developers in practice. More recently, the application of large language models (LLMs) in automated unit test generation has demonstrated promising results. Existing approaches primarily focus on interpreted programming languages (e.g., Java), while mature solutions tailored to compiled programming languages like C++ are yet to be explored. The intricate language features of C++, such as pointers, templates, and virtual functions, pose particular challenges for LLMs in generating both executable and high-coverage unit tests. To tackle the aforementioned problems, this article introduces CITYWALK, a novel LLM-based framework for C++ unit test generation. CITYWALK enhances LLMs by providing a comprehensive understanding of the dependency relationships within the project under test via program analysis. Furthermore, CITYWALK incorporates language-specific knowledge about C++ derived from project documentation and empirical observations, significantly improving the correctness of the LLM-generated unit tests. We implement CITYWALK by employing the widely popular LLM GPT-4o. The experimental results show that CITYWALK outperforms current state-of-the-art approaches on a collection of ten popular C++ projects. Our findings demonstrate the effectiveness of CITYWALK in generating high-quality C++ unit tests.},
 journal = {ACM Trans. Softw. Eng. Methodol.},
-month = aug,
+month = apr,
+articleno = {127},
+numpages = {32},
 keywords = {Unit Test Generation, Large Language Model, Program Dependence Analysis, Language-Specific Knowledge, Retrieval-Augmented Generation}
 }
 
@@ -151,14 +155,20 @@ numpages = {26},
 keywords = {distributed software development, merge conflict, pull request, Pull-based software development}
 }
 
-@misc{white2023promptpatterncatalogenhance,
-      title={A Prompt Pattern Catalog to Enhance Prompt Engineering with ChatGPT}, 
-      author={Jules White and Quchen Fu and Sam Hays and Michael Sandborn and Carlos Olea and Henry Gilbert and Ashraf Elnashar and Jesse Spencer-Smith and Douglas C. Schmidt},
-      year={2023},
-      eprint={2302.11382},
-      archivePrefix={arXiv},
-      primaryClass={cs.SE},
-      url={https://arxiv.org/abs/2302.11382}, 
+@inproceedings{white2023promptpatterncatalogenhance,
+author = {White, Jules and Fu, Quchen and Hays, Sam and Sandborn, Michael and Olea, Carlos and Gilbert, Henry and Elnashar, Ashraf and Spencer-Smith, Jesse and Schmidt, Douglas C.},
+title = {A Prompt Pattern Catalog to Enhance Prompt Engineering with ChatGPT},
+year = {2023},
+isbn = {9781941652190},
+publisher = {The Hillside Group},
+address = {USA},
+abstract = {Prompt engineering is becoming a critical skill for software developers by facilitating enhanced interactions with conversational large language models (LLMs), such as ChatGPT, Claude, and Gemini. This emerging discipline focuses on crafting prompts, which are instructions that guide LLMs in generating precise outputs, automating tasks, and ensuring adherence to specific qualitative and quantitative standards. Prompts are also a form of natural language programming that tailor the dialogue between users and LLMs, optimizing input, output, and interaction dynamics for many computational tasks, such as developing software, analyzing documents, and/or addressing cyber vulnerabilities.This paper introduces a comprehensive catalog of prompt engineering techniques---structured as a collection of patterns---aimed at addressing common challenges encountered when integrating LLMs into the software development lifecycle. These prompt patterns serve as an effective means for knowledge transfer, similar to software patterns. In particular, they provide reusable solutions to common problems faced in particular contexts, such as output generation and interaction when conversing with LLMs in the domain of software-reliant systems.This paper provides three contributions to research on---and the practice of---prompt engineering for applying LLMs to aid users performing computational tasks. First, it establishes a framework for documenting and deploying prompt patterns across various domains, focusing on enhancing LLM utility in software development endeavors. Second, it curates a catalog of prompt patterns, validated through successful application in refining LLM interactions and outputs. Third, it explores the synergistic potential of creating more complex prompts by combining multiple prompt patterns.},
+booktitle = {Proceedings of the 30th Conference on Pattern Languages of Programs},
+articleno = {5},
+numpages = {31},
+keywords = {large language models, ChatGPT, prompt patterns, prompt engineering},
+location = {Monticello, IL, USA},
+series = {PLoP '23}
 }
 
 @article{safemerge,
@@ -469,12 +479,19 @@ keywords = {Large language model, Test generation, Unit testing}
       url={https://arxiv.org/abs/2002.06305}, 
 }
 
-@misc{holtzman2020curiouscaseneuraltext,
-      title={The Curious Case of Neural Text Degeneration}, 
-      author={Ari Holtzman and Jan Buys and Li Du and Maxwell Forbes and Yejin Choi},
-      year={2020},
-      eprint={1904.09751},
-      archivePrefix={arXiv},
-      primaryClass={cs.CL},
-      url={https://arxiv.org/abs/1904.09751}, 
+@inproceedings{holtzman2020curiouscaseneuraltext,
+  author       = {Ari Holtzman and
+                  Jan Buys and
+                  Li Du and
+                  Maxwell Forbes and
+                  Yejin Choi},
+  title        = {The Curious Case of Neural Text Degeneration},
+  booktitle    = {8th International Conference on Learning Representations, {ICLR} 2020,
+                  Addis Ababa, Ethiopia, April 26-30, 2020},
+  publisher    = {OpenReview.net},
+  year         = {2020},
+  url          = {https://openreview.net/forum?id=rygGQyrFvH},
+  timestamp    = {Sat, 29 Apr 2023 10:09:26 +0200},
+  biburl       = {https://dblp.org/rec/conf/iclr/HoltzmanBDFC20.bib},
+  bibsource    = {dblp computer science bibliography, https://dblp.org}
 }
