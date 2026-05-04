@@ -157,7 +157,7 @@ Values in parentheses: (temperature, seed). \cmark indicates detected conflict. 
 Table~\ref{tab:codellama_conflicts_matrix} offers a detailed view of the conflict detection capability, highlighting the distinct detection coverage provided by the experimental configurations.
 No configuration in isolation was able to detect all conflicts.
 
-The \texttt{getAllEventTypes()} conflict was the only one identified in all eight experimental runs, in addition to being the only one not previously detected by any of the other tools integrated into SMAT.
+The \texttt{getAllEventTypes()} conflict \rev{(described in Listings~\ref{lst:base_getAllEventTypes},~\ref{lst:right_getAllEventTypes},~\ref{lst:left_getAllEventTypes}, and~\ref{lst:merge_getAllEventTypes} in Appendix~\ref{sec:appendix_listings})} was the only one identified in all eight experimental runs, in addition to being the only one not previously detected by any of the other tools integrated into SMAT.
 In this merge scenario, both the Left and Right branches added distinct elements to the same list, resulting in different final sizes for the collection: the Left branch produces a list with 23 elements, while the Right branch generates only 21.
 
 A possible explanation for why tools like EvoSuite missed this conflict lies in the experimental constraints adopted in previous works, such as the choice of seeds, the execution timeout (300 seconds per scenario), and the fitness function employed to guide test generation.
@@ -201,7 +201,7 @@ The \texttt{getAllEventTypes()} conflict\footnote{\url{https://github.com/spgrou
 Other two conflicts not previously identified by SMAT tools were detected by multiple models: \texttt{getUrl()} in \texttt{spring-boot}\footnote{\url{https://github.com/spgroup/mergedataset/tree/master/spring-boot/af20dc6cc45c032573413c401f9f73aa75371744}} and \texttt{BUILT\_IN\_INDEX\_SETTINGS} in \texttt{elasticsearch}\footnote{\url{https://github.com/spgroup/mergedataset/tree/master/elasticsearch/d896886973660785aac45275ddb110c1a6babc57}}.
 The \texttt{getUrl()} conflict was identified by DeepSeek R1 32B and 70B in the 1-shot configuration with temperature 0.7, while the \texttt{BUILT\_IN\_INDEX\_SETTINGS} conflict was detected by DeepSeek 70B, Qwen 3 32B and Qwen 3 30B in almost all configurations.
 
-The detection of the \texttt{getUrl()} conflict in \texttt{spring-boot} warrants specific attention as it represents a distinct category of merge issues known as \textit{post-integration changes}.
+The detection of the \texttt{getUrl()} conflict \rev{(described in Listings~\ref{lst:base_getUrl},~\ref{lst:right_getUrl},~\ref{lst:left_getUrl}, and~\ref{lst:merge_getUrl} in Appendix~\ref{sec:appendix_listings})} in \texttt{spring-boot} warrants specific attention as it represents a distinct category of merge issues known as \textit{post-integration changes}.
 In this merge scenario, both the Left and Right branches modified the parameters of the URL object returned by the \texttt{getUrl()} method in the \texttt{ExplodedArchive} class.
 Since both changes occurred on the same lines, a textual conflict arose.
 This conflict was resolved by the integrator, who adopted neither of the two changes.

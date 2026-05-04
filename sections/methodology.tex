@@ -70,26 +70,26 @@ Here is the context of the method under test in the class \texttt{Text} on the \
 \medskip
 
 \textbf{Class fields:}
-\begin{quote}\ttfamily
+\begin{verbatim}
 public String text;
-\end{quote}
+\end{verbatim}
 
 \textbf{Constructors:}
-\begin{quote}\ttfamily
-public Text(String text) {\
-\ \ this.text = text;\
+\begin{verbatim}
+public Text(String text) {
+    this.text = text;
 }
-\end{quote}
+\end{verbatim}
 
 \textbf{Target Method Under Test:}
-\begin{quote}\ttfamily
-public void cleanText() {\
-\ \ Text inst = new Text(text);\
-\ \ inst.normalizeWhiteSpace();\
-\ \ inst.removeComments();\
-\ \ this.text = inst.text;\
+\begin{verbatim}
+public void cleanText() {
+    Text inst = new Text(text);
+    inst.normalizeWhiteSpace();
+    inst.removeComments();
+    this.text = inst.text;
 }
-\end{quote}
+\end{verbatim}
 
 \medskip
 
@@ -249,8 +249,12 @@ Each configuration applies 8 distinct prompts for each target method in each bra
 
 \paragraph{Experiment 2: Generation and Compilation Capability.}
 
-To evaluate the impact of code complexity (RQ4), we compared test generation and compilation on the two datasets, fixing temperature at 0.0 and applying 5 distinct prompts (4 \textit{zero-shot} and 1 \textit{1-shot}) using the Code Llama 70B model.
+To evaluate the impact of code complexity (RQ4), we compared test generation and compilation across both datasets using the Code Llama 70B model, with temperature fixed at 0.0 and five distinct prompt variations (four zero-shot and one 1-shot).
 The \textit{ASTER dataset} does not include change summaries as it does not contain merge scenarios.
+\rev{Our choice to limit this experiment to Code Llama 70B alone is justified by both practical and methodological considerations.
+First, the high computational cost and time required to execute the entire model ensemble across additional datasets were prohibitive.
+Second, Code Llama 70B serves as a representative baseline for our analysis.
+Given that newer models generally exhibit higher compilation rates and superior instruction-following, they are expected to mirror the performance trends observed here, albeit with potentially narrower margins.}
 
 \paragraph{Analysis of Results.}
 
