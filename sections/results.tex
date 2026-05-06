@@ -275,32 +275,36 @@ public void test00() throws MalformedURLException {
 \begin{table}[!t]
 \centering
 \caption{%
-Semantic conflicts detected by prompt context using Code Llama 70B.
-{*} indicates conflict not previously identified by SMAT tools.
+Comparison of semantic conflicts detected by prompt context: standalone Code Llama 70B versus the aggregate of other evaluated models. 
+{*} indicates a conflict not previously identified by SMAT tools.
 }
-\label{tab:conflitos_por_prompt}
+\label{tab:comparativo_conflitos_prompt}
 \small
-\begin{tabularx}{\columnwidth}{@{} l >{\raggedright\arraybackslash}X c @{}}
+\begin{tabularx}{\columnwidth}{@{} l >{\raggedright\arraybackslash}X cc @{}}
     \toprule
-    \textbf{Prompt} & \textbf{Context} & \textbf{Conflicts} \\
+    \textbf{Prompt} & \textbf{Context} & \textbf{\shortstack{Code Llama \\ (Standalone)}} & \textbf{\shortstack{Other Models \\ (Aggregate)}} \\
     \midrule
-    \texttt{prompt1} & Target method body & 1* \\
-    \texttt{prompt2} & Left and Right changes summary, target method body & 2* \\
-    \texttt{prompt3} & Class fields, target method body & 1* \\
-    \texttt{prompt4} & Constructors, target method body & 1* \\
-    \texttt{prompt5} & Left and Right changes summary, class fields, target method body & 2 \\
-    \texttt{prompt6} & Left and Right changes summary, constructors, target method body & 1* \\
-    \texttt{prompt7} & Class fields, constructors, target method body & 1 \\
-    \texttt{prompt8} & Left and Right changes summary, class fields, constructors, target method body & 1* \\
+    \texttt{prompt1} & Target method body & 1* & 7* \\
+    \texttt{prompt2} & Left and Right changes summary, target method body & 2* & 7* \\
+    \texttt{prompt3} & Class fields, target method body & 1* & 6* \\
+    \texttt{prompt4} & Constructors, target method body & 1* & 5* \\
+    \texttt{prompt5} & Left and Right changes summary, class fields, target method body & 2 & 8* \\
+    \texttt{prompt6} & Left and Right changes summary, constructors, target method body & 1* & 5* \\
+    \texttt{prompt7} & Class fields, constructors, target method body & 1 & 6* \\
+    \texttt{prompt8} & Left and Right changes summary, class fields, constructors, target method body & 1* & 6* \\
     \bottomrule
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:conflitos_por_prompt} explores how different prompt contexts influence detection.
-All prompts were able to identify at least one conflict.
-Prompts \texttt{prompt2} and \texttt{prompt5} stand out, detecting two semantic conflicts each.
-In both cases, the context provided to the model includes a summary of changes performed in the Left and Right branches (\textit{Left and Right changes summary}), that is, a concise description of the alterations made by each developer.
+\rev{Table~\ref{tab:comparativo_conflitos_prompt} explores how different prompt contexts influence detection, comparing the results of the Code Llama 70B baseline with the combined performance of the other models evaluated within the LUCIA tool.
+Across all configurations, every prompt succeeded in identifying at least one conflict.
+Notably, no single prompt configuration was capable of detecting all identified conflicts on its own, which highlights the importance of using complementary strategies.
+
+While Code Llama 70B reached its highest detection rate in prompts \texttt{prompt2} and \texttt{prompt5}, the ensemble of other models achieved a higher total coverage, reaching up to eight detected conflicts in \texttt{prompt5}.}
+In both prompts, the context provided to the model includes a summary of changes performed in the Left and Right branches (\textit{Left and Right changes summary}), that is, a concise description of the alterations made by each developer.
 However, this fact does not necessarily imply a causal relationship between the presence of this context in the prompt and the quantity of detected conflicts.
+\rev{It is important to consider that the "Other Models" column aggregates results from multiple architectures, while Code Llama 70B reflects the performance of a standalone model.
+This architectural diversity likely contributes to the superior coverage and allows for a broader evaluation of prompt robustness across different models, an analysis that is not feasible when examining Code Llama 70B in isolation.}
 These pieces of information lead us to answer the first research question:
 
 
