@@ -139,7 +139,8 @@ While \emph{ChatTesterMut} provides valuable insights into the individual capabi
 First, we shift the focus from generating tests for isolated stable classes to the dynamic context of software merges, processing tuples of four versions (Base, Left, Right, Merge).
 Second, our evaluation metric is not mutation coverage or code quality, but the specific ability to expose semantic conflicts --- defined as behavioral divergences that can be revealed through some heuristics in test execution results across the merge versions.
 Finally, while \emph{ChatTesterMut} benchmarks models individually to identify the best performers, our findings demonstrate that combined model configurations yield superior results in conflict detection.
-Instead, we propose a heterogeneous ensemble approach, leveraging the complementary strengths of models ranging from 4B to 70B parameters to uncover subtle integration issues that individual models miss.Specifically, our results show that no single model detects all semantic conflicts: the best individual configurations (Llama 4 16x17B and Qwen 3 32B) detected 6 conflicts each, matching Differential EvoSuite's performance.
+Instead, we propose a heterogeneous ensemble approach, leveraging the complementary strengths of models ranging from 4B to 70B parameters to uncover subtle integration issues that individual models miss.
+Specifically, our results show that no single model detects all semantic conflicts: the best individual configurations (Llama 4 16x17B and Qwen 3 32B) detected 6 conflicts each, matching Differential EvoSuite's performance.
 However, strategic ensembles can detect 7 conflicts (Gemma 3 4B + Gemma 3 27B) or even all 10 identified conflicts when combining four complementary configurations, demonstrating the value of model diversity over individual model optimization.
 
 Another notable agentic approach is presented by \citet{jain2025testforgefeedbackdrivenagentictest}.

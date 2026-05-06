@@ -4,26 +4,31 @@
 This work demonstrated that a tool based on large language models represent a promising alternative for the detection of semantic conflicts in code.
 \novo{
 We explored multiple open-source models accessible through the Ollama framework, including Code Llama 70B, DeepSeek R1 (32B and 70B), Gemma 3 (4B, 12B, and 27B), Qwen 3 (30B and 32B), and Llama 4 (16x17B), across different prompt strategies (zero-shot and 1-shot) and temperature settings (0.0 and 0.7).
-The results obtained surpass traditional automated tools, detecting ten distinct conflicts among the 29 present in the mergedataset, including three novel conflicts not identified by any previous SMAT tool, without introducing false positives across all configurations.
+\rev{The results obtained surpass traditional automated tools, achieving a recall of 34.5\% by detecting 10 distinct conflicts out of the 29 present in the mergedataset.}
+This includes three novel conflicts not identified by any previous SMAT tool, without introducing false positives across all configurations.
 
 The experiments revealed four key findings regarding the use of LLMs for semantic conflict detection.
 First, no single model or configuration was able to identify all observed conflicts: heterogeneous ensembles combining different models and configurations proved significantly more effective, with different architectures detecting complementary types of conflicts.
 The best individual configurations (Llama 4 16x17B and Qwen 3 32B with 1-shot prompts) matched Differential EvoSuite's performance (6 conflicts), while strategic ensembles surpassed it, detecting 7 conflicts (Gemma 3 4B + 27B) or all 10 conflicts when combining four complementary configurations.
 Second, the \textit{1-shot prompt} format consistently outperformed \textit{zero-shot} across nearly all models, with all top ten compilation rates belonging to 1-shot configurations.
-This contradicts our previous findings with Code Llama 70B alone, suggesting that optimal prompt strategies may be model-dependent.
-Third, model size and execution time do not directly correlate with detection capability: smaller, faster models like Gemma 3 4B (completing in ~1.5 hours) detected unique conflicts missed by larger models, while reasoning-oriented models like DeepSeek R1 70B identified complex edge cases requiring deeper analysis.
-Finally, dataset complexity significantly impacts compilation rates: the simpler \textit{ASTER dataset} yielded substantially higher compilation rates (31.46\% average for Code Llama 70B) compared to the \textit{mergedataset} (3.67\%-31.68\% range across models), confirming that code complexity directly influences test generation success.
+This contradicts our previous findings with Code Llama 70B alone, suggesting that optimal prompt strategies may be model dependent.
+Third, model size and execution time do not directly correlate with detection capability: smaller, faster models like Gemma 3 4B (completing in ~1.5 hours) detected unique conflicts missed by larger models, while reasoning oriented models like DeepSeek R1 70B identified complex edge cases requiring deeper analysis.
+Finally, dataset complexity significantly impacts compilation rates: the simpler \textit{ASTER dataset} yielded substantially higher compilation rates (31.46\% average for Code Llama 70B) compared to the \textit{mergedataset} (3.67\%--31.68\% range across models), confirming that code complexity directly influences test generation success.
 
 The results present direct implications for the development of LLM-based tools for semantic conflict detection.
-The diversity in detection coverage across models and configurations demonstrates that ensemble strategies, rather than single-model optimization, should be the focus of future research.
-Our results show that combining lightweight models (Gemma 3 4B, ~1.5h execution) with mid-sized models (Gemma 3 27B) can surpass traditional tools, while comprehensive ensembles can achieve full coverage (10 conflicts) in 73 hours --- significantly more efficient than the 132+ hours required by Code Llama 70B alone for fewer conflicts (5).
+The diversity in detection coverage across models and configurations demonstrates that ensemble strategies, rather than single model optimization, should be the focus of future research.
+\rev{Our results show that the integration of LUCIA into the SMAT ecosystem increases the total detection rate from 9 to 12 out of 29 conflicts. This represents a 15\% reduction in the total number of false negatives compared to the previous state of the art.}
+Furthermore, combining lightweight models (Gemma 3 4B, ~1.5h execution) with mid sized models (Gemma 3 27B) can surpass traditional tools, while comprehensive ensembles can achieve full coverage (10 conflicts) in 73 hours --- significantly more efficient than the 132+ hours required by Code Llama 70B alone for fewer conflicts (5).
+\rev{Beyond efficiency, the identification of three unique conflicts previously undetected represents a 200\% improvement compared to the single unique conflict identified by Code Llama 70B in our previous work~(\cite{sast_nfab}).}
 
 The predominance of 1-shot configurations in achieving better results highlights the importance of providing examples in prompts, though optimal strategies vary by model architecture.
-The computational cost analysis reveals that modern lightweight LLMs have closed the efficiency gap with traditional tools: Gemma 3 4B executes faster than Differential EvoSuite (1.5h vs 2h), demonstrating that LLM-based detection is now practically viable for real-world scenarios.
+The computational cost analysis reveals that modern lightweight LLMs have closed the efficiency gap with traditional tools: Gemma 3 4B executes faster than Differential EvoSuite (1.5h vs 2h), demonstrating that LLM-based detection is now practically viable for real world scenarios.
 Future works should investigate intelligent ensemble selection algorithms that automatically identify optimal model combinations for specific project characteristics, balancing detection coverage with computational resources.
 
 \textbf{As future directions}, we intend to investigate methods to improve the compilation rate of generated tests, particularly for complex codebases.
-Given the distinct detection patterns observed between different architectures, we plan to explore hybrid approaches that leverage reasoning-oriented models (like DeepSeek R1) for complex scenarios while using faster models (like Gemma 3 4B) for common patterns.
+Given the distinct detection patterns observed between different architectures, we plan to explore hybrid approaches that leverage reasoning oriented models like DeepSeek R1 for complex scenarios while using faster models like Gemma 3 4B for common patterns.
+\rev{The high efficiency of these lightweight models also presents a unique opportunity for exhaustive hyperparameter exploration.
+Future research could investigate how broader temperature settings or alternative sampling strategies impact detection stability, an evaluation that remains computationally expensive for larger architectures.}
 Furthermore, we plan to investigate the integration of RAG techniques to provide richer context, explore agentic approaches with iterative refinement, and evaluate the potential of combining LLM-based detection with traditional static analysis tools to create comprehensive semantic conflict detection systems.
 Finally, adapting the tool to other programming languages beyond Java represents a promising direction.
 }

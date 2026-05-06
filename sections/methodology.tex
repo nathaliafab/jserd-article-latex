@@ -9,7 +9,8 @@ To enable these experiments, we developed and integrated into SMAT a new automat
 Next, the process of integrating the module into SMAT is presented, as well as the datasets selected for the study and additional information on the procedures adopted during the experiments.
 }
 
-\subsection{Integration of the Ollama-based Tool into SMAT}
+\subsection{Integration of \rev{LUCIA} into SMAT}
+\label{subsec:integration}
 
 As mentioned in Section~\ref{sec:motivation}, the SMAT architecture is modular, allowing the addition of new tools and functionalities as needed.
 In this context, we developed a complete automated test generation tool, which uses
@@ -22,12 +23,12 @@ The new tool expands the existing Test Generation, adding a pipeline that perfor
 \begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{images/smat-architecture.png}
-    \caption{Architecture of the Ollama-based tool integrated into SMAT.}
+    \caption{Architecture and output processing of the LUCIA tool integrated into SMAT.}
     \label{fig:smat-architecture}
 \end{figure*}
 
 
-The integration of the new tool into SMAT is implemented through a pipeline that uses information from the code under analysis to generate executable unit tests.
+The integration of \rev{LUCIA} into SMAT is implemented through a pipeline that uses information from the code under analysis to generate executable unit tests.
 The flow starts with the extraction of relevant elements from the source code, which are then formatted into structured prompts to be sent to the LLM.
 The model's response containing the test code goes through a cleaning and validation process before being compiled and executed by the other SMAT components.
 This process is organized in sequential steps, as detailed below:
@@ -37,7 +38,7 @@ This process is organized in sequential steps, as detailed below:
     As illustrated in Figure~\ref{fig:smat-architecture}, step (1) shows the input information that is initially used for the generation of prompts: the target classes (\texttt{Class Text}) and their respective target methods, which are the elements altered by Left and Right that will be tested (\texttt{cleanText()}).
     \item As highlighted in step (2), for each of the target methods informed in the input, we use the parsing library Tree-sitter~(\cite{treesitter}) to build the AST (\textit{Abstract Syntax Tree}) of the source code, which allows structuring the code to collect information for the generation of prompts.
     From this AST, we extract class fields, constructors, and the method body, in addition to \texttt{import} statements, which are appended to the tests at the end of the iteration to ensure their compilation.
-    Due to the nature of Tree-sitter, with few modifications, this library can be used to generate ASTs for any programming language, which makes the proposed tool adaptable to contexts other than Java.
+    Due to the nature of Tree-sitter, with few modifications, this library can be used to generate ASTs for any programming language, which makes \rev{LUCIA} adaptable to contexts other than Java.
 \end{enumerate}
 
 \paragraph{Prompt Construction.}
@@ -55,6 +56,10 @@ You have to answer with the test code only, inside code blocks (\verb|```|).\\
 The tests should start with \verb|@Test|.
 \end{tcolorbox}
 
+\rev{Note that while the \texttt{system} message defines the persona's expertise, it does not explicitly restrict the generation to specific versions of the Java language or the JUnit framework.
+This intentional choice was made to evaluate the models' baseline behavior; however, as discussed in Section~\ref{sec:threats-to-validity}, this lack of version constraint may lead models to generate code using modern standards.
+Since the SMAT environment is based on Java 8 and JUnit 4.12, such discrepancies are a known factor in the reported compilation failures.}
+
 The \texttt{user} messages provide the main input to the model and can be related to the \textit{Recipe} and \textit{Context Manager} patterns.
 These messages describe code information, the target method to be tested, and instructions for the model, delimiting the task scope and the desired requirements.
 Next, an example of a \texttt{user} message that our module uses to generate tests for the \texttt{cleanText} method of the \texttt{Text} class:
@@ -65,26 +70,26 @@ Here is the context of the method under test in the class \texttt{Text} on the \
 \medskip
 
 \textbf{Class fields:}
-\begin{quote}\ttfamily
+\begin{verbatim}
 public String text;
-\end{quote}
+\end{verbatim}
 
 \textbf{Constructors:}
-\begin{quote}\ttfamily
-public Text(String text) {\
-\ \ this.text = text;\
+\begin{verbatim}
+public Text(String text) {
+    this.text = text;
 }
-\end{quote}
+\end{verbatim}
 
 \textbf{Target Method Under Test:}
-\begin{quote}\ttfamily
-public void cleanText() {\
-\ \ Text inst = new Text(text);\
-\ \ inst.normalizeWhiteSpace();\
-\ \ inst.removeComments();\
-\ \ this.text = inst.text;\
+\begin{verbatim}
+public void cleanText() {
+    Text inst = new Text(text);
+    inst.normalizeWhiteSpace();
+    inst.removeComments();
+    this.text = inst.text;
 }
-\end{quote}
+\end{verbatim}
 
 \medskip
 
@@ -138,21 +143,17 @@ Consequently, multiple generations would offer fewer benefits in this setup comp
 
 \paragraph{Output Processing.}
 
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.8\textwidth]{images/smat-architecture2.png}
-\caption{Output processing of the Ollama-based tool.}
-\label{fig:smat-architecture2}
-\end{figure*}
-
-Figure~\ref{fig:smat-architecture2} illustrates the output processing
-\novo{of the proposed tool, which is similar regardless of the LLM used.}
+\rev{Figure~\ref{fig:smat-architecture} also illustrates} the output processing
+\novo{of \rev{LUCIA}, which is similar regardless of the LLM used.}
 As shown in step (3), the LLM responses are considered here as potential test suites.
 Each of them goes through a cleaning step using regular expressions, with the goal of removing segments that do not correspond to valid Java code.
 This includes natural language, irrelevant comments, formatting artifacts, and characters that do not belong to the language lexicon, which could compromise the compilation and execution of tests.
 
-After this cleaning, we again use Tree-sitter, highlighted in step (4), to parse the resulting output and extract test methods by identifying methods annotated with the \texttt{@Test} annotation.
-This is a first step to ensure that the generated tests are valid, as this annotation is essential for JUnit to recognize the methods as tests to be executed.
+After this cleaning, we again use Tree-sitter, highlighted in step (4), to parse the resulting output and extract the relevant methods.
+\rev{Specifically, the Tree-sitter query is designed to search not only for the \texttt{@Test} annotation but also for System Under Test (SUT) preparation annotations, such as \texttt{@Before}, \texttt{@BeforeClass}, and \texttt{@BeforeAll}.
+The final extracted test code includes the setup methods alongside the test method, if they are generated by the model; otherwise, solely the test method is extracted.
+Identifying the \texttt{@Test} annotation is an essential first step to ensure the generated code is recognized by JUnit as an executable test.
+Furthermore, although the exact frequency and impact were not quantitatively measured in this study, the absence of generated SUT preparation methods or their annotations can significantly affect the test suites, potentially leading to compilation errors or runtime failures (e.g., \texttt{NullPointerException}) due to uninitialized SUT components.}
 
 Then, each test is stored in a unique file, identified by a name that concatenates the target class, the branch, the prompt, the method index, and a sequential number, such as in \texttt{TextTest\_left\_prompt1\_0\_0.java}.
 The goal of this is to maximize the utilization of the generated tests: if one or more tests present compilation problems, the others can still be executed without prejudice to the evaluation process.
@@ -229,7 +230,10 @@ The random seed was fixed for all models to ensure reproducibility, except for C
 }
 
 The \textbf{temperature} is a parameter that controls the degree of randomness of the model's responses.
-Lower values (such as 0.0) tend to produce more deterministic and conservative outputs, while higher values (such as 0.7) stimulate greater diversity and creativity in the responses, potentially generating more varied tests~(\cite{holtzman2020curiouscaseneuraltext}).
+\rev{In this study, we evaluated two settings: 0.0 and 0.7.
+Lower values (such as 0.0) tend to produce more deterministic and conservative outputs, serving as a baseline for comparison.
+Conversely, higher values (such as 0.7) stimulate greater diversity and creativity, potentially generating more varied tests~(\cite{holtzman2020curiouscaseneuraltext}).
+We specifically selected 0.7 as our higher temperature setting because it is the default setting for many models, allowing us to simulate a standard usage scenario where this parameter is not heavily customized.}
 
 The \textbf{seed} parameter defines the initial state of the model's random number generator.
 \novo{
@@ -237,6 +241,7 @@ By fixing the seed, we can achieve similar outputs across different executions, 
 This control is critical, as previous studies show that distinct seeds can lead to substantially different outcomes even with identical hyperparameters~(\cite{dodge2020finetuningpretrainedlanguagemodels}).
 }
 By using different values, it is possible to evaluate the stability of results and identify possible variations arising from the non-deterministic nature of LLMs.
+\rev{The seed values (42 and 123) were selected as arbitrary, conventional constants to introduce variance, rather than being determined through empirical search or optimization.}
 
 Finally, the \textbf{prompt format} directly influences how the model interprets the task.
 Two approaches were evaluated: \textit{zero-shot}, where the model receives only the instructions and the context of the target method, and \textit{1-shot}, where a test example is provided before the actual request.
@@ -251,8 +256,12 @@ Each configuration applies 8 distinct prompts for each target method in each bra
 
 \paragraph{Experiment 2: Generation and Compilation Capability.}
 
-To evaluate the impact of code complexity (RQ4), we compared test generation and compilation on the two datasets, fixing temperature at 0.0 and applying 5 distinct prompts (4 \textit{zero-shot} and 1 \textit{1-shot}) using the Code Llama 70B model.
+To evaluate the impact of code complexity (RQ4), we compared test generation and compilation across both datasets using the Code Llama 70B model, with temperature fixed at 0.0 and five distinct prompt variations (four zero-shot and one 1-shot).
 The \textit{ASTER dataset} does not include change summaries as it does not contain merge scenarios.
+\rev{Our choice to limit this experiment to Code Llama 70B alone is justified by both practical and methodological considerations.
+First, the high computational cost and time required to execute the entire model ensemble across additional datasets were prohibitive.
+Second, Code Llama 70B serves as a representative baseline for our analysis.
+Given that newer models generally exhibit higher compilation rates and superior instruction-following, they are expected to mirror the performance trends observed here, albeit with potentially narrower margins.}
 
 \paragraph{Analysis of Results.}
 

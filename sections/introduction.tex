@@ -24,7 +24,7 @@ The initial results indicate that LLMs can generate tests capable of detecting s
 but also highlight challenges related to the complexity of the code and the computational cost of using LLMs for this purpose.
 }
 
-\novo{To further explore the potential of LLMs in this context, this work extends our previous study by integrating multiple LLMs into SMAT using the Ollama framework~(\cite{ollama}) and evaluating their effectiveness in generating tests for semantic conflict detection.
+\novo{To further explore the potential of LLMs in this context, \rev{this work extends our previous study by integrating multiple LLMs into SMAT via our proposed tool, LUCIA (LLM-based Unit-tests for Conflict Identification \& Analysis), evaluating} their effectiveness in generating tests for semantic conflict detection.
 This way, we explore different models available through Ollama, such as Llama 4, Gemma 3, DeepSeek R1 and Qwen 3, each with distinct architectures and training data.}
 To evaluate the potential of this tool, we conducted an empirical study with a dataset of merge scenarios in Java, some of them containing semantic conflicts.
 The study evaluates the impact on test generation and semantic conflict detection of different LLM models, prompt strategies (zero-shot and 1-shot), variations in temperature, and combinations of context provided to the model.
@@ -47,14 +47,14 @@ Thus, the main contributions of this work are:
 \begin{itemize}
 \item Evidence that LLMs can generate tests capable of detecting semantic conflicts in merge scenarios, enhancing the detection capabilities within the SMAT approach.
 \item Analysis of the effect of each model, different prompts, configuration variations, and contexts provided to a set of LLMs for test case generation aimed at detecting semantic conflicts.
-\item Integration of a modular LLM-based tool into the SMAT architecture, enabling the use of multiple language models via Ollama.
+\item Integration of \rev{LUCIA, a modular LLM-based tool into the SMAT architecture, enabling the use of multiple language models to generate tests.}
 \item Proposal of a test generation tool with language-agnostic components (LLM-based test generation and prompt engineering) that can be adapted for other programming languages beyond Java, though requiring language-specific execution infrastructure (e.g., test runners, compilation systems).
 \item Empirical evidence that code complexity directly impacts the compilation rate of LLM-generated tests.
 \end{itemize}
 %
 }
 The remainder of this paper is organized as follows: Section~\ref{sec:motivation} presents the motivation of the work and reviews the operation of SMAT.
-Section~\ref{sec:methodology} details the adopted methodology, including the integration of the tool based on Ollama into SMAT and the experimental procedures.
+Section~\ref{sec:methodology} details the adopted methodology, including the integration of \rev{LUCIA} into SMAT and the experimental procedures.
 In Section~\ref{sec:results}, we evaluate the models' performance in comparison with other tools and discuss the results.
 Section~\ref{sec:threats-to-validity} discusses the threats to validity of the study, addressing possible limitations and biases.
 Section~\ref{sec:related-work} addresses related work, and finally, Section~\ref{sec:conclusion} presents conclusions and future directions.

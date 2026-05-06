@@ -4,38 +4,7 @@
 \section{Tables}
 \label{sec:appendix_tables}
 
-\begin{table*}[!t]
-\centering
-\setlength{\tabcolsep}{2pt}
-\renewcommand{\arraystretch}{1.2}
-\caption{
-Matrix of semantic conflicts detected across all evaluated models/configurations.
-DS-R1 = DeepSeek R1, GM3 = Gemma 3, LL4 = Llama 4, QW3 = Qwen 3.
-\cmark indicates detected conflict.
-In bold: conflict not previously identified by SMAT tools.
-}
-\label{tab:all_models_conflicts_matrix}
-\resizebox{\textwidth}{!}{%
-    \begin{tabular}{@{}lcccccccccccccccccccccccccccccccc@{}}
-    \toprule
-    \textbf{Conflict (Project::Class::Element)} & \rotatebox{90}{DS-R1-32B zero-shot T=0.0} & \rotatebox{90}{DS-R1-32B zero-shot T=0.7} & \rotatebox{90}{DS-R1-32B 1-shot T=0.0} & \rotatebox{90}{DS-R1-32B 1-shot T=0.7} & \rotatebox{90}{DS-R1-70B zero-shot T=0.0} & \rotatebox{90}{DS-R1-70B zero-shot T=0.7} & \rotatebox{90}{DS-R1-70B 1-shot T=0.0} & \rotatebox{90}{DS-R1-70B 1-shot T=0.7} & \rotatebox{90}{GM3-12B zero-shot T=0.0} & \rotatebox{90}{GM3-12B zero-shot T=0.7} & \rotatebox{90}{GM3-12B 1-shot T=0.0} & \rotatebox{90}{GM3-12B 1-shot T=0.7} & \rotatebox{90}{GM3-27B zero-shot T=0.0} & \rotatebox{90}{GM3-27B zero-shot T=0.7} & \rotatebox{90}{GM3-27B 1-shot T=0.0} & \rotatebox{90}{GM3-27B 1-shot T=0.7} & \rotatebox{90}{GM3-4B zero-shot T=0.0} & \rotatebox{90}{GM3-4B zero-shot T=0.7} & \rotatebox{90}{GM3-4B 1-shot T=0.0} & \rotatebox{90}{GM3-4B 1-shot T=0.7} & \rotatebox{90}{LL4-16X17B zero-shot T=0.0} & \rotatebox{90}{LL4-16X17B zero-shot T=0.7} & \rotatebox{90}{LL4-16X17B 1-shot T=0.0} & \rotatebox{90}{LL4-16X17B 1-shot T=0.7} & \rotatebox{90}{QW3-30B zero-shot T=0.0} & \rotatebox{90}{QW3-30B zero-shot T=0.7} & \rotatebox{90}{QW3-30B 1-shot T=0.0} & \rotatebox{90}{QW3-30B 1-shot T=0.7} & \rotatebox{90}{QW3-32B zero-shot T=0.0} & \rotatebox{90}{QW3-32B zero-shot T=0.7} & \rotatebox{90}{QW3-32B 1-shot T=0.0} & \rotatebox{90}{QW3-32B 1-shot T=0.7} \\
-    \midrule
-    \texttt{antlr4::Python2Target::python2Keywords} & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
-    \texttt{antlr4::Python3Target::python3Keywords} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
-    \textbf{\texttt{cloud-slang::SlangImpl::getAllEventTypes()}} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
-    \textbf{\texttt{elasticsearch::IndexScopedSettings::BUILT\_IN\_INDEX\_SETTINGS}} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
-    \texttt{HikariCP::HikariPool::addConnection()} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} \\
-    \texttt{spring-boot::AtomikosProperties::asProperties()} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} \\
-    \texttt{spring-boot::AtomikosPropertiesTests::testDefaultProperties()} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark \\
-    \texttt{spring-boot::AtomikosPropertiesTests::testProperties()} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark \\
-    \textbf{\texttt{spring-boot::ExplodedArchive::getUrl()}} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} \\
-    \texttt{Storm::KafkaSpoutConfig::toString()} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} \\
-    \bottomrule
-    \end{tabular}
-}
-\end{table*}
-
-\begin{table}[!t]
+\begin{table}[h!]
 \centering
 \tiny
 \caption{%
@@ -105,3 +74,163 @@ In italics: better configurations of LLM-based test generation tools.
     \end{tabular}
 }
 \end{table}
+
+\section{Listings}
+\label{sec:appendix_listings}
+
+\lstset{backgroundcolor=\color{usergray}}
+
+\newcommand{\diffadd}[1]{{\color{green!50!black}\ttfamily\detokenize{#1}}}
+\newcommand{\diffdel}[1]{{\color{red!70!black}\ttfamily\detokenize{#1}}}
+
+\begin{lstlisting}[language=java, caption={Base version of the \texttt{getAllEventTypes()} method from the \texttt{cloud-slang::SlangImpl} class.}, label={lst:base_getAllEventTypes}]
+private Set<String> getAllEventTypes() {
+    Set<String> eventTypes = new HashSet<>();
+    eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
+    eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
+    eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
+    eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
+    eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
+    eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+    return eventTypes;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Right version of the \texttt{getAllEventTypes()} method from the \texttt{cloud-slang::SlangImpl} class. Added lines are highlighted in green, while deleted lines are marked in red.}, label={lst:right_getAllEventTypes}]
+private Set<String> getAllEventTypes() {
+    Set<String> eventTypes = new HashSet<>();
+    eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
+    eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
+    eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
+    eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
+    eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
+    eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+    (*@\diffdel{- eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_START);}@*)
+    (*@\diffdel{- eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_END);}@*)
+    (*@\diffdel{- eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_START);}@*)
+    (*@\diffdel{- eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_END);}@*)
+    (*@\diffadd{+ eventTypes.add(ScoreLangConstants.EVENT_SPLIT_BRANCHES);}@*)
+    (*@\diffadd{+ eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_START);}@*)
+    (*@\diffadd{+ eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_END);}@*)
+    eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+    return eventTypes;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Left version of the \texttt{getAllEventTypes()} method from the \texttt{cloud-slang::SlangImpl} class. Added lines are highlighted in green, while deleted lines are marked in red.}, label={lst:left_getAllEventTypes}]
+private Set<String> getAllEventTypes() {
+    Set<String> eventTypes = new HashSet<>();
+    eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
+    eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
+    eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
+    eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
+    eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
+    eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+    (*@\diffadd{+ eventTypes.add(ScoreLangConstants.EVENT_TASK_START);}@*)
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+    return eventTypes;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Merged version of the \texttt{getAllEventTypes()} method from the \texttt{cloud-slang::SlangImpl} class. Added lines are highlighted in green, while deleted lines are marked in red.}, label={lst:merge_getAllEventTypes}]
+private Set<String> getAllEventTypes() {
+    Set<String> eventTypes = new HashSet<>();
+    eventTypes.add(EventConstants.SCORE_FINISHED_EVENT);
+    eventTypes.add(EventConstants.SCORE_BRANCH_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_FINISHED_BRANCH_EVENT);
+    eventTypes.add(EventConstants.SCORE_NO_WORKER_FAILURE_EVENT);
+    eventTypes.add(EventConstants.SCORE_PAUSED_EVENT);
+    eventTypes.add(EventConstants.SCORE_ERROR_EVENT);
+    eventTypes.add(EventConstants.SCORE_FAILURE_EVENT);
+    eventTypes.add(ScoreLangConstants.SLANG_EXECUTION_EXCEPTION);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_START);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_END);
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+    (*@\diffadd{+ eventTypes.add(ScoreLangConstants.EVENT_TASK_START);}@*)
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_START);
+    eventTypes.add(ScoreLangConstants.EVENT_OUTPUT_END);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_START);
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+    (*@\diffdel{- eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_START);}@*)
+    (*@\diffdel{- eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_END);}@*)
+    (*@\diffdel{- eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_START);}@*)
+    (*@\diffdel{- eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_END);}@*)
+    (*@\diffadd{+ eventTypes.add(ScoreLangConstants.EVENT_SPLIT_BRANCHES);}@*)
+    (*@\diffadd{+ eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_START);}@*)
+    (*@\diffadd{+ eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_END);}@*)
+    eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+    return eventTypes;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Base version of the \texttt{getUrl()} method from the \texttt{spring-boot::ExplodedArchive} class.}, label={lst:base_getUrl}]
+public URL getUrl() throws MalformedURLException {
+    FilteredURLStreamHandler handler = this.filtered ? new FilteredURLStreamHandler()
+            : null;
+    return new URL("file", "", -1, this.root.toURI().getPath(), handler);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Right version of the \texttt{getUrl()} method from the \texttt{spring-boot::ExplodedArchive} class.}, label={lst:right_getUrl}]
+public URL getUrl() throws MalformedURLException {
+	FilteredURLStreamHandler handler = this.filtered ? new FilteredURLStreamHandler()
+			: null;
+	return new URL("file", "", -1, this.root.toURI().toURL().getPath(), handler);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Left version of the \texttt{getUrl()} method from the \texttt{spring-boot::ExplodedArchive} class.}, label={lst:left_getUrl}]
+public URL getUrl() throws MalformedURLException {
+    return new URL("file", "", -1, this.root.toURI().getPath());
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=java, caption={Merged version of the \texttt{getUrl()} method from the \texttt{spring-boot::ExplodedArchive} class.}, label={lst:merge_getUrl}]
+public URL getUrl() throws MalformedURLException {
+    return this.root.toURI().toURL();
+}
+\end{lstlisting}
