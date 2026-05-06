@@ -87,7 +87,7 @@ In bold: the ten best compilation rates.
 \end{table*}
 
 
-Table~\ref{tab:resultados_code_llama} presents the results of test generation and conflict detection using the tool based on Ollama with the model Code Llama 70B, considering the different temperature and prompt format configurations.
+Table~\ref{tab:resultados_code_llama} presents the results of test generation and conflict detection using \rev{the LUCIA tool} with the model Code Llama 70B, considering the different temperature and prompt format configurations.
 To construct the table, two independent runs were performed for each format and temperature, each with 8 prompts.
 Each run was performed with a different seed, and then the results were aggregated to obtain the presented averages, while the quantity of detected conflicts was considered as the union of conflicts identified in both runs.
 We can observe that temperature 0.0 resulted in significantly higher test generation, with an average of 10404 tests in the 1-shot configuration and 8592 in the zero-shot configuration.
@@ -128,7 +128,9 @@ Furthermore, the \textit{prompt} strategy also influences the syntactic quality 
 \tiny
 \caption{%
 Semantic conflicts detected by Code Llama 70B by configuration.
-Values in parentheses: (temperature, seed). \cmark indicates detected conflict. In bold: conflict not previously identified by SMAT tools.
+Values in parentheses: (temperature, seed).
+\cmark indicates detected conflict.
+In bold: conflict not previously identified by SMAT tools.
 }
 \label{tab:codellama_conflicts_matrix}
 \resizebox{\textwidth}{!}{%
@@ -154,10 +156,41 @@ Values in parentheses: (temperature, seed). \cmark indicates detected conflict. 
 }
 \end{table*}
 
-Table~\ref{tab:codellama_conflicts_matrix} offers a detailed view of the conflict detection capability, highlighting the distinct detection coverage provided by the experimental configurations.
+\begin{table*}[!t]
+\centering
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.2}
+\caption{
+Semantic conflicts detected across all evaluated models/configurations.
+DS-R1 = DeepSeek R1, GM3 = Gemma 3, LL4 = Llama 4, QW3 = Qwen 3.
+\cmark indicates detected conflict.
+In bold: conflict not previously identified by SMAT tools.
+}
+\label{tab:all_models_conflicts_matrix}
+\resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lcccccccccccccccccccccccccccccccc@{}}
+    \toprule
+    \textbf{Conflict (Project::Class::Element)} & \rotatebox{90}{DS-R1-32B zero-shot T=0.0} & \rotatebox{90}{DS-R1-32B zero-shot T=0.7} & \rotatebox{90}{DS-R1-32B 1-shot T=0.0} & \rotatebox{90}{DS-R1-32B 1-shot T=0.7} & \rotatebox{90}{DS-R1-70B zero-shot T=0.0} & \rotatebox{90}{DS-R1-70B zero-shot T=0.7} & \rotatebox{90}{DS-R1-70B 1-shot T=0.0} & \rotatebox{90}{DS-R1-70B 1-shot T=0.7} & \rotatebox{90}{GM3-12B zero-shot T=0.0} & \rotatebox{90}{GM3-12B zero-shot T=0.7} & \rotatebox{90}{GM3-12B 1-shot T=0.0} & \rotatebox{90}{GM3-12B 1-shot T=0.7} & \rotatebox{90}{GM3-27B zero-shot T=0.0} & \rotatebox{90}{GM3-27B zero-shot T=0.7} & \rotatebox{90}{GM3-27B 1-shot T=0.0} & \rotatebox{90}{GM3-27B 1-shot T=0.7} & \rotatebox{90}{GM3-4B zero-shot T=0.0} & \rotatebox{90}{GM3-4B zero-shot T=0.7} & \rotatebox{90}{GM3-4B 1-shot T=0.0} & \rotatebox{90}{GM3-4B 1-shot T=0.7} & \rotatebox{90}{LL4-16X17B zero-shot T=0.0} & \rotatebox{90}{LL4-16X17B zero-shot T=0.7} & \rotatebox{90}{LL4-16X17B 1-shot T=0.0} & \rotatebox{90}{LL4-16X17B 1-shot T=0.7} & \rotatebox{90}{QW3-30B zero-shot T=0.0} & \rotatebox{90}{QW3-30B zero-shot T=0.7} & \rotatebox{90}{QW3-30B 1-shot T=0.0} & \rotatebox{90}{QW3-30B 1-shot T=0.7} & \rotatebox{90}{QW3-32B zero-shot T=0.0} & \rotatebox{90}{QW3-32B zero-shot T=0.7} & \rotatebox{90}{QW3-32B 1-shot T=0.0} & \rotatebox{90}{QW3-32B 1-shot T=0.7} \\
+    \midrule
+    \texttt{antlr4::Python2Target::python2Keywords} & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+    \texttt{antlr4::Python3Target::python3Keywords} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+    \textbf{\texttt{cloud-slang::SlangImpl::getAllEventTypes()}} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+    \textbf{\texttt{elasticsearch::IndexScopedSettings::BUILT\_IN\_INDEX\_SETTINGS}} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+    \texttt{HikariCP::HikariPool::addConnection()} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} \\
+    \texttt{spring-boot::AtomikosProperties::asProperties()} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} \\
+    \texttt{spring-boot::AtomikosPropertiesTests::testDefaultProperties()} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark \\
+    \texttt{spring-boot::AtomikosPropertiesTests::testProperties()} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark \\
+    \textbf{\texttt{spring-boot::ExplodedArchive::getUrl()}} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} \\
+    \texttt{Storm::KafkaSpoutConfig::toString()} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \cmark & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} & \textcolor{lightgray}{\xmark} \\
+    \bottomrule
+    \end{tabular}
+}
+\end{table*}
+
+\rev{Tables~\ref{tab:codellama_conflicts_matrix} and~\ref{tab:all_models_conflicts_matrix} offer} a detailed view of the conflict detection capability, highlighting the distinct detection coverage provided by the experimental configurations.
 No configuration in isolation was able to detect all conflicts.
 
-The \texttt{getAllEventTypes()} conflict \rev{(described in Listings~\ref{lst:base_getAllEventTypes},~\ref{lst:right_getAllEventTypes},~\ref{lst:left_getAllEventTypes}, and~\ref{lst:merge_getAllEventTypes} in Appendix~\ref{sec:appendix_listings})} was the only one identified in all eight experimental runs, in addition to being the only one not previously detected by any of the other tools integrated into SMAT.
+The \texttt{getAllEventTypes()} conflict \rev{(detailed in Listings~\ref{lst:base_getAllEventTypes},~\ref{lst:right_getAllEventTypes},~\ref{lst:left_getAllEventTypes}, and~\ref{lst:merge_getAllEventTypes} of Appendix~\ref{sec:appendix_listings}) was the only one identified in all eight experimental runs with Code Llama 70B, and in almost all runs for the other models, while remaining undetected by all other tools integrated into SMAT.}
 In this merge scenario, both the Left and Right branches added distinct elements to the same list, resulting in different final sizes for the collection: the Left branch produces a list with 23 elements, while the Right branch generates only 21.
 
 A possible explanation for why tools like EvoSuite missed this conflict lies in the experimental constraints adopted in previous works, such as the choice of seeds, the execution timeout (300 seconds per scenario), and the fitness function employed to guide test generation.
@@ -165,7 +198,7 @@ These factors may restrict search space exploration or hinder the generation of 
 Merely increasing EvoSuite's budget may not improve results under the same fitness function.
 However, refining the fitness function in conjunction with a larger budget could potentially enhance detection capabilities.
 
-The proposed tool with the Code Llama 70B model, on the other hand, managed to identify this inconsistency by generating tests that explicitly verify the size of the list returned by the method.
+The proposed tool, on the other hand, managed to identify this inconsistency by generating tests that explicitly verify the size of the list returned by the method.
 
 Listing~\ref{lst:exemplo_getAllEventTypes} presents a representative example of the generated tests that managed to detect this conflict.
 The test assumes the expectation of the Left branch (23 elements) and, for this reason, fails when executed in the context of the Right branch, thus revealing the semantic conflict.
@@ -179,7 +212,7 @@ assertEquals(23, eventTypes.size());
 }
 \end{lstlisting}
 
-The two conflicts related to the \texttt{antlr4} project were observed only in the zero-shot runs with temperature 0.0.
+For Code Llama, the two conflicts related to the \texttt{antlr4} project were observed only in the zero-shot runs with temperature 0.0.
 The \texttt{asProperties()} conflict occurred exclusively in the 1-shot configuration with temperature 0.7 and seed 42, while \texttt{testProperties()} was detected only with temperature 0.7 and seed 123.
 
 We observed a clear specialization.
@@ -193,7 +226,7 @@ Thus, using more than one configuration to detect conflicts may be unfeasible in
 More on execution times in Section~\ref{sec:execution_time}.
 
 \novo{
-As shown in Table~\ref{tab:all_models_conflicts_matrix} (Appendix~\ref{sec:appendix_tables}), the diversity in detection coverage across configurations is also evident in the results of other evaluated models.
+As shown in Table~\ref{tab:all_models_conflicts_matrix}, the diversity in detection coverage across configurations is also evident in the results of other evaluated models.
 In total, 10 semantic conflicts were detected across all models and configurations, with no single configuration identifying all conflicts.
 Considering configurations in isolation, the best performance was limited to 6 detected conflicts, achieved by Llama 4 and Qwen 3 32B.
 
@@ -201,7 +234,7 @@ The \texttt{getAllEventTypes()} conflict\footnote{\url{https://github.com/spgrou
 Other two conflicts not previously identified by SMAT tools were detected by multiple models: \texttt{getUrl()} in \texttt{spring-boot}\footnote{\url{https://github.com/spgroup/mergedataset/tree/master/spring-boot/af20dc6cc45c032573413c401f9f73aa75371744}} and \texttt{BUILT\_IN\_INDEX\_SETTINGS} in \texttt{elasticsearch}\footnote{\url{https://github.com/spgroup/mergedataset/tree/master/elasticsearch/d896886973660785aac45275ddb110c1a6babc57}}.
 The \texttt{getUrl()} conflict was identified by DeepSeek R1 32B and 70B in the 1-shot configuration with temperature 0.7, while the \texttt{BUILT\_IN\_INDEX\_SETTINGS} conflict was detected by DeepSeek 70B, Qwen 3 32B and Qwen 3 30B in almost all configurations.
 
-The detection of the \texttt{getUrl()} conflict \rev{(described in Listings~\ref{lst:base_getUrl},~\ref{lst:right_getUrl},~\ref{lst:left_getUrl}, and~\ref{lst:merge_getUrl} in Appendix~\ref{sec:appendix_listings})} in \texttt{spring-boot} warrants specific attention as it represents a distinct category of merge issues known as \textit{post-integration changes}.
+The detection of the \texttt{getUrl()} conflict \rev{(described in Listings~\ref{lst:base_getUrl},~\ref{lst:right_getUrl},~\ref{lst:left_getUrl}, and~\ref{lst:merge_getUrl} of Appendix~\ref{sec:appendix_listings})} in \texttt{spring-boot} warrants specific attention as it represents a distinct category of merge issues known as \textit{post-integration changes}.
 In this merge scenario, both the Left and Right branches modified the parameters of the URL object returned by the \texttt{getUrl()} method in the \texttt{ExplodedArchive} class.
 Since both changes occurred on the same lines, a textual conflict arose.
 This conflict was resolved by the integrator, who adopted neither of the two changes.
@@ -293,8 +326,17 @@ These configurations detected the same number as Differential EvoSuite, which wa
 Most models reached their best performance (italicized) in the 1-shot configuration, except for Gemma 3 12B, which favored zero-shot at 0.0 temperature.
 On the other hand, temperature had a minor impact on results, with the best outcomes distributed across both settings for different models.
 
+\rev{By combining the detections from traditional tools and LUCIA, the total number of identified conflicts in the dataset increased from 9 to 12 out of 29 scenarios. This integration represents a 15\% reduction in the total number of false negatives compared to the previous state of the art in SMAT.
+Individually, LUCIA achieved a recall of 34.5\% ($10/29$), surpassing the 31\% ($9/29$) achieved by the other tools combined.
 A key highlight is the detection of \textbf{three novel conflicts} that were missed by all other tools.
-Even Differential EvoSuite, which detected the highest number of conflicts, only shared four detections with our approach, failing to identify these three unique cases.
+Even Differential EvoSuite, which detected the highest number of conflicts, only shared four detections with our approach, failing to identify these three unique cases.}
+
+\rev{Despite the overall improvement, LUCIA failed to detect two conflicts successfully identified by Differential EvoSuite, both within the Fitnesse project: the \texttt{setUp} method in \texttt{SlimTableFactoryTest} and \texttt{SlimTableFactory} constructor in the \texttt{SlimTableFactory} class.
+Our analysis revealed that the models failed in these scenarios because they could not generate a single compilable test method.
+The most frequent compilation errors included missing symbols for internal variables, such as \texttt{map} and \texttt{slimTableFactory}, and attempts to use dependencies not provided in the prompt context, such as the \texttt{Mockito} package.
+Additionally, models struggled with Java access modifiers, often attempting to access members like \texttt{Disgracer} that were not public.
+These failures suggest that while LLMs are effective at exploring complex logic, they remain sensitive to structural and dependency constraints where search-based tools like Differential EvoSuite are more robust.}
+
 This divergence in detected conflicts suggests that the different test generation strategies explore distinct aspects of the code, indicating that a hybrid approach combining the tools could maximize semantic conflict detection.
 
 Furthermore, the best individual Code Llama 70B configuration was able to find 3 conflicts, surpassing established tools like Randoop and Randoop Clean, which detected only 2 conflicts each.
@@ -302,13 +344,12 @@ The approximate times for the execution of these configurations were about 1 day
 As noted in Table~\ref{tab:all_models_tests_quantitative}, other models also demonstrated effectiveness in conflict detection with a much lower execution time compared to Code Llama 70B, although still higher than traditional tools.
 A negative point, therefore, is that the proposed tool is substantially slower than the others.
 
-It is important to note that, unlike traditional tools, no false positives were recorded in the results of the integration of the tool based on Ollama.
-Conflict detection does not depend only on tests that fail or pass, but rather on specific SMAT heuristics that analyze divergent behavior patterns between Base, Left, Right, and Merge versions, mitigating the risk of false positives due to trivial tests.
+Importantly, in contrast to traditional tools, no false positives were observed during the evaluation of \rev{LUCIA}. Conflict detection does not depend only on tests that fail or pass, but rather on specific SMAT heuristics that analyze divergent behavior patterns between Base, Left, Right, and Merge versions, mitigating the risk of false positives due to trivial tests.
 }
 
 \begin{tcolorbox}[colback=rq2bg, colframe=purple!40!black, title=RQ2]
-The proposed tool proved effective for the automatic detection of semantic conflicts in merge scenarios, surpassing traditional tools like Randoop and EvoSuite in the number of detected conflicts, while achieving detection performance competitive with Differential EvoSuite.
-Furthermore, the combination of different LLM configurations identified three novel conflicts missed by other SMAT tools, albeit at the cost of significantly higher execution times.
+The proposed tool proved effective for the automatic detection of semantic conflicts in merge scenarios, \rev{achieving a recall of 34.5\% and} surpassing traditional tools like Randoop and EvoSuite in the number of detected conflicts, while achieving detection performance competitive with Differential EvoSuite.
+Furthermore, the combination of different LLM configurations identified three novel conflicts missed by other SMAT tools, \rev{reducing the total number of false negatives by 15\% and raising the overall detection rate to 12 out of 29 conflicts}, albeit at the cost of significantly higher execution times.
 \end{tcolorbox}
 
 
@@ -328,6 +369,10 @@ This suggests that the 8B parameter model, despite being designed for reasoning 
 When compared to traditional tools, a gap remains.
 Although tools like Differential EvoSuite may detect fewer semantic nuances, they are generally lightweight and do not require the massive GPU infrastructure essential for running the largest models.
 However, LLMs offer a distinct advantage in semantic breadth.
+\rev{The distribution of detections across mergedataset reveals that conflicts vary significantly in difficulty.
+As shown in Table~\ref{tab:all_models_conflicts_matrix}, certain conflicts such as \texttt{python2Keywords} and \texttt{getAllEventTypes()} are highly frequent, being identified by nearly all successful configurations.
+In contrast, conflicts like \texttt{addConnection()} and \texttt{asProperties()} are more rare, identified by only a single specific configuration each.
+This distribution provides a strong rationale for the use of ensembles: while smaller models effectively cover frequent conflicts, specialized configurations are required to capture the edge cases that other models might miss.}
 To leverage this without incurring prohibitive costs, the results suggest that combining specific models and configurations is superior to relying on a single ``best'' model.
 We identified two optimal combinations:
 
@@ -425,6 +470,9 @@ Processing the entire mergedataset with its fastest configuration took approxima
 However, the introduction of newer, more efficient models significantly alters this landscape.
 The fastest individual model evaluated, \texttt{Gemma 3 4B}, completes test generation in just \textbf{1 hour and 31 minutes} for the entire mergedataset, averaging \textbf{4.3 seconds per scenario}.
 This makes it not only comparable but faster than Differential EvoSuite (1h 57min), although with a lower detection rate (3 vs. 6 conflicts).
+\rev{Despite this lower detection rate, the highly efficient execution cycles of lightweight models like those in the Gemma family demonstrate significant potential.
+Their rapid processing speeds make them strong candidates for future work.
+Specifically, researchers could leverage these faster models to explore more exhaustive hyperparameter configurations, such as varied temperature settings.}
 
 To balance efficiency and high recall, the ensembles (detailed in Section~\ref{subsec:rq3_results}) offer competitive alternatives:
 

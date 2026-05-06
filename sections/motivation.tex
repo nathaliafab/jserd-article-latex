@@ -33,7 +33,7 @@ Thus, this type of problem is difficult to identify with manual inspection, rein
 
 In this subsection, we present SMAT~(\cite{leuson2020,DASILVA2024112070}), a tool developed to detect semantic conflicts in code integration scenarios.
 \rev{We first discuss its operation, highlighting how automated test generation and execution identify unexpected interactions between parallel changes.
-Next, we address the limitations observed in current versions of SMAT, particularly regarding test coverage, and introduce our proposal to enhance the tool through the integration of the Ollama framework~(\cite{ollama}).
+Next, we address the limitations observed in current versions of SMAT, particularly regarding test coverage, and introduce our proposal to enhance the tool through the integration of \rev{LUCIA}.
 This integration provides access to multiple local LLMs to explore their potential in increasing conflict detection effectiveness.
 
 To address the complexity of manual identification, SMAT automates the detection of these conflicts by generating unit tests for specific merge scenarios.}
@@ -89,7 +89,7 @@ The selected models are as follows:
 \end{itemize}
 
 These models were selected based on three key criteria essential for our study: availability, architectural diversity, and proven capabilities.
-First, regarding availability and efficiency, all selected models are deployable via the Ollama framework, ensuring the reproducibility of our local execution environment.
+First, regarding availability and efficiency, all selected models are deployable via the Ollama framework~(\cite{ollama}), ensuring the reproducibility of our local execution environment.
 Second, to ensure architectural diversity, we included varied architectures, ranging from distilled reasoning models (DeepSeek R1) and Mixture-of-Experts (Qwen3 30B) to standard dense models (Qwen3 32B) and multimodal experts (Llama 4, Gemma 3), to investigate how different structural approaches impact test generation for semantic conflict detection.
 Finally, the selection considered models with established coding and reasoning capabilities, as identifying semantic conflicts likely benefits from reasoning about program states and logic beyond simple syntactic completion.
 By evaluating these high-performing models, we aim to determine if their advanced reasoning capabilities translate into improved effectiveness in generating tests that can uncover semantic conflicts during code integration.
