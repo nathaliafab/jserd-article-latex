@@ -58,7 +58,7 @@ The tests should start with \verb|@Test|.
 
 \rev{Note that while the \texttt{system} message defines the persona's expertise, it does not explicitly restrict the generation to specific versions of the Java language or the JUnit framework.
 This intentional choice was made to evaluate the models' baseline behavior; however, as discussed in Section~\ref{sec:threats-to-validity}, this lack of version constraint may lead models to generate code using modern standards.
-Since the SMAT environment is based on Java 8 and JUnit 4.12, such discrepancies are a known factor in the reported compilation failures.}
+Since the SMAT environment is based on Java 8 and JUnit 4.12, such discrepancies are a known, albeit infrequent, factor among the reported compilation failures.}
 
 The \texttt{user} messages provide the main input to the model and can be related to the \textit{Recipe} and \textit{Context Manager} patterns.
 These messages describe code information, the target method to be tested, and instructions for the model, delimiting the task scope and the desired requirements.
