@@ -46,6 +46,9 @@
 \newcommand{\rev}[1]{{\color{blue}{{#1}}}}
 \newcommand{\novo}[1]{{#1}}
 
+\newcommand{\diffadd}[1]{{\color{green!50!black}\ttfamily\detokenize{#1}}}
+\newcommand{\diffdel}[1]{{\color{red!70!black}\ttfamily\detokenize{#1}}}
+
 %%%%%%% IMPORTANT: We disable hyperlinks by default with this line, to avoid the error "\pdfendlink ended up in different nesting level" while writing.
 %\hypersetup{draft}
 
@@ -131,7 +134,7 @@ Semantic conflicts, Unit test generation, LLMs.
 \input{sections/artifact-availability.tex}
 
 \begin{acknowledgements}
-We thank the members of the Software Productivity Group, INES (National Institute of Science and Technology for Software Engineering) for the support in providing the servers necessary for the execution of the experiments, and CNPq (project 465614/2014-0) for funding this work.
+For partially supporting this work, we would like to thank INES.IA (National Institute of Science and Technology for Software Engineering Based on and for Artificial Intelligence) www.ines.org.br, CNPq grants 408817/ 2024-0 and 401032/ 2025-6, and the members of the Software Productivity Group (SPG).
 \end{acknowledgements}
 
 \bibliographystyle{apalike}

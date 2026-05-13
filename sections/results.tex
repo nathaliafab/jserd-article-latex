@@ -190,8 +190,32 @@ In bold: conflict not previously identified by SMAT tools.
 \rev{Tables~\ref{tab:codellama_conflicts_matrix} and~\ref{tab:all_models_conflicts_matrix} offer} a detailed view of the conflict detection capability, highlighting the distinct detection coverage provided by the experimental configurations.
 No configuration in isolation was able to detect all conflicts.
 
-The \texttt{getAllEventTypes()} conflict \rev{(detailed in Listings~\ref{lst:base_getAllEventTypes},~\ref{lst:right_getAllEventTypes},~\ref{lst:left_getAllEventTypes}, and~\ref{lst:merge_getAllEventTypes} of Appendix~\ref{sec:appendix_listings}) was the only one identified in all eight experimental runs with Code Llama 70B, and in almost all runs for the other models, while remaining undetected by all other tools integrated into SMAT.}
-In this merge scenario, both the Left and Right branches added distinct elements to the same list, resulting in different final sizes for the collection: the Left branch produces a list with 23 elements, while the Right branch generates only 21.
+\begin{figure*}[!t]
+\begin{lstlisting}[language=java, linewidth=\textwidth, caption={Merged version of the \texttt{getAllEventTypes()} method from the \texttt{cloud-slang::SlangImpl} class (abbreviated). Added lines are highlighted in green, while deleted lines are marked in red.}, label={lst:merge_getAllEventTypes_abrv}]
+private Set<String> getAllEventTypes() {
+    Set<String> eventTypes = new HashSet<>();
+    // ...
+    eventTypes.add(ScoreLangConstants.EVENT_ACTION_ERROR);
+    (*@\diffadd{+ eventTypes.add(ScoreLangConstants.EVENT_TASK_START);}@*) // LEFT
+    eventTypes.add(ScoreLangConstants.EVENT_INPUT_START);
+    // ...
+    eventTypes.add(ScoreLangConstants.EVENT_BRANCH_END);
+    (*@\diffdel{- eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_START);}@*) // RIGHT
+    (*@\diffdel{- eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_EXPRESSION_END);}@*) // RIGHT
+    (*@\diffdel{- eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_START);}@*) // RIGHT
+    (*@\diffdel{- eventTypes.add(ScoreLangConstants.EVENT_ASYNC_LOOP_OUTPUT_END);}@*) // RIGHT
+    (*@\diffadd{+ eventTypes.add(ScoreLangConstants.EVENT_SPLIT_BRANCHES);}@*) // RIGHT
+    (*@\diffadd{+ eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_START);}@*) // RIGHT
+    (*@\diffadd{+ eventTypes.add(ScoreLangConstants.EVENT_JOIN_BRANCHES_END);}@*) // RIGHT
+    eventTypes.add(ScoreLangConstants.EVENT_EXECUTION_FINISHED);
+    return eventTypes;
+}
+\end{lstlisting}
+\end{figure*}
+
+The \texttt{getAllEventTypes()} conflict \rev{(illustrated in Listing~\ref{lst:merge_getAllEventTypes_abrv}, with full versions detailed in Listings~\ref{lst:base_getAllEventTypes},~\ref{lst:right_getAllEventTypes},~\ref{lst:left_getAllEventTypes}, and~\ref{lst:merge_getAllEventTypes} of Appendix~\ref{sec:appendix_listings}) was the only one identified in all eight experimental runs with Code Llama 70B, and in almost all runs for the other models, while remaining undetected by all other tools integrated into SMAT.
+In this merge scenario, both the Left and Right branches add distinct elements to the same list, resulting in different collection sizes: 23 elements in the Left branch and 21 in the Right.
+Meanwhile, the Base and Merge versions contain 22 elements each, though their specific contents differ.}
 
 A possible explanation for why tools like EvoSuite missed this conflict lies in the experimental constraints adopted in previous works, such as the choice of seeds, the execution timeout (300 seconds per scenario), and the fitness function employed to guide test generation.
 These factors may restrict search space exploration or hinder the generation of specific assertions for this type of divergence.
@@ -312,7 +336,7 @@ These pieces of information lead us to answer the first research question:
 The results demonstrate that no single model or configuration is capable of detecting all semantic conflicts.
 Different architectures showed complementary strengths: while larger models generally achieved higher recall, reasoning-oriented models identified unique, complex conflicts missed by others.
 Variations in parameters also played a key role, with non-deterministic settings revealing specific edge cases.
-Therefore, an ensemble approach combining different models and strategies proves more effective than relying on any single configuration.
+Therefore, an ensemble approach combining different models and strategies proves more effective than relying on any single configuration, although it comes with increased computational costs.
 \end{tcolorbox}
 
 
@@ -324,7 +348,6 @@ Also, the best configuration for Code Llama 70B (zero-shot, temperature 0.0) and
 
 The union of all experimental runs of Code Llama 70B detected a total of \textbf{5 conflicts}, a performance comparable to EvoSuite and superior to Randoop, although significantly more expensive.
 In the new study, four model configurations outperformed these results by detecting \textbf{6 conflicts} each: Llama4 16x17B and Qwen3 32B, both in the 1-shot configuration with temperatures 0.0 and 0.7.
-
 These configurations detected the same number as Differential EvoSuite, which was the best performing traditional tool.
 
 Most models reached their best performance (italicized) in the 1-shot configuration, except for Gemma 3 12B, which favored zero-shot at 0.0 temperature.
@@ -386,7 +409,7 @@ We identified two optimal combinations:
     \item \textbf{Full Coverage:} To capture all 10 semantic conflicts identified in this study, a heterogeneous ensemble of four configurations is required: Gemma 3 27B (1-shot, T=0.7), DeepSeek R1 70B (1-shot, T=0.7), Gemma 3 4B (0-shot, T=0.0), and Gemma 3 4B (1-shot, T=0.0). As shown in Table~\ref{tab:all_models_conflicts_matrix}, this ensemble ensures complete coverage by aggregating the unique detections of each model.
 \end{itemize}
 
-These combinations illustrate that no single model excels universally; rather, strategic ensembles tailored to specific detection goals yield the best results.
+These combinations illustrate that no single model excels universally; rather, strategic ensembles tailored to specific detection goals yield the best results, while being mindful of the trade-offs between detection capability and computational cost.
 Thus, we answer the third research question:
 }
 

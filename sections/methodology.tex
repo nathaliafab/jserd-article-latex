@@ -241,7 +241,7 @@ By fixing the seed, we can achieve similar outputs across different executions, 
 This control is critical, as previous studies show that distinct seeds can lead to substantially different outcomes even with identical hyperparameters~(\cite{dodge2020finetuningpretrainedlanguagemodels}).
 }
 By using different values, it is possible to evaluate the stability of results and identify possible variations arising from the non-deterministic nature of LLMs.
-\rev{The seed values (42 and 123) were selected as arbitrary, conventional constants to introduce variance, rather than being determined through empirical search or optimization.}
+\rev{The seed values (42 and 123) were selected as arbitrary constants to introduce variance, rather than being determined through empirical search or optimization.}
 
 Finally, the \textbf{prompt format} directly influences how the model interprets the task.
 Two approaches were evaluated: \textit{zero-shot}, where the model receives only the instructions and the context of the target method, and \textit{1-shot}, where a test example is provided before the actual request.
