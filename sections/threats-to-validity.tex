@@ -21,7 +21,7 @@ The evaluation metrics focused primarily on compilation rates and the quantitati
 We did not extensively evaluate other quality aspects of the generated tests, such as code coverage, readability, or potential flakiness (intermittent failures not caused by the merge).
 
 \rev{A further threat involves the technical alignment between the generated code and our experimental environment constraints.
-Both SMAT and the analyzed projects are based on Java 8 and JUnit 4.12.}
+Both SMAT and the analyzed projects are based on Java 8 and JUnit 4.12.
 However, since the prompts (detailed in Section~\ref{subsec:integration}) do not explicitly restrict the library versions, LLMs may generate test code using features from newer frameworks.
 This mismatch can lead to compilation failures that do not necessarily reflect the model's inability to understand the code logic, but rather a version discrepancy.
 While this could potentially deflate the reported compilation rates, our observations indicate that this behavior was infrequent and did not meaningfully impact our overall findings.}
@@ -41,3 +41,4 @@ The non-deterministic nature of LLMs also poses a threat to reproducibility.
 These specific values may not represent the most optimal configuration for the models.
 Although evaluating a broader range of seeds would further attest to the stability of the results, doing so was limited by the computational costs of the experimental runs.
 Furthermore, inherent stochasticity in floating-point operations on GPUs means that exact replication of text generation may not always be guaranteed across different hardware environments.}
+}
