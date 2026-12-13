@@ -1,8 +1,8 @@
-# Article Title
+# Assessing the Effectiveness of Large Language Models in Detecting Semantic Conflicts
 
-Este é o repositório do meu artigo para o **[Special Issue do Journal of Software Engineering Research and Development (JSERD)](https://journals-sol.sbc.org.br/index.php/jserd/special)**.
+Este é o repositório do meu artigo para o **[Journal of Software Engineering Research and Development (JSERD)](https://journals-sol.sbc.org.br/index.php/jserd/issue/view/457)**.
 
-> **📝 Status:** Artigo em processo de submissão/revisão.
+_[A versão publicada pode ser acessada aqui](https://doi.org/10.5753/jserd.2026.7565)_
 
 ## Sobre este repositório
 
